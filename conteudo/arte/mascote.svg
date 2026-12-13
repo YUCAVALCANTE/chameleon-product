@@ -1,0 +1,32 @@
+<svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ch-t"><title id="ch-t">Chameleon, o camaleão de produto, muda de cor num galho diante de um quadro de post-its no Estúdio Prisma</title>
+<defs><clipPath id="chc"><circle cx="220" cy="214" r="176"/></clipPath></defs>
+<circle cx="220" cy="214" r="190" fill="none" stroke="#6a3fb8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9" class="ch-gira"/>
+<circle cx="220" cy="214" r="176" fill="#efe6d8" stroke="#1d1a24" stroke-width="3"/>
+<g clip-path="url(#chc)">
+ <rect x="70" y="70" width="300" height="170" rx="10" fill="#fffdf8" stroke="#1d1a24" stroke-width="3"/>
+ <g font-family="DM Mono, monospace" font-size="11" font-weight="500" fill="#4f4a57"><text x="98" y="94">HIPÓTESE</text><text x="194" y="94">TESTE</text><text x="290" y="94">MÉTRICA</text></g>
+ <path d="M178 80 V230 M278 80 V230" stroke="#1d1a24" stroke-opacity=".2" stroke-width="2"/>
+ <g class="ch-postit"><rect x="88" y="104" width="70" height="50" rx="3" fill="#ffd65c" stroke="#1d1a24" stroke-width="2"/><path d="M96 120h50M96 132h40" stroke="#1d1a24" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>
+ <g class="ch-postit"><rect x="96" y="166" width="62" height="46" rx="3" fill="#ff9f8a" stroke="#1d1a24" stroke-width="2"/><path d="M104 182h44M104 194h30" stroke="#1d1a24" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>
+ <g class="ch-postit"><rect x="194" y="108" width="68" height="48" rx="3" fill="#a9e0c0" stroke="#1d1a24" stroke-width="2"/><path d="M202 124h48M202 136h36" stroke="#1d1a24" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>
+ <g class="ch-postit"><rect x="292" y="106" width="64" height="48" rx="3" fill="#cdb8f2" stroke="#1d1a24" stroke-width="2"/><path d="M300 142 l12 -10 l10 6 l22 -20" fill="none" stroke="#1d1a24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <path d="M10 330 C120 300 240 318 430 290" fill="none" stroke="#7a4e2c" stroke-width="16" stroke-linecap="round"/>
+ <path d="M300 300 C320 280 340 276 360 282" fill="none" stroke="#7a4e2c" stroke-width="8" stroke-linecap="round"/>
+ <path d="M352 280 c10 -18 28 -18 34 -6 c-14 2 -24 6 -34 6z" fill="#3fa86c" stroke="#1d1a24" stroke-width="2.5"/>
+ <rect x="0" y="360" width="440" height="60" fill="#e4d8c4"/>
+</g>
+<g class="ch-corpo">
+ <path class="ch-lingua" d="M300 238 C330 222 340 190 324 160" fill="none" stroke="#e45b7a" stroke-width="6" stroke-linecap="round"/>
+ <g class="ch-cauda"><path class="ch-pele" d="M150 300 C110 300 96 340 120 352 C140 362 152 342 138 334 C130 330 126 340 132 342" fill="none" stroke="#3fa86c" stroke-width="16" stroke-linecap="round"/>
+ <path d="M150 300 C110 300 96 340 120 352 C140 362 152 342 138 334" fill="none" stroke="#1d1a24" stroke-width="3" stroke-linecap="round" stroke-opacity=".6"/></g>
+ <path class="ch-pele" d="M144 302 C150 250 200 226 250 230 C290 232 316 252 316 276 C316 300 290 312 250 312 L170 314 C156 314 144 310 144 302z" fill="#3fa86c" stroke="#1d1a24" stroke-width="4"/>
+ <path d="M168 258 C190 246 220 244 246 250" fill="none" stroke="#1d1a24" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+ <g fill="#1d1a24" fill-opacity=".18"><circle cx="190" cy="282" r="7"/><circle cx="216" cy="276" r="6"/><circle cx="240" cy="286" r="7"/><circle cx="208" cy="298" r="5"/></g>
+ <path d="M170 230 l8 -12 l8 10 l8 -12 l8 10 l8 -12 l8 10" fill="none" stroke="#1d1a24" stroke-width="3" stroke-linejoin="round"/>
+ <path class="ch-pele" d="M250 232 C276 204 314 206 328 232 C336 250 324 268 300 268 L262 266z" fill="#3fa86c" stroke="#1d1a24" stroke-width="4"/>
+ <path d="M300 252 C310 258 320 256 326 248" fill="none" stroke="#1d1a24" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="292" cy="236" r="17" fill="#fffdf8" stroke="#1d1a24" stroke-width="4"/>
+ <g class="ch-pupila"><circle cx="294" cy="236" r="7" fill="#1d1a24"/><circle cx="296" cy="233" r="2" fill="#fff"/></g>
+ <g fill="none" stroke="#1d1a24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M190 308 l-6 18 l-10 4M200 308 l4 18 l10 4M268 306 l-2 18 l-10 4M284 304 l8 16 l10 2"/></g>
+</g>
+</svg>

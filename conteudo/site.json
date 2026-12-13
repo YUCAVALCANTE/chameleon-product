@@ -1,0 +1,631 @@
+{
+ "slug": "chameleon-product",
+ "nome": "Chameleon.product",
+ "base": "Chameleon",
+ "sufixo": ".product",
+ "slogan": "Discover. Build. Adapt.",
+ "num": 26,
+ "linha": "Code Fauna Studio",
+ "versao_css": 1,
+ "esquema": "light",
+ "cores": {
+  "fundo": "#f7f1e8"
+ },
+ "fontes": {
+  "google": "family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Curso de gestão de produto grátis · Chameleon.product",
+   "en": "Free product management course · Chameleon.product"
+  },
+  "desc": {
+   "pt": "Curso grátis de gestão de produtos digitais, jogando: 12 mundos de discovery, entrevistas, estratégia, métricas, priorização, MVP, testes A/B, roadmap, entrega e unit economics. Em breve, em português e inglês.",
+   "en": "Free digital product management course, played as a game: 12 worlds of discovery, interviews, strategy, metrics, prioritisation, MVPs, A/B tests, roadmaps, delivery and unit economics. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "gestão de produto",
+   "product discovery",
+   "métricas de produto",
+   "priorização",
+   "MVP",
+   "testes A/B",
+   "roadmap",
+   "product manager"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Gestão de produtos digitais",
+   "en": "Digital product management"
+  },
+  "lead": {
+   "pt": "No Estúdio Prisma, cada produto chega com orçamento curto e pedidos que brigam entre si. Com o camaleão Chameleon, você investiga antes de escolher o que construir, mede o que importa e muda de cor, quer dizer, de plano, quando a evidência pede.",
+   "en": "At Prisma Studio, every product arrives with a tight budget and requests that clash. With Chameleon the chameleon, you investigate before choosing what to build, measure what matters and change colour, that is, change plans, when the evidence calls for it."
+  }
+ },
+ "widget": {
+  "tipo": "kpi",
+  "titulo": {
+   "pt": "Painel do produto · simulado",
+   "en": "Product dashboard · simulated"
+  },
+  "kpis": [
+   {
+    "pt": "Cadastros",
+    "en": "Sign-ups",
+    "valor": 75,
+    "mostra": "10% → 15%"
+   },
+   {
+    "pt": "Ativação",
+    "en": "Activation",
+    "valor": 40,
+    "mostra": "6% → 5%"
+   },
+   {
+    "pt": "Confiança",
+    "en": "Confidence",
+    "valor": 30,
+    "mostra": "baixa"
+   }
+  ],
+  "linhas": [
+   {
+    "t": "v2",
+    "rotulo": "HIP.",
+    "nivel": "info",
+    "pt": "onboarding novo aumenta cadastros",
+    "en": "new onboarding increases sign-ups"
+   },
+   {
+    "t": "v2",
+    "rotulo": "ALERTA",
+    "nivel": "alerta",
+    "pt": "menos gente conclui a 1ª atividade",
+    "en": "fewer people finish the 1st activity"
+   },
+   {
+    "t": "v2",
+    "rotulo": "NOTA",
+    "nivel": "info",
+    "pt": "sem experimento, não dá para atribuir",
+    "en": "no experiment, no attribution"
+   },
+   {
+    "t": "v3",
+    "rotulo": "TESTE",
+    "nivel": "ok",
+    "pt": "A/B com ativação como métrica principal",
+    "en": "A/B with activation as the main metric"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Morpho.ux aprofunda design e pesquisa com pessoas. Chameleon.product junta tudo numa decisão: qual problema resolver, para quem, como saber se deu certo e o que fazer quando os números contam outra história.",
+   "en": "Morpho.ux digs into design and research with people. Chameleon.product brings it all together into a decision: which problem to solve, for whom, how to know it worked and what to do when the numbers tell a different story."
+  },
+  "publico": {
+   "pt": "Ninguém precisa de pré-requisito. Serve para estudantes e profissionais de qualquer área.",
+   "en": "No prerequisites needed. It suits students and professionals from any field."
+  },
+  "lugar": {
+   "pt": "Code Fauna Studio: formação profissional independente, sem trilha obrigatória. Combina bem com Morpho.ux e Owl.bi.",
+   "en": "Code Fauna Studio: independent professional training, no required track. Pairs well with Morpho.ux and Owl.bi."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Quatro atos, da primeira pergunta ao memo de decisão",
+   "en": "Four acts, from the first question to the decision memo"
+  },
+  "texto": {
+   "pt": "A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um caso em que você defende a sua decisão.",
+   "en": "Difficulty grows with the complexity of the problem, never with speed. Each act ends with a case where you defend your decision."
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "desc": {
+    "pt": "Definir resultado em vez de funcionalidade, ouvir pessoas de verdade e olhar o mercado sem inventar fatos.",
+    "en": "Define outcomes instead of features, listen to real people and look at the market without making up facts."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Construir",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Escolher foco, montar a árvore de métricas e ordenar o backlog com justificativa.",
+    "en": "Choose a focus, build the metrics tree and order the backlog with reasons."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Diagnosticar",
+    "en": "Diagnose"
+   },
+   "desc": {
+    "pt": "Testar com o mínimo, ler experimentos com incerteza e comunicar um plano que se adapta.",
+    "en": "Test with the minimum, read experiments with uncertainty and communicate a plan that adapts."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Defender",
+    "en": "Defend"
+   },
+   "desc": {
+    "pt": "Entregar aos poucos, fazer a conta fechar e defender a estratégia com ética.",
+    "en": "Deliver incrementally, make the numbers add up and defend the strategy ethically."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Purpose",
+   "ato": 1,
+   "icone": "alvo",
+   "comp": {
+    "pt": "Problema, visão, missão e oportunidade",
+    "en": "Problem, vision, mission and opportunity"
+   },
+   "missao": {
+    "pt": "Definir o resultado em vez da funcionalidade.",
+    "en": "Define the outcome instead of the feature."
+   },
+   "sabe": {
+    "pt": "Transformar um pedido de funcionalidade num problema e num resultado.",
+    "en": "Turn a feature request into a problem and an outcome."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Discovery",
+   "ato": 1,
+   "icone": "lupa",
+   "comp": {
+    "pt": "Entrevistas, evidências e hipóteses",
+    "en": "Interviews, evidence and hypotheses"
+   },
+   "missao": {
+    "pt": "Identificar a necessidade real.",
+    "en": "Identify the real need."
+   },
+   "sabe": {
+    "pt": "Conduzir entrevistas sem induzir respostas e separar evidência de opinião.",
+    "en": "Run interviews without leading answers and separate evidence from opinion."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Market",
+   "ato": 1,
+   "icone": "agrupa",
+   "comp": {
+    "pt": "Segmentação, concorrência e proposta de valor",
+    "en": "Segmentation, competition and value proposition"
+   },
+   "missao": {
+    "pt": "Comparar alternativas sem inventar fatos.",
+    "en": "Compare alternatives without making up facts."
+   },
+   "sabe": {
+    "pt": "Segmentar o mercado e escrever uma proposta de valor honesta.",
+    "en": "Segment the market and write an honest value proposition."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Strategy",
+   "ato": 2,
+   "icone": "bifurca",
+   "comp": {
+    "pt": "Objetivos, posicionamento e trade-offs",
+    "en": "Goals, positioning and trade-offs"
+   },
+   "missao": {
+    "pt": "Escolher o segmento e o foco.",
+    "en": "Choose the segment and the focus."
+   },
+   "sabe": {
+    "pt": "Escolher foco sabendo do que você está abrindo mão.",
+    "en": "Choose a focus knowing what you're giving up."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Metrics",
+   "ato": 2,
+   "icone": "arvore",
+   "comp": {
+    "pt": "North Star, funil, coortes e guardrails",
+    "en": "North Star, funnel, cohorts and guardrails"
+   },
+   "missao": {
+    "pt": "Construir a árvore de métricas.",
+    "en": "Build the metrics tree."
+   },
+   "sabe": {
+    "pt": "Montar uma árvore de métricas com estrela-guia e métricas de proteção.",
+    "en": "Build a metrics tree with a north star and guardrail metrics."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Prioritize",
+   "ato": 2,
+   "icone": "lista",
+   "comp": {
+    "pt": "Impacto, esforço, risco e dependências",
+    "en": "Impact, effort, risk and dependencies"
+   },
+   "missao": {
+    "pt": "Ordenar o backlog com justificativa.",
+    "en": "Order the backlog with reasons."
+   },
+   "sabe": {
+    "pt": "Priorizar por impacto, esforço e risco, e explicar a ordem para o time.",
+    "en": "Prioritise by impact, effort and risk, and explain the order to the team."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "MVP",
+   "ato": 3,
+   "icone": "lampada",
+   "comp": {
+    "pt": "Escopo, protótipo e critérios de sucesso",
+    "en": "Scope, prototype and success criteria"
+   },
+   "missao": {
+    "pt": "Desenhar o experimento mínimo.",
+    "en": "Design the minimum experiment."
+   },
+   "sabe": {
+    "pt": "Cortar escopo até o menor teste que responde à pergunta.",
+    "en": "Cut scope down to the smallest test that answers the question."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Experiments",
+   "ato": 3,
+   "icone": "balanca",
+   "comp": {
+    "pt": "Testes A/B, vieses e efeito",
+    "en": "A/B tests, bias and effect"
+   },
+   "missao": {
+    "pt": "Avaliar o resultado com incerteza.",
+    "en": "Assess the result with uncertainty."
+   },
+   "sabe": {
+    "pt": "Ler um teste A/B com incerteza e sem cair em vieses comuns.",
+    "en": "Read an A/B test with uncertainty and without falling for common biases."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Roadmap",
+   "ato": 3,
+   "icone": "mapa",
+   "comp": {
+    "pt": "Resultados, fases e dependências",
+    "en": "Outcomes, phases and dependencies"
+   },
+   "missao": {
+    "pt": "Comunicar um plano adaptável.",
+    "en": "Communicate an adaptable plan."
+   },
+   "sabe": {
+    "pt": "Montar um roadmap por resultados, não por lista de entregas.",
+    "en": "Build an outcome-based roadmap, not a list of deliverables."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Delivery",
+   "ato": 4,
+   "icone": "pacote",
+   "comp": {
+    "pt": "Colaboração, qualidade e lançamento",
+    "en": "Collaboration, quality and launch"
+   },
+   "missao": {
+    "pt": "Planejar uma entrega incremental.",
+    "en": "Plan an incremental delivery."
+   },
+   "sabe": {
+    "pt": "Planejar lançamentos aos poucos com o time de engenharia e design.",
+    "en": "Plan incremental launches with engineering and design."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Economics",
+   "ato": 4,
+   "icone": "dinheiro",
+   "comp": {
+    "pt": "Unit economics, custo e sustentabilidade",
+    "en": "Unit economics, cost and sustainability"
+   },
+   "missao": {
+    "pt": "Comparar modelos de operação.",
+    "en": "Compare operating models."
+   },
+   "sabe": {
+    "pt": "Fazer a conta por cliente e saber se o produto se sustenta.",
+    "en": "Do the per-customer maths and know whether the product sustains itself."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Stewardship",
+   "ato": 4,
+   "icone": "escudo-ok",
+   "comp": {
+    "pt": "Ética, stakeholders e decisões",
+    "en": "Ethics, stakeholders and decisions"
+   },
+   "missao": {
+    "pt": "Defender a estratégia e a revisão.",
+    "en": "Defend the strategy and its review."
+   },
+   "sabe": {
+    "pt": "Defender uma estratégia para stakeholders sem dark patterns.",
+    "en": "Defend a strategy to stakeholders without dark patterns."
+   }
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Receber o contexto e achar o problema.",
+    "en": "Get the context and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Registrar a hipótese ou o resultado esperado.",
+    "en": "Write down the hypothesis or expected result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Construir",
+    "en": "Build"
+   },
+   "desc": {
+    "pt": "Montar o quadro, a métrica ou o experimento.",
+    "en": "Build the board, the metric or the experiment."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Testar",
+    "en": "Test"
+   },
+   "desc": {
+    "pt": "Comparar o que aconteceu com os critérios.",
+    "en": "Compare what happened with the criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Refletir",
+    "en": "Reflect"
+   },
+   "desc": {
+    "pt": "Explicar o erro, a alternativa e o limite.",
+    "en": "Explain the mistake, the alternative and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "A métrica que enganou",
+   "en": "The metric that misled"
+  },
+  "cena": {
+   "pt": "Um onboarding novo faz os cadastros subirem de 100 para 150 em 1.000 visitas. Mas quem conclui a primeira atividade cai de 60 para 50.",
+   "en": "A new onboarding lifts sign-ups from 100 to 150 per 1,000 visits. But those who finish the first activity drop from 60 to 50."
+  },
+  "acao": {
+   "pt": "Você compara conversão e ativação, identifica a métrica de resultado e formula uma hipótese para pesquisar.",
+   "en": "You compare conversion and activation, identify the outcome metric and write a hypothesis to research."
+  },
+  "criterio": {
+   "pt": "Cadastros sobem de 10% para 15%; conclusão por visita cai de 6% para 5%. Sem um experimento bem desenhado, não dá para atribuir a mudança ao onboarding.",
+   "en": "Sign-ups go from 10% to 15%; completion per visit drops from 6% to 5%. Without a well-designed experiment, you can't attribute the change to the onboarding."
+  },
+  "transferencia": {
+   "pt": "Proponha um teste com métrica principal e guardrails de acessibilidade e abandono.",
+   "en": "Propose a test with a main metric and guardrails for accessibility and drop-off."
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você no Estúdio",
+  "en": "Who is with you at the Studio"
+ },
+ "personagens": [
+  {
+   "nome": "Chameleon",
+   "arte": "p-chameleon",
+   "cor": "#2f9a6a",
+   "papel": {
+    "pt": "Guia · líder de produto",
+    "en": "Guide · product lead"
+   },
+   "desc": {
+    "pt": "Muda de cor quando a evidência muda, nunca antes. Pergunta “como vamos saber que deu certo?”, mas a escolha é sua.",
+    "en": "Changes colour when the evidence changes, never before. He asks “how will we know it worked?”, but the choice is yours."
+   }
+  },
+  {
+   "nome": "Bia",
+   "arte": "p-aprendiz",
+   "cor": "#e46a4e",
+   "papel": {
+    "pt": "Aprendiz · PM júnior",
+    "en": "Apprentice · junior PM"
+   },
+   "desc": {
+    "pt": "Tem dez ideias por dia e quer construir todas. As listas dela são o ponto de partida das missões.",
+    "en": "Has ten ideas a day and wants to build them all. Her lists are where missions start."
+   }
+  },
+  {
+   "nome": "Seu Joaquim",
+   "arte": "p-mentor",
+   "cor": "#5a6fd0",
+   "papel": {
+    "pt": "Mentor de campo · fundador",
+    "en": "Field mentor · founder"
+   },
+   "desc": {
+    "pt": "Já quebrou e reergueu empresa. Questiona cada resultado: quem paga por isso? E se a métrica subiu pelo motivo errado?",
+    "en": "Has broken and rebuilt a company. He questions every result: who pays for this? What if the metric went up for the wrong reason?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "Do brief ao memo de decisão",
+   "en": "From brief to decision memo"
+  },
+  "texto": {
+   "pt": "Entregar o brief de um produto, uma pesquisa simulada, a priorização, um plano de experimento, o roadmap e um memo de decisão.",
+   "en": "Deliver a product brief, simulated research, prioritisation, an experiment plan, a roadmap and a decision memo."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Compreensão",
+    "en": "Understanding"
+   },
+   "peso": 20,
+   "ev": {
+    "pt": "Explica conceitos e pré-condições.",
+    "en": "Explains concepts and preconditions."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicação",
+    "en": "Application"
+   },
+   "peso": 30,
+   "ev": {
+    "pt": "Resolve a tarefa e valida o resultado.",
+    "en": "Solves the task and validates the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferência",
+    "en": "Transfer"
+   },
+   "peso": 30,
+   "ev": {
+    "pt": "Adapta o método a um problema que não viu.",
+    "en": "Adapts the method to a problem it has not seen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Justificativa",
+    "en": "Justification"
+   },
+   "peso": 20,
+   "ev": {
+    "pt": "Comunica limites, escolhas e riscos.",
+    "en": "Communicates limits, choices and risks."
+   }
+  }
+ ],
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz os quatro mundos de base, com diagnóstico inicial, um desafio de transferência, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings the four foundation worlds, with an initial diagnostic, a transfer challenge, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Purpose",
+   "Discovery",
+   "Metrics",
+   "Prioritize"
+  ]
+ },
+ "principios_titulo": {
+  "pt": "Evidência antes de opinião",
+  "en": "Evidence before opinion"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Sem dark patterns",
+    "en": "No dark patterns"
+   },
+   "d": {
+    "pt": "Nada de truque para inflar número. O jogo pune métrica de vaidade, não premia.",
+    "en": "No tricks to inflate numbers. The game penalises vanity metrics, it doesn't reward them."
+   }
+  },
+  {
+   "t": {
+    "pt": "Simulado é simulado",
+    "en": "Simulated means simulated"
+   },
+   "d": {
+    "pt": "Pesquisas e resultados do jogo são simulados e nunca são apresentados como dados reais.",
+    "en": "The game's research and results are simulated and never presented as real data."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.",
+    "en": "No mandatory timer, no ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, gráficos com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, charts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
+   }
+  }
+ ]
+}
