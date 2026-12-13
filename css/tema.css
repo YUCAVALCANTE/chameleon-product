@@ -1,0 +1,50 @@
+/* Chameleon.product · o Estúdio Prisma, quadros de descoberta e post-its
+   Papel creme #f7f1e8, verde camaleão #1f7a4d, violeta #6a3fb8, tinta #1d1a24 (GDD: produto, evidência e mudança de cor). */
+:root {
+  --fundo: #f7f1e8;
+  --painel: #fffdf8;
+  --painel-2: #efe6d8;
+  --destaque: #1c6f46;
+  --destaque-txt: #17633e;
+  --sobre-destaque: #ffffff;
+  --segunda: #6a3fb8;
+  --segunda-txt: #5b33a3;
+  --tinta: #1d1a24;
+  --suave: #4f4a57;
+  --linha: rgba(29, 26, 36, .14);
+  --alerta: #a8361f;
+  --titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --fonte: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+h1 { font-weight: 800; letter-spacing: -.035em; }
+.widget { background: rgba(255, 253, 248, .95); box-shadow: 0 18px 40px rgba(29, 26, 36, .14); }
+
+/* Chameleon respira, gira o olho, muda de cor conforme a evidência e lança a língua num post-it */
+.ch-corpo { animation: ch-respira 3.6s ease-in-out infinite; }
+@keyframes ch-respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.ch-pele { animation: ch-cor 9s ease-in-out infinite; }
+@keyframes ch-cor { 0%, 100% { fill: #3fa86c; } 33% { fill: #2f9a9a; } 66% { fill: #8a5ad0; } }
+.ch-pupila { animation: ch-olha 5s ease-in-out infinite; }
+@keyframes ch-olha { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, 2px); } }
+.ch-lingua { transform-box: fill-box; transform-origin: left center; animation: ch-lingua 6s ease-in-out infinite; }
+@keyframes ch-lingua { 0%, 70%, 100% { transform: scaleX(0); } 78%, 84% { transform: scaleX(1); } }
+.ch-postit { animation: ch-balanca 4s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.ch-postit:nth-of-type(2n) { animation-delay: -1.5s; }
+@keyframes ch-balanca { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.ch-cauda { transform-box: fill-box; transform-origin: top left; animation: ch-cauda 5s ease-in-out infinite; }
+@keyframes ch-cauda { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-5deg); } }
+.ch-gira { transform-box: fill-box; transform-origin: center; animation: ch-gira 90s linear infinite; }
+@keyframes ch-gira { to { transform: rotate(360deg); } }
+
+/* missão de exemplo: cadastros sobem, ativação cai, a lupa aparece */
+.demo .ch-b1 { transform-box: fill-box; transform-origin: bottom; animation: ch-sobe 5s ease-out infinite; }
+.demo .ch-b2 { transform-box: fill-box; transform-origin: bottom; animation: ch-desce 5s ease-out infinite; }
+@keyframes ch-sobe { 0% { transform: scaleY(.66); } 40%, 100% { transform: scaleY(1); } }
+@keyframes ch-desce { 0% { transform: scaleY(1.2); } 40%, 100% { transform: scaleY(1); } }
+.demo .ch-lupa { animation: ch-lupa 5s ease-in-out infinite; }
+@keyframes ch-lupa { 0%, 45% { opacity: 0; transform: translate(150px, 60px); } 60%, 100% { opacity: 1; transform: translate(186px, 92px); } }
+
+.mundo details { border-radius: 14px; }
+.atos .num { border-radius: 10px; transform: rotate(-3deg); }
