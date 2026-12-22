@@ -492,8 +492,8 @@
    "arte": "p-aprendiz",
    "cor": "#e46a4e",
    "papel": {
-    "pt": "Aprendiz · PM júnior",
-    "en": "Apprentice · junior PM"
+    "pt": "Aprendiz · sapo-ponta-de-flecha, PM júnior",
+    "en": "Apprentice · poison dart frog, junior PM"
    },
    "desc": {
     "pt": "Tem dez ideias por dia e quer construir todas. As listas dela são o ponto de partida das missões.",
@@ -505,8 +505,8 @@
    "arte": "p-mentor",
    "cor": "#5a6fd0",
    "papel": {
-    "pt": "Mentor de campo · fundador",
-    "en": "Field mentor · founder"
+    "pt": "Mentor de campo · tucano, fundador",
+    "en": "Field mentor · toucan, founder"
    },
    "desc": {
     "pt": "Já quebrou e reergueu empresa. Questiona cada resultado: quem paga por isso? E se a métrica subiu pelo motivo errado?",
