@@ -684,8 +684,8 @@
    "en": "Simulated data"
   },
   "convite": {
-   "pt": "A Bia trocou a tela de entrada do aplicativo e quer comemorar: os cadastros subiram. Você comemora com ela?",
-   "en": "Bia changed the app's welcome screen and wants to celebrate: sign-ups went up. Do you celebrate with her?"
+   "pt": "A Bia tem dez ideias por dia. Hoje ela trocou a tela de entrada do aplicativo e quer comemorar: os cadastros subiram. Você comemora com ela?",
+   "en": "Bia has ten ideas a day. Today she changed the app's welcome screen and wants to celebrate: sign-ups went up. Do you celebrate with her?"
   },
   "comeco": {
    "pt": "Olhe todas as barras antes de responder. Qual delas mostra que o produto ajudou alguém?",
@@ -743,8 +743,8 @@
     "arte": "leitura-2",
     "arte_fim": "leitura-2b",
     "situacao": {
-     "pt": "A maioria das pessoas novas para na mesma tela. A Bia já tem dez ideias para resolver.",
-     "en": "Most new people stop at the same screen. Bia already has ten ideas to fix it."
+     "pt": "A maioria das pessoas novas para na mesma tela. As dez ideias da Bia hoje são para resolver isso.",
+     "en": "Most new people stop at the same screen. Today, all ten of Bia's ideas are about fixing it."
     },
     "situacao_fim": {
      "pt": "Cinco conversas curtas, e o motivo apareceu. Agora existe uma hipótese para testar.",
