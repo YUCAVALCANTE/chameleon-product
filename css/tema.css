@@ -56,3 +56,22 @@ h1 { font-weight: 800; letter-spacing: -.035em; }
 @media (prefers-reduced-motion: reduce) { .st-pisca, .st-flutua { animation: none; } }
 .no { box-shadow: 5px 5px 0 #1d1a24; } .placa { box-shadow: 8px 8px 0 #1d1a24; border: 2px solid #1d1a24; }
 .pers li:nth-child(1) .p-rosto { width: min(250px, 100%); } /* bicho comprido: quadro mais largo, corpo inteiro */
+
+/* ---------- Mapa, pergunta e personagens deste curso ---------- */
+/* colagem: cada mundo é um recorte colado numa das quatro formas; número e nome na mesma tira */
+.trilha { display: none; }
+.com-lugares .no { width: 168px; background: none; box-shadow: none !important; border: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; row-gap: 2px; } .com-lugares .no .lugar { width: 112px; margin: 0 20px; }
+.com-lugares .no-nome { order: 2; margin: 0; font: 700 1.06rem/1.2 var(--fonte); padding: 5px 11px 5px 6px; background: #fffdf8; color: #1d1a24; border-radius: 0; box-shadow: 3px 4px 0 rgba(29, 26, 36, .22); }
+.com-lugares .no-n { order: 1; position: static; height: auto; min-width: 0; font: 700 1.06rem/1.2 var(--fonte); padding: 5px 5px 5px 11px; background: #fffdf8; color: #5b33a3; border-radius: 0; box-shadow: 3px 4px 0 rgba(29, 26, 36, .22); }
+.com-lugares .no[aria-pressed="true"] .no-nome, .com-lugares .no[aria-pressed="true"] .no-n { background: #1d1a24; color: #fffdf8; box-shadow: 3px 4px 0 rgba(29, 26, 36, .3); } .com-lugares .no[aria-pressed="true"] .no-n { color: #ffcb45; }
+.atos-rot .ato-rot { background: none; box-shadow: none; padding: 0; color: #1d1a24; white-space: nowrap; } .atos-rot .ato-rot b { color: #1d1a24; font: 500 .95rem var(--mono); } .atos-rot .ato-nome { color: #1d1a24; font: 800 1.5rem/1.05 var(--titulo); text-shadow: none; }
+/* quadro de hipóteses */
+.pg-rodada { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pg-tela { background: #fffdf8; border: 0; border-radius: 0; padding: 22px; box-shadow: 8px 10px 0 rgba(29, 26, 36, .16); }
+.pg-aviso { text-align: left; margin: 0 0 12px; font: 500 1.02rem var(--mono); } .pg-situacao { font-size: 1.2rem; }
+.pg-op { border-radius: 0; background: #fffdf8; } .pg-balao { border-radius: 0; border: 0; box-shadow: 6px 7px 0 rgba(29, 26, 36, .16); background: #ffd76a; color: #1d1a24; } .pg-fala { grid-template-columns: 210px 1fr; } .pg-guia { background: none; }
+/* elenco: cada bicho sobre a sua forma */
+.palco-arte { display: none; } .p-desc { background: none; } .pers li { text-align: left; }
+.pers li .p-rosto { width: 100% !important; max-width: none; height: 280px; box-sizing: border-box; margin: 0 0 16px; padding: 30px 14px 18px; border-radius: 0; background: radial-gradient(circle at 50% 50%, #ff9d8c 0 132px, transparent 133px), #efe6d8; filter: none; animation: none; display: flex; align-items: center; }
+.pers li:nth-child(1) .p-rosto { width: 100% !important; } .pers li:nth-child(2) .p-rosto { background: conic-gradient(from 8deg at 50% 50%, #cfb8f5 0 0) 50% 50%/210px 230px no-repeat, #efe6d8; } .pers li:nth-child(3) .p-rosto { background: radial-gradient(ellipse 130px 120px at 50% 52%, #ffd76a 99%, transparent) no-repeat, linear-gradient(#ffd76a, #ffd76a) 50% 100%/260px 48% no-repeat, #efe6d8; padding: 16px 14px; }
+.pers .p-papel { color: #5b33a3; background: none; box-shadow: none; padding: 0; } .pers li .p-desc { padding: 0; margin: 0; max-width: none; }
+@media (max-width: 880px) { .com-lugares .no { width: 168px; } .com-lugares .no .lugar { width: 112px; } .pg-rodada { grid-template-columns: minmax(0, 1fr); } .pg-tela { padding: 14px; } .pg-fala { grid-template-columns: 112px 1fr; } }
