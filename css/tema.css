@@ -55,3 +55,4 @@ h1 { font-weight: 800; letter-spacing: -.035em; }
 @keyframes st-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .st-pisca, .st-flutua { animation: none; } }
 .no { box-shadow: 5px 5px 0 #1d1a24; } .placa { box-shadow: 8px 8px 0 #1d1a24; border: 2px solid #1d1a24; }
+.pers li:nth-child(1) .p-rosto { width: min(250px, 100%); } /* bicho comprido: quadro mais largo, corpo inteiro */

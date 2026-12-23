@@ -6,7 +6,7 @@
  "slogan": "Discover. Build. Adapt.",
  "num": 26,
  "linha": "Code Fauna Studio",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "light",
  "cores": {
   "fundo": "#f7f1e8"
@@ -67,34 +67,49 @@
     "pt": "Confiança",
     "en": "Confidence",
     "valor": 30,
-    "mostra": "baixa"
+    "mostra": {
+     "pt": "baixa",
+     "en": "low"
+    }
    }
   ],
   "linhas": [
    {
     "t": "v2",
-    "rotulo": "HIP.",
+    "rotulo": {
+     "pt": "HIP.",
+     "en": "HYP."
+    },
     "nivel": "info",
     "pt": "onboarding novo aumenta cadastros",
     "en": "new onboarding increases sign-ups"
    },
    {
     "t": "v2",
-    "rotulo": "ALERTA",
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
     "nivel": "alerta",
     "pt": "menos gente conclui a 1ª atividade",
     "en": "fewer people finish the 1st activity"
    },
    {
     "t": "v2",
-    "rotulo": "NOTA",
+    "rotulo": {
+     "pt": "NOTA",
+     "en": "NOTE"
+    },
     "nivel": "info",
     "pt": "sem experimento, não dá para atribuir",
     "en": "no experiment, no attribution"
    },
    {
     "t": "v3",
-    "rotulo": "TESTE",
+    "rotulo": {
+     "pt": "TESTE",
+     "en": "TEST"
+    },
     "nivel": "ok",
     "pt": "A/B com ativação como métrica principal",
     "en": "A/B with activation as the main metric"
@@ -627,5 +642,14 @@
     "en": "Keyboard and visible focus, charts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "morpho-ux",
+  "nome": "Morpho.ux",
+  "texto": {
+   "pt": "O Morpho.ux já está no ar e é gratuito: design de interfaces e pesquisa com pessoas.",
+   "en": "Morpho.ux is already live and free: interface design and user research."
+  }
+ },
+ "nivel": "Iniciante"
 }
