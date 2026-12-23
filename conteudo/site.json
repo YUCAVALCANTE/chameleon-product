@@ -6,7 +6,7 @@
  "slogan": "Discover. Build. Adapt.",
  "num": 26,
  "linha": "Code Fauna Studio",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "light",
  "cores": {
   "fundo": "#f7f1e8"
@@ -132,12 +132,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, da primeira pergunta ao memo de decisão",
-   "en": "Four acts, from the first question to the decision memo"
+   "pt": "Quatro formas, e em cada uma o camaleão muda de cor",
+   "en": "Four shapes, and in each one the chameleon changes colour"
   },
   "texto": {
-   "pt": "A dificuldade cresce pela complexidade do problema, nunca pela pressa. Cada ato termina com um caso em que você defende a sua decisão.",
-   "en": "Difficulty grows with the complexity of the problem, never with speed. Each act ends with a case where you defend your decision."
+   "pt": "Produto bom muda quando a evidência muda. A ordem é sugerida, e um diagnóstico pode indicar por onde começar. Cada forma fecha com um caso em que você defende a sua decisão.",
+   "en": "A good product changes when the evidence changes. The order is a suggestion, and a diagnostic can point you to a starting place. Each shape closes with a case where you defend your decision."
+  },
+  "toque": {
+   "pt": "Toque numa colagem",
+   "en": "Tap a collage"
   }
  },
  "atos": [
@@ -199,7 +203,8 @@
    "sabe": {
     "pt": "Transformar um pedido de funcionalidade num problema e num resultado.",
     "en": "Turn a feature request into a problem and an outcome."
-   }
+   },
+   "nome_pt": "Propósito"
   },
   {
    "n": 2,
@@ -217,7 +222,8 @@
    "sabe": {
     "pt": "Conduzir entrevistas sem induzir respostas e separar evidência de opinião.",
     "en": "Run interviews without leading answers and separate evidence from opinion."
-   }
+   },
+   "nome_pt": "Descoberta"
   },
   {
    "n": 3,
@@ -235,7 +241,8 @@
    "sabe": {
     "pt": "Segmentar o mercado e escrever uma proposta de valor honesta.",
     "en": "Segment the market and write an honest value proposition."
-   }
+   },
+   "nome_pt": "Mercado"
   },
   {
    "n": 4,
@@ -253,7 +260,8 @@
    "sabe": {
     "pt": "Escolher foco sabendo do que você está abrindo mão.",
     "en": "Choose a focus knowing what you're giving up."
-   }
+   },
+   "nome_pt": "Estratégia"
   },
   {
    "n": 5,
@@ -271,7 +279,8 @@
    "sabe": {
     "pt": "Montar uma árvore de métricas com estrela-guia e métricas de proteção.",
     "en": "Build a metrics tree with a north star and guardrail metrics."
-   }
+   },
+   "nome_pt": "Métricas"
   },
   {
    "n": 6,
@@ -289,7 +298,8 @@
    "sabe": {
     "pt": "Priorizar por impacto, esforço e risco, e explicar a ordem para o time.",
     "en": "Prioritise by impact, effort and risk, and explain the order to the team."
-   }
+   },
+   "nome_pt": "Prioridade"
   },
   {
    "n": 7,
@@ -307,7 +317,8 @@
    "sabe": {
     "pt": "Cortar escopo até o menor teste que responde à pergunta.",
     "en": "Cut scope down to the smallest test that answers the question."
-   }
+   },
+   "nome_pt": "MVP"
   },
   {
    "n": 8,
@@ -325,7 +336,8 @@
    "sabe": {
     "pt": "Ler um teste A/B com incerteza e sem cair em vieses comuns.",
     "en": "Read an A/B test with uncertainty and without falling for common biases."
-   }
+   },
+   "nome_pt": "Experimentos"
   },
   {
    "n": 9,
@@ -343,7 +355,8 @@
    "sabe": {
     "pt": "Montar um roadmap por resultados, não por lista de entregas.",
     "en": "Build an outcome-based roadmap, not a list of deliverables."
-   }
+   },
+   "nome_pt": "Roteiro"
   },
   {
    "n": 10,
@@ -361,7 +374,8 @@
    "sabe": {
     "pt": "Planejar lançamentos aos poucos com o time de engenharia e design.",
     "en": "Plan incremental launches with engineering and design."
-   }
+   },
+   "nome_pt": "Entrega"
   },
   {
    "n": 11,
@@ -379,7 +393,8 @@
    "sabe": {
     "pt": "Fazer a conta por cliente e saber se o produto se sustenta.",
     "en": "Do the per-customer maths and know whether the product sustains itself."
-   }
+   },
+   "nome_pt": "Economia"
   },
   {
    "n": 12,
@@ -397,7 +412,8 @@
    "sabe": {
     "pt": "Defender uma estratégia para stakeholders sem dark patterns.",
     "en": "Defend a strategy to stakeholders without dark patterns."
-   }
+   },
+   "nome_pt": "Cuidado"
   }
  ],
  "ciclo": [
@@ -651,5 +667,190 @@
    "en": "Morpho.ux is already live and free: interface design and user research."
   }
  },
- "nivel": "Iniciante"
+ "nivel": "Iniciante",
+ "slogan_par": {
+  "pt": "Descubra. Construa. Adapte.",
+  "en": "Discover. Build. Adapt."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-aprendiz",
+  "nome_rodada": {
+   "pt": "Quadro",
+   "en": "Board"
+  },
+  "aviso": {
+   "pt": "Dados simulados",
+   "en": "Simulated data"
+  },
+  "convite": {
+   "pt": "A Bia trocou a tela de entrada do aplicativo e quer comemorar: os cadastros subiram. Você comemora com ela?",
+   "en": "Bia changed the app's welcome screen and wants to celebrate: sign-ups went up. Do you celebrate with her?"
+  },
+  "comeco": {
+   "pt": "Olhe todas as barras antes de responder. Qual delas mostra que o produto ajudou alguém?",
+   "en": "Look at every bar before you answer. Which one shows that the product helped someone?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "Em 1.000 visitas, os cadastros foram de 100 para 150. Quem concluiu a primeira atividade foi de 60 para 50.",
+     "en": "In 1,000 visits, sign-ups went from 100 to 150. Those who finished the first activity went from 60 to 50."
+    },
+    "pergunta": {
+     "pt": "A mudança deu certo?",
+     "en": "Did the change work?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Sim, os cadastros cresceram 50%",
+       "en": "Yes, sign-ups grew 50%"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Cadastro é porta de entrada. Menos gente chegou a usar o produto. Tente outra leitura.",
+       "en": "Sign-up is just the front door. Fewer people got to use the product. Try another reading."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Ainda não: menos gente conclui a atividade",
+       "en": "Not yet: fewer people finish the activity"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. A conclusão caiu de 6% para 5% das visitas. É ela que mostra se o produto ajudou.",
+       "en": "That's it. Completion dropped from 6% to 5% of visits. That is the one that shows whether the product helped."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Não dá para saber nada com esses números",
+       "en": "These numbers tell us nothing"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Dá para saber que algo mudou. O que falta é o motivo. Tente outra leitura.",
+       "en": "They tell us something changed. What is missing is the reason. Try another reading."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "A maioria das pessoas novas para na mesma tela. A Bia já tem dez ideias para resolver.",
+     "en": "Most new people stop at the same screen. Bia already has ten ideas to fix it."
+    },
+    "situacao_fim": {
+     "pt": "Cinco conversas curtas, e o motivo apareceu. Agora existe uma hipótese para testar.",
+     "en": "Five short conversations, and the reason showed up. Now there is a hypothesis to test."
+    },
+    "pergunta": {
+     "pt": "O que você faz primeiro?",
+     "en": "What do you do first?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Conversar com quem parou ali",
+       "en": "Talk to the people who stopped there"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. O número mostra onde. A conversa mostra por quê.",
+       "en": "That's it. The number shows where. The conversation shows why."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Construir as dez ideias",
+       "en": "Build all ten ideas"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "São semanas de trabalho sem saber qual delas resolve. Tente outro caminho.",
+       "en": "That is weeks of work without knowing which one solves it. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mandar mensagem todo dia até a pessoa voltar",
+       "en": "Send a message every day until they return"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Insistir irrita e não conserta a tela. Tente outro caminho.",
+       "en": "Nagging annoys people and does not fix the screen. Try another way."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "A hipótese está escrita. Falta descobrir se ela é verdade antes de mudar para todo mundo.",
+     "en": "The hypothesis is written. You still need to find out if it is true before changing it for everyone."
+    },
+    "situacao_fim": {
+     "pt": "Duas versões ao mesmo tempo, sorteio entre as visitas e medidas combinadas antes de começar.",
+     "en": "Two versions at the same time, visits split at random, and measures agreed before starting."
+    },
+    "pergunta": {
+     "pt": "Como você testa?",
+     "en": "How do you test it?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Mudar para todos e comparar com o mês passado",
+       "en": "Change it for everyone and compare with last month"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Se algo mais mudou no mês, você não separa uma coisa da outra. Tente outro teste.",
+       "en": "If anything else changed this month, you cannot tell one from the other. Try another test."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Mostrar só para os clientes mais fiéis",
+       "en": "Show it only to the most loyal customers"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Eles já passaram por essa tela. O problema é de quem está chegando. Tente outro teste.",
+       "en": "They already got past this screen. The problem belongs to newcomers. Try another test."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Sortear metade das visitas para cada versão",
+       "en": "Send a random half of visits to each version"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Com o sorteio, a diferença entre os grupos vem da versão, e não de quem entrou.",
+       "en": "That's it. With a random split, the difference between groups comes from the version, not from who came in."
+      }
+     }
+    ]
+   }
+  ],
+  "fim": {
+   "titulo": {
+    "pt": "Decisão com evidência",
+    "en": "A decision with evidence"
+   },
+   "texto": {
+    "pt": "A Bia guardou os fogos. E se o teste der empate? No jogo, você defende diante do Seu Joaquim o que fazer quando a evidência não decide sozinha.",
+    "en": "Bia put the fireworks away. What if the test ends in a tie? In the game, you defend before Seu Joaquim what to do when the evidence does not decide on its own."
+   }
+  }
+ }
 }
