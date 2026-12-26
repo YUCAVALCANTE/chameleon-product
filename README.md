@@ -49,7 +49,7 @@ node testes/acessibilidade.mjs http://localhost:8765/  # axe em todas as telas, 
 node testes/ementa.mjs http://localhost:8765/ementa/
 ```
 
-O certificado tem um teste em PostgreSQL limpo em `supabase/teste/`.
+O certificado foi testado em PostgreSQL limpo (stub local do Supabase e roteiro guardados fora do repositório, junto com o registro do estúdio).
 
 ## Licenças
 
