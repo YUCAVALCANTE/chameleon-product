@@ -192,7 +192,7 @@ export function telaMissao(C, raiz, id) {
     notaTermos(largo.matches);
     // rodada 8: na leitura o Seu Joaquim aponta para o caso e a Bia anota; os dois mudam de lugar (arranjo)
     cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: 'aponta', arranjo: 'leitura' });
-    dizer(retomou && passo === 0 ? t('retomando') : L('Leia o caso com calma. Quando terminar, comece.', 'Read the case calmly. When you finish, start.'));
+    dizer(retomou && passo === 0 ? t('retomando') : L('Leia o caso com calma e depois comece.', 'Read the case calmly. When you finish, start.'));
     limpar(F.botoes).append(botao(t('comecarMissao'), 'ouro', () => ir(1)));
     focarTitulo();
   }

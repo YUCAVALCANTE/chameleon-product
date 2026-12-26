@@ -62,7 +62,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
     const av = piso.querySelector('.aviso-rolar:not([hidden])');
     document.documentElement.style.setProperty('--madeira-h', av ? `${Math.ceil(p.bottom - av.getBoundingClientRect().top + 14)}px` : mesa);
   };
-  if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(botoes); }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { medir(); requestAnimationFrame(() => conferirRolar()); }); ro.observe(piso); ro.observe(botoes); ro.observe(corpo); }
   medir();
   // "↓ role para responder": quando o primeiro campo da folha fica abaixo da dobra (atrás da mesa), um bilhete aponta
   // para ele; tocar leva até lá. Some assim que o campo aparece.
@@ -85,12 +85,20 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
     // o bloco marcado: o aviso aparece enquanto menos de 120 px dele estão à vista
     const escondido = a && (marcado() ? a.getBoundingClientRect().top > limite - 120 : (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 16)));
     rolar.hidden = !escondido || piso.querySelector('.piso-retorno')?.childElementCount > 0;
+    // rodada 11: o degradê acima da mesa só cobre a coluna da folha (os bichos ao lado nunca desbotam), some quando
+    // a folha já chegou ao fim (nada mais entra atrás da mesa) e quando um bicho ou a faixa da certeza passaria por ele
+    const pr = piso.getBoundingClientRect(), cr = corpo.getBoundingClientRect();
+    piso.style.setProperty('--degrade-esq', `${Math.max(0, Math.round(cr.left - pr.left))}px`);
+    piso.style.setProperty('--degrade-dir', `${Math.max(0, Math.round(pr.right - cr.right))}px`);
+    const fim = Math.max(0, ...[...corpo.children].map(c => c.getBoundingClientRect().bottom)) <= limite + 2;
+    const naFaixa = [...corpo.querySelectorAll('.certeza, img[src*="arte/"]')].some(e => { const r = e.getBoundingClientRect(); return r.height && r.top < limite && r.bottom > limite - 40; });
+    piso.classList.toggle('sem-degrade', !!(fim || naFaixa));
   };
   rolar.addEventListener('click', () => { const a0 = alvoRolar(), lim = innerHeight - piso.getBoundingClientRect().height; const a = a0 && a0.getBoundingClientRect().top > lim - 40 ? a0 : ultimoCampo() || a0; if (!a) return; a.scrollIntoView({ block: marcado() ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (a.matches('input, select') ? a : a.querySelector('input'))?.focus({ preventScroll: true }); });
   piso.append(rolar);
   addEventListener('scroll', conferirRolar, { passive: true });
   addEventListener('resize', conferirRolar);
-  new MutationObserver(() => requestAnimationFrame(conferirRolar)).observe(corpo, { childList: true });
+  new MutationObserver(() => requestAnimationFrame(conferirRolar)).observe(corpo, { childList: true, subtree: true });
   requestAnimationFrame(conferirRolar);
   return {
     corpo, lado, botoes, piso, retorno,

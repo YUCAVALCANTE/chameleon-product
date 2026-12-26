@@ -2795,3 +2795,36 @@ table.q-coorte caption { text-wrap: balance; }
 /* 24. caderno: o carimbo ANOTADO com a Bia inteira (sem círculo cortando) */
 .pc-carimbo img { width: 74px !important; height: auto !important; border-radius: 0; background: none; }
 @media (max-width: 760px) { .pc-carimbo img { width: 60px !important; } }
+
+/* =====================================================================================================
+   rodada 11 (crítico do jogo, rodada 6): os 7 ajustes finais
+   ===================================================================================================== */
+/* 1 e 2. o degradê acima da mesa cobre só a coluna da folha (foco.js mede --degrade-esq/--degrade-dir): os bichos
+   ao lado nunca desbotam. Some quando a folha já chegou ao fim e quando a faixa da certeza passaria por ele. */
+.piso-dentro:not(.com-retorno)::before { left: var(--degrade-esq, 0); right: var(--degrade-dir, 0); }
+.piso-dentro.sem-degrade::before { display: none; }
+
+/* 3. ajustes no celular: o botão de apagar quebra em duas linhas parelhas (nada de "aparelho" sozinho) */
+.aj-apagar .btn.perigo { text-wrap: balance; }
+
+/* 4. "Já sei um pouco": toda ficha com o ícone do mundo em cima, o nome embaixo e o andamento no pé
+   (antes, o andamento abria uma segunda coluna e escondia o ícone de 05 e 12) */
+.gaveta-ato .mini-mundo { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+.gaveta-ato .mini-mundo img { grid-column: 1; grid-row: auto; width: 34px; height: 34px; }
+.gaveta-ato .mini-mundo .mm-nome, .gaveta-ato .mini-mundo .mm-est { grid-column: 1; }
+
+/* 5. certificado no computador: o mesmo degradê de papel do celular antes da barra (sem corte seco na lista) */
+.pagina-cert .barra-cta::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; background: linear-gradient(180deg, rgba(185, 138, 85, 0), #b98a55); pointer-events: none; }
+@media (min-width: 761px) { .pagina-cert .barra-cta::before { height: 56px; } }
+
+/* 7. revisão e "Já sei um pouco" no computador: a folha ocupa a altura da coluna; a fila de fichas cresce até a mesa */
+@media (min-width: 1021px) {
+  .foco-corpo:has(> .fila-fichas) { display: flex; flex-direction: column; }
+  .foco-corpo > .fila-fichas { flex: 1 1 auto; display: flex; flex-direction: column; max-height: 214px; margin: auto 0 0; }
+  .foco-corpo:has(> .fila-fichas) > .fichas { margin-bottom: 22px; }
+  .foco-corpo > .fila-fichas figcaption { align-self: flex-start; }
+  .foco-corpo > .fila-fichas ol { flex: 1 1 auto; align-items: stretch; }
+  .foco-corpo > .fila-fichas li { align-content: space-between; padding: 14px 14px 16px; }
+  .foco-corpo > .fila-fichas li .ff-n { font-size: 1.6rem; line-height: 1; }
+  .foco-corpo > .fila-fichas li .ff-nome { font-size: .98rem; }
+}
