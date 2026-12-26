@@ -681,7 +681,7 @@ html.contraste .ficha, html.contraste .item-cl, html.contraste .q-item { box-sha
 html { background: #b98a55; }
 body { background: none; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url(../img/arte/papelao.webp) center top / cover no-repeat, #b98a55; }
+  background: #b98a55; }
 .topo, .foco-topo { background: url(../img/papel/fibra.svg) 0 0 / 240px, var(--folha); }
 .topo::after, .foco-topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: url(../img/papel/rasgo.svg) 0 0 / 100% 100% no-repeat; transform: scaleY(-1); pointer-events: none; }
 .marca b, .marca span, .entrada-cartao h1 span { color: var(--tinta); font-weight: 400; }
