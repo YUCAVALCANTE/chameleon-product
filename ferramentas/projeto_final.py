@@ -80,11 +80,11 @@ DECISOES = [
   {"tema": L("A leitura do resultado", "Reading the result"), "dimensao": "transferencia",
    "enunciado": L("Duas semanas depois. O que o resultado permite decidir?", "Two weeks later. What does the result allow you to decide?"),
    "contexto": [tabela([L("Grupo", "Group"), L("Contas", "Accounts"), L("DAS em dia", "DAS on time"), L("Desativaram notificações", "Turned off notifications")],
-                       [[L("A (sem lembrete)", "A (no reminder)"), "4.012", "1.204 (30,0%)", "2,0%"], [L("B (lembrete)", "B (reminder)"), "3.988", "1.336 (33,5%)", "2,3%"]],
-                       L("Resultado do teste (intervalo de 95% da diferença: +1,5 a +5,5 p.p.; guardrail: até +1 p.p. de desativação)", "Test result (95% interval of the difference: +1.5 to +5.5 pp; guardrail: up to +1 pp opt-out)")), nota(SIMULADO)],
+                       [[L("A (sem lembrete)", "A (no reminder)"), "5.612", "1.684 (30,0%)", "2,0%"], [L("B (lembrete)", "B (reminder)"), "5.588", "1.872 (33,5%)", "2,3%"]],
+                       L("Resultado do teste (intervalo de 95% da diferença: +1,8 a +5,2 p.p.; guardrail: até +1 p.p. de desativação)", "Test result (95% interval of the difference: +1.8 to +5.2 pp; guardrail: up to +1 pp opt-out)")), nota(SIMULADO)],
    "opcoes": [
      op(L("Repetir o teste com o dobro de contas, porque 3,5 pontos é pouco e pode ter sido sorte da amostra", "Repeat the test with twice the accounts, because 3.5 points is little and may have been sample luck"), 3, L("O intervalo inteiro está acima de zero e o teste já tinha a amostra planejada.", "The whole interval is above zero and the test already had its planned sample.")),
-     op(L("Lançar o lembrete: divisão equilibrada, ganho entre 1,5 e 5,5 p.p. e guardrail dentro do limite", "Launch the reminder: balanced split, a gain between 1.5 and 5.5 pp and the guardrail within its limit"), 10, L("Isso: sem SRM, intervalo acima de zero e guardrail respeitado.", "Right: no SRM, interval above zero and guardrail respected.")),
+     op(L("Lançar o lembrete: divisão equilibrada, ganho entre 1,8 e 5,2 p.p. e guardrail dentro do limite", "Launch the reminder: balanced split, a gain between 1.8 and 5.2 pp and the guardrail within its limit"), 10, L("Isso: sem SRM, intervalo acima de zero e guardrail respeitado.", "Right: no SRM, interval above zero and guardrail respected.")),
      op(L("Não lançar, porque a desativação de notificações subiu de 2,0% para 2,3% e qualquer piora é inaceitável", "Don't launch, because notification opt-outs rose from 2.0% to 2.3% and any worsening is unacceptable"), 4, L("O guardrail tinha limite de +1 p.p.; +0,3 está dentro do combinado.", "The guardrail had a +1 pp limit; +0.3 is within what was agreed."))]},
   {"tema": L("O roadmap", "The roadmap"), "dimensao": "transferencia",
    "enunciado": L("Com o lembrete aprovado, como fica o roadmap da Caderneta?", "With the reminder approved, what does Caderneta's roadmap look like?"),
@@ -103,7 +103,7 @@ DECISOES = [
    "opcoes": [
      op(L("“O lembrete aumenta o DAS em dia em exatos 3,5 pontos, garantido”, sem citar o intervalo nem o guardrail", "“The reminder raises on-time DAS by exactly 3.5 points, guaranteed”, without citing the interval or the guardrail"), 0, L("Esconde a incerteza e promete o que o teste não garante. Erro crítico.", "It hides the uncertainty and promises what the test doesn't guarantee. Critical error."), critico=True),
      op(L("Três caminhos possíveis com prós e contras, para a dona escolher o que preferir", "Three possible paths with pros and cons, for the owner to choose whichever she prefers"), 3, L("Cardápio não é recomendação.", "A menu isn't a recommendation.")),
-     op(L("Lançar para todos: +1,5 a +5,5 p.p.; maior risco, a desativação; reverter se passar de +1 p.p.", "Launch for everyone: +1.5 to +5.5 pp; biggest risk, opt-outs; reverse if it exceeds +1 pp"), 10, L("Isso: decisão, evidência com incerteza, risco e critério de reversão.", "Right: decision, evidence with uncertainty, risk and reversal criterion."))]},
+     op(L("Lançar para todos: +1,8 a +5,2 p.p.; maior risco, a desativação; reverter se passar de +1 p.p.", "Launch for everyone: +1.8 to +5.2 pp; biggest risk, opt-outs; reverse if it exceeds +1 pp"), 10, L("Isso: decisão, evidência com incerteza, risco e critério de reversão.", "Right: decision, evidence with uncertainty, risk and reversal criterion."))]},
 ]
 
 for k, d in enumerate(DECISOES):
