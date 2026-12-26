@@ -34,6 +34,28 @@ const FALA_QUADRO = {
 };
 const falaQuadro = ex => L(...(FALA_QUADRO[ex.ferramenta] || FALA_QUADRO.conta));
 
+// Bia (aprendiz) e Seu Joaquim (mentor) acompanham a folha: falas curtas que reagem ao momento e nunca entregam a resposta
+const TURMA = {
+  abertura: [['Esse caso parece um que eu vi semana passada.', 'This case looks like one I saw last week.'], ['Antes da solução, o problema. Leia com calma.', 'Before the solution, the problem. Read calmly.']],
+  ler: [['Eu leio o enunciado duas vezes antes de escolher.', 'I read the question twice before choosing.'], ['O que faria você mudar de ideia?', 'What would make you change your mind?']],
+  dica: [['A dica mostra por onde começar, não a resposta.', 'The hint shows where to start, not the answer.'], ['Com a dica ou sem ela, quem decide é você.', 'With or without the hint, you decide.']],
+  certo: [['Anotei no meu caderno de casos!', 'Into my casebook it goes!'], ['Bom. Agora diga em voz alta por quê.', 'Good. Now say out loud why.']],
+  erro: [['Eu também caí nessa da primeira vez.', 'I fell for that one the first time too.'], ['Errar aqui sai barato. Leia o retorno.', 'Mistakes are cheap here. Read the feedback.']],
+  regra: [['Vou copiar essa regra no meu caderno.', 'I\'m copying this rule into my notebook.'], ['Essa regra vale em qualquer estúdio.', 'This rule holds in any studio.']],
+};
+function turma(classe) {
+  const fb = h('p', { class: 'turma-tx' }), fj = h('p', { class: 'turma-tx' });
+  const el = h('div', { class: `turma ${classe}` },
+    h('figure', { class: 'turma-bia' }, h('img', { src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Bia'), fb)),
+    h('figure', { class: 'turma-joaquim' }, h('img', { src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Seu Joaquim'), fj)));
+  return { el, dizer(k) { const [b, j] = TURMA[k] || TURMA.ler; fb.textContent = L(...b); fj.textContent = L(...j); el.dataset.momento = k; } };
+}
+// selo da etapa do método (a cor da etapa nunca muda por causa da resposta): explorar, testar, decidir
+const NOME_ETAPA = { explorar: ['explorar', 'explore'], testar: ['testar', 'test'], decidir: ['decidir', 'decide'] };
+const etapaSelo = e => h('p', { class: `etapa-selo etapa-${e}` },
+  h('span', { class: 'es-ic', 'aria-hidden': 'true' }, e === 'testar' ? [h('i', {}, 'A'), h('i', {}, 'B')] : h('i', {}, e === 'explorar' ? '?' : '✓')),
+  h('span', {}, `${L('Etapa', 'Stage')}: ${L(...NOME_ETAPA[e])}`));
+
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
   if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
@@ -46,8 +68,13 @@ export function telaMissao(C, raiz, id) {
   const retomou = passo > 0;
   const ganhasAntes = idsGanhas(C, E.estado());
   let xpGanho = 0;
-  const F = abrirFoco(raiz, {});
-  const vivo = camaleaoVivo({ classe: 'no-palco' });
+  const F = abrirFoco(raiz, { mundo: mi.mundo });
+  const largo = matchMedia('(min-width: 1021px)');
+  // no computador ele olha para a folha (galho preso na borda direita do quadro); no celular, galho na borda esquerda
+  const vivo = camaleaoVivo({ classe: 'no-palco', espelho: largo.matches });
+  largo.addEventListener?.('change', e => vivo.orientar(e.matches));
+  const tA = turma('turma-lado'), tB = turma('turma-pe');
+  const conversa = k => { tA.dizer(k); tB.dizer(k); };
   const reagir = tipo => vivo.reagir(tipo);
   const balao = h('div', { class: 'balao', role: 'status' });
   // ao lado: as palavras do caso (post-its) e, embaixo delas, o Chameleon no galho com o balão.
@@ -83,7 +110,9 @@ export function telaMissao(C, raiz, id) {
     queueMicrotask(() => { if (F.corpo.isConnected) F.corpo.append(caixa); });
   };
   const base = h('div', { class: 'lado-base' }, balao, vivo.el);
-  F.lado.append(etiquetas, base);
+  const bocaNoBalao = () => { const b = vivo.boca(); if (b) { base.style.setProperty('--boca-x', `${b[0]}%`); base.style.setProperty('--boca-y', `${b[1]}%`); } };
+  vivo.el.addEventListener('pose', bocaNoBalao); bocaNoBalao();
+  F.lado.append(etiquetas, base, tA.el);
   let conferirAtual = null;
   ev('licao_inicio', { licao: id });
 
@@ -95,7 +124,12 @@ export function telaMissao(C, raiz, id) {
     h('span', { class: 'kk' }, nb(t('mundo', { n: String(mundo.numero).padStart(2, '0') })), h('span', { class: 'kk-nome' }, nb(` · ${nomeMundo(mundo.numero)}`))), ' ',
     h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, '· '), h('span', { class: 'kk' }, nb(`${L('missão', 'mission')} ${posNoMundo}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`)),
     comTitulo ? h('span', { class: 'kk-tit' }, h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, ' · '), tx(mi.titulo)) : null);
-  const dizer = (txt) => { base.classList.remove('sem-fala'); limpar(balao).append(typeof txt === 'string' ? h('p', {}, txt) : rico(txt)); mostrarBalao(); };
+  // o balão sai da boca do Chameleon; a dica é outro objeto: um bilhete de papel salmão que ele estende, com o rótulo "Dica"
+  const dizer = (txt, { dica = false, titulo = null } = {}) => {
+    base.classList.remove('sem-fala'); balao.classList.toggle('dica', dica);
+    limpar(balao).append(dica ? h('p', { class: 'balao-tit' }, titulo || L('Dica do Chameleon', 'Chameleon\'s hint')) : null, typeof txt === 'string' ? h('p', {}, txt) : rico(txt));
+    mostrarBalao();
+  };
   const calar = () => { limpar(balao); base.classList.add('sem-fala'); };
   // no celular o Chameleon fica preso embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
   // e volta quando ele tem algo novo a dizer (ou quando você toca nele)
@@ -136,7 +170,7 @@ export function telaMissao(C, raiz, id) {
 
   function abertura() {
     limpar(F.corpo).append(
-      kicker(false),
+      h('div', { class: 'cab-folha' }, kicker(false), etapaSelo('explorar')),
       h('h1', { tabindex: '-1' }, tx(mi.titulo)),
       fala(mi.quem || 'chameleon', rico(mi.abertura)),
       mi.desafio && mi.quem !== 'joaquim' ? fala('joaquim', L('Desafio do ato. Antes de começar, uma pergunta minha: como você vai saber que deu certo? Daqui eu só observo e questiono o resultado.', 'Act challenge. Before you start, one question from me: how will you know it worked? From here I only watch and question the result.')) : null,
@@ -144,12 +178,11 @@ export function telaMissao(C, raiz, id) {
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)),
       // no celular a coluna do lado fica embaixo: lá as palavras do caso também aparecem dentro da folha
       mi.termos?.length ? h('section', { class: 'termos so-cel' }, h('h2', {}, t('termos')),
-        h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null);
+        h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null, tB.el);
     // no computador as palavras do caso ficam na coluna do lado, como nas perguntas, e o Chameleon aponta para elas
-    const largo = !matchMedia('(max-width: 1020px)').matches;
-    notaTermos(largo);
-    vivo.estado('explorar');
-    dizer(retomou && passo === 0 ? t('retomando') : largo && mi.termos?.length ? L('As palavras novas do caso estão aqui em cima. Quando terminar de ler, comece.', 'The case\'s new words are up here. When you finish reading, start.') : L('Quando terminar de ler, comece.', 'When you finish reading, start.'));
+    notaTermos(largo.matches);
+    vivo.estado('explorar'); vivo.reagir(null); conversa('abertura');
+    dizer(retomou && passo === 0 ? t('retomando') : largo.matches && mi.termos?.length ? L('As palavras novas do caso estão aqui em cima. Quando terminar de ler, comece.', 'The case\'s new words are up here. When you finish reading, start.') : L('Quando terminar de ler, comece.', 'When you finish reading, start.'));
     limpar(F.botoes).append(botao(t('comecarMissao'), 'ouro', () => ir(1)));
     focarTitulo();
   }
@@ -157,7 +190,7 @@ export function telaMissao(C, raiz, id) {
   function exercicio(ex, transf, indice) {
     notaTermos(true, ex);
     reagir(null);
-    vivo.estado('testar');
+    vivo.estado('testar'); conversa('ler');
     const x = montarExercicio(ex);
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
@@ -166,27 +199,28 @@ export function telaMissao(C, raiz, id) {
     const certezaEl = true ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(
-      transf ? h('p', { class: 'kicker' }, t('casoNovo')) : kicker(),
+      h('div', { class: 'cab-folha' }, transf ? h('p', { class: 'kicker kicker-missao' }, t('casoNovo')) : kicker(), etapaSelo('testar')),
       rico(ex.enunciado, 'h1', { tabindex: '-1' }),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
-      x.el, certezaEl, retorno);
+      x.el, certezaEl, retorno, tB.el);
     dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outro lugar.', 'New case. Same idea, different place.') : ex.tipo === 'quadro' ? falaQuadro(ex) : (ex.tipo === 'numero' ? L('Faça a conta no papel antes de digitar. Vírgula ou ponto, tanto faz.', 'Work it out on paper before typing. Comma or point, either works.') : ex.tipo === 'ordenar' ? L('Pense na ordem em que as coisas acontecem de verdade.', 'Think about the order things really happen in.') : ex.tipo === 'classificar' ? L('Um item de cada vez: em que gaveta ele cabe?', 'One item at a time: which drawer does it fit?') : L('Escolha com calma; dá para tentar de novo.', 'Take your time; you can try again.'))));
 
-    const bDica = botao(t('pedirDica'), 'couro', () => {
+    const bDica = botao(t('pedirDica'), 'couro dica-btn', () => {
       if (pista < npistas) {
         pista++;
-        dizer(ex.pistas[pista - 1]);
+        dizer(ex.pistas[pista - 1], { dica: true, titulo: npistas > 1 ? `${L('Dica', 'Hint')} ${pista}/${npistas}` : null });
         bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
-        reagir('fala');
+        bDica.setAttribute('aria-expanded', 'true');
+        reagir('fala'); conversa('dica');
       } else {
         demo = true;
-        limpar(balao).append(h('p', { class: 'balao-tit' }, t('exemplo')), rico(ex.explica)); mostrarBalao();
+        dizer(ex.explica, { dica: true, titulo: t('exemplo') });
         bDica.disabled = true;
       }
       anunciar(balao.textContent);
-    });
+    }, { 'aria-expanded': 'false' });
     const bVer = botao(t('verificar'), 'ouro', conferir);
     limpar(F.botoes).append(bDica, bVer);
     focarTitulo();
@@ -208,12 +242,12 @@ export function telaMissao(C, raiz, id) {
         E.registrarEtapa(id, indice, { pista, demo, transf });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok'; retorno.setAttribute('role', 'status');
-        limpar(retorno).append(
+        limpar(retorno).append(camRetorno('feliz'),
           h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓'), t('certo')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica, { class: 'explica' }));
-        dizer(ex.falaOk || (ex.tipo === 'quadro' ? L('As contas fecham. Decidido: fiquei roxo.', 'The numbers add up. Decided: I turned purple.') : L('Isso. Com essa evidência, dá para decidir.', 'Yes. With that evidence, we can decide.')));
-        reagir('feliz'); som.certo();
+        dizer(ex.falaOk || (ex.tipo === 'quadro' ? L('As contas fecham. Com elas na mesa, dá para decidir.', 'The numbers add up. With them on the desk, we can decide.') : L('Isso. Com essa evidência, dá para decidir.', 'Yes. With that evidence, we can decide.')));
+        reagir('feliz'); som.certo(); conversa('certo');
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
         mostrarRetorno(retorno);
@@ -221,18 +255,20 @@ export function telaMissao(C, raiz, id) {
       } else {
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao'; retorno.setAttribute('role', 'alert');
-        limpar(retorno).append(h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '?'), r.quase ? t('quase') : t('ainda')),
+        limpar(retorno).append(camRetorno('pensa'), h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '?'), r.quase ? t('quase') : t('ainda')),
           certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
           h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.', 'Adjust and check again, or get a hint.')));
-        reagir('pensa'); som.erro();
+        reagir('pensa'); som.erro(); conversa('erro');
         mostrarRetorno(retorno);
-        if (!(pista === 0 && npistas)) dizer(L('Voltei ao verde: ainda estamos explorando. Releia o retorno e tente de novo.', 'Back to green: we\'re still exploring. Read the feedback and try again.'));
-        if (pista === 0 && npistas) dizer(ex.pistas[0]), pista = 1, bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
+        if (!(pista === 0 && npistas)) dizer(L('Hum, ainda não fecha. Releia o retorno e tente de novo.', 'Hmm, it doesn\'t add up yet. Read the feedback and try again.'));
+        if (pista === 0 && npistas) dizer(ex.pistas[0], { dica: true }), pista = 1, bDica.setAttribute('aria-expanded', 'true'), bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
       }
     }
   }
 
+  // no celular o retorno fica longe do Chameleon do alto da folha: ele aparece de novo, pequeno, no galho preso ao bilhete
+  const camRetorno = pose => h('img', { class: 'retorno-cam', src: `img/arte/cam-${pose}-turquesa-e.webp`, alt: '', width: 760, height: 352, 'aria-hidden': 'true' });
   // no celular, o retorno e o Chameleon ficam abaixo da pergunta: rola até eles, acima do piso de botões
   function mostrarRetorno(el) {
     rolandoSozinho = Date.now() + 900;
@@ -240,10 +276,10 @@ export function telaMissao(C, raiz, id) {
   }
 
   function regra() {
-    limpar(F.corpo).append(kicker(), h('h1', { tabindex: '-1' }, t('regraDiario')),
-      h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, kicker(), etapaSelo('decidir')), h('h1', { tabindex: '-1' }, t('regraDiario')),
+      h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })), tB.el);
     dizer(L('Essa vai para o caderno de conceitos. Você vai precisar dela.', 'This one goes in the concept notebook. You\'ll need it.'));
-    reagir('feliz');
+    vivo.estado('decidir'); reagir('feliz'); conversa('regra');
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'ouro', concluir));
     focarTitulo();
   }
@@ -261,7 +297,7 @@ export function telaMissao(C, raiz, id) {
     const idx = C.ordem.indexOf(id);
     const prox = C.ordem[idx + 1];
     const projetoAberto = !prox && C.projeto;
-    // o cartão do mundo no quadro: carimbado quando as três missões estão feitas, com a Bia comemorando; senão "n/3"
+    // o cartão do mundo no quadro: carimbado quando as três missões estão feitas (a Bia comemora na turma); senão "n/3"
     const feitasMundo = mundo.missoes.filter(m => E.estado().missoes[m]?.concluida).length;
     const mundoFeito = feitasMundo === mundo.missoes.length;
     const nn = String(mundo.numero).padStart(2, '0');
@@ -270,22 +306,24 @@ export function telaMissao(C, raiz, id) {
         h('span', { class: 'cm-n' }, nn), h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }), h('span', { class: 'cm-nome' }, nomeMundo(mundo.numero)),
         h('span', { class: 'cm-cont' }, mundoFeito ? L('completo', 'complete') : `${feitasMundo}/${mundo.missoes.length}`),
         mundoFeito ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('decidido', 'decided')) : null),
-      mundoFeito ? h('figure', { class: 'vitoria-bia-fig' }, h('img', { class: 'vitoria-bia', src: 'img/bichos/bia.webp', alt: '', width: 420, height: 205 }), h('figcaption', {}, h('b', {}, 'Bia: '), L('“Esse mundo vai para o meu caderno de casos!”', '“That world goes in my casebook!”'))) : null,
       h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`Mundo ${nn} completo: as três missões estão no caderno.`, `World ${nn} complete: all three missions are in the notebook.`) : L(`Mundo ${nn}: ${feitasMundo} de ${mundo.missoes.length} missões. Faltam ${mundo.missoes.length - feitasMundo} para o carimbo.`, `World ${nn}: ${feitasMundo} of ${mundo.missoes.length} missions. ${mundo.missoes.length - feitasMundo} more for the stamp.`)));
     limpar(etiquetas); // no fim da missão as palavras do caso já não servem: sobra o Chameleon comemorando
     limpar(F.corpo).append(h('div', { class: 'fim' },
       h('p', { class: 'kicker' }, tx(mi.titulo)),
       h('h1', { tabindex: '-1' }, t('fimTitulo')),
-      fichaDoMundo(),
-      h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
-      h('p', { class: 'fim-nivel' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), ' ', t('fimNivel', { n: t(`nivel${d}`) })),
-      h('p', { class: 'small' }, t(`nivelExp${d}`)),
+      h('div', { class: 'fim-mesa' },
+        fichaDoMundo(),
+        // o recibo da missão: um canhoto de papel com o XP, a marca e o que ela quer dizer
+        h('div', { class: 'fim-recibo' },
+          h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
+          h('p', { class: 'fim-nivel' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), ' ', t('fimNivel', { n: t(`nivel${d}`) })),
+          h('p', { class: 'small' }, t(`nivelExp${d}`)))),
       avisoNovas(novas)));
     const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} fechado. A próxima pista está no Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} closed. The next clue is in World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 mundos estão carimbados. O projeto final está aberto: a decisão do Estúdio Furta-Cor.', 'All 12 worlds are stamped. The final project is open: the Studio Furta-Cor decision.')) : L('Ainda há missão neste mundo antes do carimbo do cartão.', 'There\'s still a mission in this world before the card gets its stamp.');
     dizer(falaFim);
     // no celular o camaleão não aparece no fim (a tela cabe inteira): a fala dele vira uma linha da própria folha
     F.corpo.querySelector('.fim').append(h('p', { class: 'fim-prox' }, h('b', {}, 'Chameleon: '), falaFim));
-    reagir('festa');
+    vivo.estado('decidir'); reagir('festa'); conversa('certo');
     limpar(F.botoes).append(
       botao(t('paraEstante'), 'couro', () => { location.hash = '#/'; }),
       prox ? botao(t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);

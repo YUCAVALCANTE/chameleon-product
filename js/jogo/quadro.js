@@ -60,7 +60,8 @@ function decisaoEl(dec) {
     const id = novoId('op');
     const inp = h('input', { type: 'radio', id, name: nome, value: String(i), class: 'visualmente-oculto' });
     inputs.push(inp);
-    return h('label', { class: 'ficha ficha-radio', for: id, 'data-op': String(i) }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCD'[i]), rico(o.texto, 'span', { class: 'ft' }), h('span', { class: 'marc', 'aria-hidden': 'true' }));
+    return h('label', { class: 'ficha ficha-radio', for: id, 'data-op': String(i) }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCD'[i]), rico(o.texto, 'span', { class: 'ft' }),
+      h('span', { class: 'ficha-lado', 'aria-hidden': 'true' }, h('span', { class: 'marc' }), h('span', { class: 'esc-tag' }, L('Escolhida', 'Chosen'))));
   }));
   return {
     el: h('div', { class: 'q-decisao' }, rico(dec.pergunta, 'p', { class: 'q-dec-tit' }), lista),

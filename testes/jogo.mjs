@@ -39,7 +39,7 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok(await p.locator('.cam-vivo.no-palco.explorar').count() === 1, 'no erro, o camaleão fica verde (pensativo)');
+ok(await p.locator('.cam-vivo.no-palco.testar[data-pose="pensa"]').count() === 1, 'no erro, o camaleão fica pensativo e continua na pele da etapa (testar, turquesa)');
 ok((await p.locator('.balao').textContent()).length > 10, 'o Chameleon dá a primeira dica sozinho depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();

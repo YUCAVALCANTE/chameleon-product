@@ -55,9 +55,13 @@ function fichas(tipo, opcoes, nome, rotulo) {
   const inputs = opcoes.map((o, i) => {
     const id = novoId('op');
     const inp = h('input', { type: tipo, id, name: nome, value: String(i), class: 'visualmente-oculto' });
-    lista.append(h('label', { class: `ficha ficha-${tipo}`, for: id, 'data-op': String(i) }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCDEFG'[i]), rico(o.texto, 'span', { class: 'ft' }), h('span', { class: 'marc', 'aria-hidden': 'true' })));
+    // cada opção é um bilhete de recorte diferente preso no quadro; "Escolhida" e o selo do resultado ficam dentro do próprio bilhete
+    lista.append(h('label', { class: `ficha ficha-${tipo}`, for: id, 'data-op': String(i) }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCDEFG'[i]), rico(o.texto, 'span', { class: 'ft' }),
+      h('span', { class: 'ficha-lado', 'aria-hidden': 'true' }, h('span', { class: 'marc' }), h('span', { class: 'esc-tag' }, L('Escolhida', 'Chosen')), h('span', { class: 'selo-res' }))));
     return inp;
   });
+  // trocar de opção apaga o selo do resultado anterior (o selo vale para a escolha verificada)
+  lista.addEventListener('change', () => lista.querySelectorAll('.ficha').forEach(lb => { lb.dataset.res = ''; const sr = lb.querySelector('.selo-res'); if (sr) sr.textContent = ''; }));
   return { lista, inputs };
 }
 
@@ -71,6 +75,11 @@ const TIPOS = {
         const i = inputs.findIndex(x => x.checked);
         if (i < 0) return { vazio: t('escolhaUma') };
         const o = ex.opcoes[i];
+        lista.querySelectorAll('.ficha').forEach((lb, k) => {
+          const res = k === i ? (o.certa ? 'certo' : 'nao') : '';
+          lb.dataset.res = res;
+          lb.querySelector('.selo-res').textContent = res === 'certo' ? L('Certo', 'Right') : res === 'nao' ? L('Ainda não', 'Not yet') : '';
+        });
         return { ok: !!o.certa, porque: o.porque, detalhe: `opcao ${'ABCDEFG'[i]}` };
       },
       travar() { inputs.forEach(x => { x.disabled = true; }); },

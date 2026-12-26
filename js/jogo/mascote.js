@@ -1,35 +1,102 @@
-// Chameleon.product: o camaleão vivo, em papel recortado. Três peles do mesmo recorte empilhadas (verde = explorar,
-// turquesa = testar, roxo = decidir); o CSS troca a pele com um esmaecido curto, faz a respiração e o piscar.
-// Reações: 'feliz' (acerto: vira roxo e ergue o corpo), 'pensa' (erro: volta ao verde e inclina a cabeça),
-// 'fala' (dica: turquesa, um balanço curto), 'festa' (fim: roxo e um pulinho). Com "reduzir movimento" só troca a pele.
+// Chameleon.product: o camaleão vivo, em papel recortado (a arte da coleção, arte/jogo/).
+// A POSE muda com o estado: explorar, testar e decidir seguem a etapa da missão (e a pele: verde, turquesa, roxo);
+// a reação à resposta muda só a postura (pensa no erro, feliz no acerto), nunca a cor da etapa.
+// Ele respira e pisca; com "reduzir movimento" (do sistema ou dos ajustes) ou com o botão de pausa, fica parado.
+// Na capa, o camaleão é um recorte da própria cena (cena: 'pc' ou 'cel'), por cima do desenho, sem costura.
 import { h } from './ui.js';
+import { L } from './i18n.js';
+import * as E from './estado.js';
+import { ANCORAS, RECORTE } from './arte.js';
 
-const PELES = { explorar: 'verde', testar: 'turquesa', decidir: 'violeta' };
-const REACOES = ['feliz', 'pensa', 'fala', 'festa'];
+const PELE = { explorar: 'verde', testar: 'turquesa', decidir: 'roxo' };
+const COR_CABECA = { verde: '#a9cf54', turquesa: '#7fd2bf', roxo: '#bd99e0' };
+const ETAPAS = Object.keys(PELE);
+export { RECORTE };
 
-export function camaleaoVivo({ classe = '', estado = 'explorar' } = {}) {
-  const pele = n => h('img', { class: `cam-pele cam-${n}`, src: `img/bichos/chameleon-${PELES[n]}.webp`, alt: '', width: 760, height: 310, decoding: 'async' });
-  const el = h('div', { class: `cam-vivo ${classe} ${estado}`, 'aria-hidden': 'true' },
-    h('div', { class: 'cam-respira' }, Object.keys(PELES).map(pele), h('span', { class: 'cam-palpebra' })));
-  let tempo = null, vez = 0;
-  el.classList.add('cam-esperando');
-  Promise.all([...el.querySelectorAll('img')].map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}))).then(() => el.classList.remove('cam-esperando'));
+export const parado = () => document.documentElement.classList.contains('sem-movimento');
+
+// botão de pausa das animações (vale para o jogo todo; fica guardado nos ajustes)
+export function botaoPausa(classe = '') {
+  const b = h('button', { type: 'button', class: `cam-pausa ${classe}` });
+  const pintar = () => {
+    if (!b.isConnected && b.dataset.pronto) { document.removeEventListener('movimento', pintar); return; }
+    b.dataset.pronto = '1';
+    const p = parado();
+    b.setAttribute('aria-pressed', String(p));
+    b.setAttribute('aria-label', p ? L('Retomar a animação do Chameleon', 'Resume Chameleon\'s animation') : L('Pausar a animação do Chameleon', 'Pause Chameleon\'s animation'));
+    b.replaceChildren(h('span', { 'aria-hidden': 'true', class: p ? 'ic-play' : 'ic-pausa' }));
+  };
+  b.addEventListener('click', () => {
+    const p = !parado();
+    E.ajustar('animacoes', !p);
+    document.documentElement.classList.toggle('sem-movimento', p);
+    document.dispatchEvent(new CustomEvent('movimento'));
+  });
+  document.addEventListener('movimento', pintar);
+  pintar();
+  return b;
+}
+
+export function camaleaoVivo({ classe = '', estado = 'explorar', espelho = false, cena = null } = {}) {
+  let etapa = ETAPAS.includes(estado) ? estado : 'explorar', reacao = null, vez = 0, tempo = null;
+  const imgs = new Map();
+  const respira = h('div', { class: 'cam-respira' });
+  const palpebra = h('span', { class: 'cam-palpebra' });
+  const el = h('div', { class: `cam-vivo ${classe}${cena ? ` cam-cena cam-cena-${cena}` : ''}${espelho ? ' espelho' : ''}`, 'aria-hidden': 'true' }, respira);
+  respira.append(palpebra);
+  const nomeAtual = () => {
+    if (cena) return `${cena === 'cel' ? 'cenacel' : 'cena'}-cam-${etapa}`;
+    return `cam-${reacao || etapa}-${PELE[etapa]}${espelho ? '-e' : ''}`;
+  };
+  function mostrar() {
+    const nome = nomeAtual();
+    let img = imgs.get(nome);
+    if (!img) {
+      img = h('img', { class: 'cam-pose', src: `img/arte/${nome}.webp`, alt: '', decoding: 'async', draggable: 'false' });
+      imgs.set(nome, img);
+      respira.insertBefore(img, palpebra);
+    }
+    const trocar = () => { for (const [n, i] of imgs) i.classList.toggle('ativa', n === nome); };
+    if (img.complete) trocar(); else { img.addEventListener('load', trocar, { once: true }); img.addEventListener('error', trocar, { once: true }); }
+    const a = ANCORAS[nome] || ANCORAS[`cam-${etapa}-${PELE[etapa]}`];
+    el.style.setProperty('--olho-x', `${a.olho[0]}%`); el.style.setProperty('--olho-y', `${a.olho[1]}%`);
+    el.style.setProperty('--boca-x', `${a.boca[0]}%`); el.style.setProperty('--boca-y', `${a.boca[1]}%`);
+    el.style.setProperty('--palpebra', COR_CABECA[PELE[etapa]]);
+    el.classList.toggle('olho-fechado', reacao === 'feliz');
+    el.classList.remove(...ETAPAS); el.classList.add(etapa);
+    el.dataset.pose = reacao || etapa;
+    el.dispatchEvent(new CustomEvent('pose'));
+  }
+  // na capa ele passa pelas três etapas devagar (parado quando o movimento está desligado)
+  let ciclo = null;
   const api = {
     el,
-    // a etapa da decisão muda a pele: explorar (ler o caso), testar (responder), decidir (acertou)
-    estado(e) { el.classList.remove(...Object.keys(PELES)); el.classList.add(e in PELES ? e : 'explorar'); },
+    boca: () => (ANCORAS[nomeAtual()] || {}).boca,
+    orientar(e) { if (cena || espelho === !!e) return; espelho = !!e; el.classList.toggle('espelho', espelho); mostrar(); },
+    estado(e) { etapa = ETAPAS.includes(e) ? e : 'explorar'; mostrar(); },
     reagir(tipo) {
       const minha = ++vez;
-      el.classList.remove(...REACOES);
-      if (!tipo || minha !== vez) return;
-      if (tipo === 'feliz' || tipo === 'festa') api.estado('decidir');
-      else if (tipo === 'pensa' || tipo === 'murcha') { api.estado('explorar'); tipo = 'pensa'; }
-      else if (tipo === 'fala') api.estado('testar');
-      void el.offsetWidth; // reinicia a animação curta
-      el.classList.add(tipo);
+      el.classList.remove('pula', 'fala', 'balanca');
       clearTimeout(tempo);
-      if (tipo !== 'feliz' && tipo !== 'festa') tempo = setTimeout(() => el.classList.remove(tipo), 2400);
+      if (tipo === 'feliz' || tipo === 'festa') reacao = 'feliz';
+      else if (tipo === 'pensa' || tipo === 'murcha') reacao = 'pensa';
+      else if (!tipo) reacao = null;
+      mostrar();
+      if (!tipo || minha !== vez) return;
+      void el.offsetWidth; // reinicia a animação curta
+      el.classList.add(tipo === 'fala' ? 'fala' : tipo === 'pensa' || tipo === 'murcha' ? 'balanca' : 'pula');
+      if (tipo === 'festa') el.classList.add('festa');
+      tempo = setTimeout(() => el.classList.remove('pula', 'fala', 'balanca'), 1600);
+    },
+    ciclar() {
+      clearInterval(ciclo);
+      ciclo = setInterval(() => {
+        if (!el.isConnected) { clearInterval(ciclo); return; }
+        if (parado() || document.hidden) return;
+        api.estado(ETAPAS[(ETAPAS.indexOf(etapa) + 1) % 3]);
+      }, 3800);
     },
   };
+  mostrar();
   return api;
 }

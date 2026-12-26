@@ -24,7 +24,11 @@ export function telaProjeto(C, raiz) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
   const vivo = camaleaoVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
+  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el),
+    // a banca: a Bia trouxe a pesquisa, o Seu Joaquim lê o memorando no fim
+    h('div', { class: 'turma turma-lado' },
+      h('figure', { class: 'turma-bia' }, h('img', { src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Bia'), h('p', { class: 'turma-tx' }, L('Os números da pesquisa estão na folha. Use.', 'The research numbers are on the sheet. Use them.')))),
+      h('figure', { class: 'turma-joaquim' }, h('img', { src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Seu Joaquim'), h('p', { class: 'turma-tx' }, L('No fim eu leio o memorando. Sem dica.', 'At the end I read the memo. No hints.'))))));
   const dizer = txt => limpar(balao).append(rico(txt));
   const escolhas = [];
   const antes = idsGanhas(C, E.estado());

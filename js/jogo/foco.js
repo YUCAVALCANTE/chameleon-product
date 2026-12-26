@@ -2,8 +2,9 @@
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos na barra de papelão, embaixo.
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
+import { botaoPausa } from './mascote.js';
 
-export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
+export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = {}) {
   document.body.classList.add('em-foco');
   // um só indicador de progresso: a régua de passos com o rótulo "PASSO n/N" (ou a fita contínua, quando não há passos)
   const barra = h('i');
@@ -41,8 +42,14 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
       cf,
       h('span', { class: 'marca' }, 'Chameleon', h('b', {}, '.product')),
       caixa,
+      botaoPausa('no-topo'),
       x),
-    h('div', { class: 'palco' }, h('div', { class: 'caderno' }, h('span', { class: 'fita-canto e', 'aria-hidden': 'true' }), h('span', { class: 'fita-canto d', 'aria-hidden': 'true' }), corpo), lado),
+    // o quadro de hipóteses preso na parede de papelão do estúdio; atrás dele, peças do mundo (funil, roadmap, North Star)
+    h('div', { class: `palco${mundo ? ` mundo-${mundo % 3}` : ''}` },
+      h('div', { class: 'parede-fundo', 'aria-hidden': 'true' }, h('img', { class: 'pf-a', src: 'img/arte/funil.webp', alt: '', width: 300, height: 404 }),
+        h('img', { class: 'pf-b', src: 'img/arte/roadmap.webp', alt: '', width: 190, height: 352 }), h('img', { class: 'pf-c', src: 'img/arte/northstar.webp', alt: '', width: 270, height: 144 })),
+      h('div', { class: 'caderno' }, h('span', { class: 'fita-canto e', 'aria-hidden': 'true' }), h('span', { class: 'fita-canto d', 'aria-hidden': 'true' }), corpo, lado),
+      h('div', { class: 'mesa-pe', 'aria-hidden': 'true' }, h('img', { class: 'mp-lapis', src: 'img/arte/lapis.webp', alt: '', width: 250, height: 50 }), h('img', { class: 'mp-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }))),
     h('div', { class: 'piso' }, piso), dialogo));
   return {
     corpo, lado, botoes, piso,
