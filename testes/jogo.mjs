@@ -1,5 +1,5 @@
-// Joga o Chameleon.product inteiro pela interface, no Chromium: as 24 missões em ordem (com cada tipo de exercício, inclusive
-// as bancadas em que os testes rodam de verdade), erra de propósito para ver o retorno, usa as dicas, confere o mural de mundos, diário, carimbos, revisão, "Já sei um pouco",
+// Joga o Chameleon.product inteiro pela interface, no Chromium: as 36 missões em ordem (com cada tipo de exercício e cada
+// quadro de mesa preenchido pela tela), erra de propósito para ver o retorno, usa as dicas, confere o quadro do estúdio, caderno, selos, revisão, "Já sei um pouco",
 // projeto final e certificado; também PT/EN e celular. Uso: node testes/jogo.mjs http://localhost:8765/
 import { createRequire } from 'module';
 import { C, jogarMissao, fazerProjeto, responder, botao } from './ajudante.mjs';
@@ -18,12 +18,13 @@ p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR
 // início
 await p.goto(BASE);
 await p.locator('.entrada h1').waitFor();
-ok(await p.locator('.ficha-mural[data-mundo]').count() === 12, 'mural com 12 fichas');
-ok(await p.locator('.ficha-mural.fita[data-mundo]').count() === 11, 'só o primeiro mundo aberto no começo');
-ok(await p.locator('.dossie.travado').count() === 1, 'projeto final no mural, fechado');
+ok(await p.locator('.cartao-mundo[data-mundo]').count() === 12, 'quadro do estúdio com 12 cartões');
+ok(await p.locator('.cartao-mundo.fechado[data-mundo]').count() === 11, 'só o primeiro mundo aberto no começo');
+ok(await p.locator('.envelope-projeto.travado').count() === 1, 'projeto final no quadro, fechado');
+ok(await p.locator('.cam-vivo.na-entrada').count() === 1, 'o camaleão vivo está na entrada');
 await p.goto(`${BASE}#/projeto`);
-await p.locator('.dossie-grande h1').waitFor();
-ok((await p.locator('.dossie-falta').textContent()).includes('24'), 'o dossiê fechado diz quanto falta');
+await p.locator('.envelope-grande h1').waitFor();
+ok((await p.locator('.envelope-grande').textContent()).includes('36'), 'o envelope fechado diz quanto falta');
 await p.goto(`${BASE}#/`);
 await p.locator('.entrada h1').waitFor();
 ok(await p.locator('.voltar-cf[href="/code-fauna/"]').count() === 1, 'botão de voltar à Code Fauna no topo');
@@ -38,7 +39,8 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok((await p.locator('.balao').textContent()).length > 10, 'a Gecko dá a primeira dica sozinha depois do erro');
+ok(await p.locator('.cam-vivo.no-palco.explorar').count() === 1, 'no erro, o camaleão fica verde (pensativo)');
+ok((await p.locator('.balao').textContent()).length > 10, 'o Chameleon dá a primeira dica sozinho depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
 ok(await p.locator('.balao .balao-tit').count() === 1, 'a última dica mostra o raciocínio');
@@ -49,34 +51,54 @@ await p.locator('dialog.sair-dialogo button', { hasText: 'Continuar na missão' 
 ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\/m01a/.test(p.url()), 'continuar fecha o diálogo e fica na missão');
 
 // todas as missões, em ordem
-const tipos = new Set();
+const tipos = new Set(), ferramentas = new Set();
 for (const id of C.ordem) {
-  await jogarMissao(p, BASE, id, { aoExercicio: ex => tipos.add(ex.tipo) });
+  await jogarMissao(p, BASE, id, { aoExercicio: ex => { tipos.add(ex.tipo); if (ex.ferramenta) ferramentas.add(ex.ferramenta); } });
   ok(await p.locator('.fim h1').textContent() === 'Missão concluída', `${id} concluída`);
 }
-ok(['escolha', 'multipla', 'classificar', 'ordenar', 'bancada', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
+ok(['escolha', 'multipla', 'classificar', 'ordenar', 'quadro', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
+ok(['funil', 'coorte', 'tam', 'experimento', 'srm', 'economia', 'conta', 'rice', 'arvore', 'roadmap', 'encaixe', 'kano', 'hipotese', 'entrevista'].every(f => ferramentas.has(f)), `todos os quadros jogados (${[...ferramentas].join(', ')})`);
+// num quadro, errar de propósito primeiro (uma casa errada) e ver o retorno, antes de acertar
+await p.goto(`${BASE}#/missao/m05a`);
+await botao(p, 'Começar a missão').click();
+{
+  const ex = C.missoes.m05a.etapas[0];
+  await responder(p, ex, false);
+  await botao(p, 'Verificar').click();
+  ok(await p.locator('.retorno.nao').count() === 1, 'quadro com casa errada mostra o retorno de erro');
+  ok(await p.locator('.q-errado').count() >= 1, 'a casa errada fica marcada no quadro');
+}
 const st = await p.evaluate(() => JSON.parse(localStorage.getItem('chameleon-product:v1')));
-ok(C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 24 missões');
+ok(C.ordem.every(id => st.missoes[id]?.concluida), 'progresso salvo com as 36 missões');
 ok(st.xp > 1000, `XP acumulado (${st.xp})`);
 
 // estante completa, volume, diário, selos
 await p.goto(BASE);
 await p.locator('.entrada h1').waitFor();
-ok(await p.locator('.ficha-mural.carimbo-ok[data-mundo]').count() === 12, 'as 12 fichas carimbadas');
-ok(await p.locator('.dossie:not(.travado) a.btn.ouro[href="#/projeto"]').count() === 1, 'projeto final aberto');
+ok(await p.locator('.cartao-mundo.carimbado[data-mundo]').count() === 12, 'os 12 cartões carimbados');
+ok(await p.locator('.envelope-projeto:not(.travado) a[href="#/projeto"]').count() === 1, 'projeto final aberto');
 await p.goto(`${BASE}#/mundo/5`);
-ok(await p.locator('.cap.concluida').count() === 2, 'mundo 5 com as 2 missões concluídas');
+await p.locator('.mundo-cab h1').waitFor();
+ok(await p.locator('.cap.concluida').count() === 3, 'mundo 5 com as 3 missões concluídas');
 await p.goto(`${BASE}#/diario`);
-ok(await p.locator('.diario li').count() === 24, 'diário com 24 regras');
+await p.locator('.placa').first().waitFor();
+ok(await p.locator('.placa li').count() === 36, 'caderno com 36 regras');
+
+// projeto final com uma escolha crítica: reprova mesmo com nota alta
+await fazerProjeto(p, BASE, { critico: true });
+ok((await p.locator('.foco-corpo h1').textContent()).includes('ajustes'), 'erro crítico reprova o projeto');
+ok(await p.locator('.parecer li.critico').count() >= 1, 'o parecer aponta o erro crítico');
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);
-ok((await p.locator('.foco-corpo h1').textContent()).includes('aprovou'), 'projeto final aprovado com as melhores decisões');
+ok((await p.locator('.foco-corpo h1').textContent()).includes('aprovada'), 'projeto final aprovado com as melhores decisões');
+ok((await p.locator('.fim-xp').textContent()).includes('100 de 100'), 'nota 100 com as melhores decisões e os quadros certos');
 await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);
 await p.locator('.certificado').waitFor();
-ok((await p.locator('.cert-texto').textContent()).includes('24 missões'), 'certificado com as 24 missões');
+ok((await p.locator('.cert-texto').textContent()).includes('36 missões'), 'certificado com as 36 missões');
+ok((await p.locator('.cert-carga').textContent()).includes('16 horas'), 'certificado com a carga horária');
 
 // revisão (fichas vencidas: volta a data de conclusão em 2 dias)
 await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); for (const m of Object.values(e.missoes)) m.concluidaEm -= 2 * 86400000; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
@@ -84,20 +106,20 @@ await p.goto(`${BASE}#/revisao`); await p.reload();
 await p.locator('.foco-corpo h1').waitFor();
 ok(await p.locator('.foco-corpo .fichas label').count() >= 3, 'revisão mostra uma ficha');
 
-// "Já sei um pouco" num navegador limpo libera o ato 2
+// "Já sei um pouco" num navegador limpo: acertar as 3 perguntas do mundo 1 marca o mundo e abre o 2
 const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', isMobile: true, hasTouch: true });
 const q = await ctx2.newPage();
 q.on('pageerror', e => erros.push(e.message));
-await q.goto(`${BASE}#/diagnostico/2`);
-const ato2 = C.mundos.filter(m => m.ato === 2);
-for (const id of [0, 1, 2, 3].map(k => ato2[k % ato2.length].missoes[(k + Math.floor(k / ato2.length)) % 2])) {
+await q.goto(`${BASE}#/diagnostico/1`);
+for (const id of C.mundos[0].missoes) {
   const ex = C.missoes[id].revisao[0];
-  await q.locator('.foco-corpo .fichas label').nth(ex.opcoes.findIndex(o => o.certa)).click();
+  await q.locator('.foco-corpo h1').waitFor();
+  await q.locator(`.foco-corpo .fichas label[data-op="${ex.opcoes.findIndex(o => o.certa)}"]`).click();
   await q.locator('.piso-botoes .btn').click();
 }
 await q.goto(BASE);
 await q.locator('.entrada h1').waitFor();
-ok(await q.locator('a[href="#/mundo/5"]').count() === 1, 'diagnóstico liberou o ato 2');
+ok(await q.locator('.cartao-mundo[data-mundo="2"] a[href="#/mundo/2"]').count() === 1, 'diagnóstico liberou o mundo 2');
 ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'celular sem rolagem lateral');
 
 // inglês
