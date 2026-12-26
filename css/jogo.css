@@ -104,8 +104,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 /* ---------- início ---------- */
 .casa { max-width: var(--largura); margin: 0 auto; padding: 30px 28px 0; }
 .entrada { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: stretch; }
-.entrada-cartao { padding: 34px 34px 30px; transform: rotate(-.4deg); }
-.entrada-cartao h1 { font-size: clamp(2.3rem, 5.2vw, 3.5rem); margin-bottom: .05em; letter-spacing: -.03em; }
+.entrada-cartao { padding: 34px 34px 30px; transform: rotate(-.4deg); container-type: inline-size; }
+.entrada-cartao h1 { white-space: nowrap; font-size: clamp(1.5rem, 10cqi, 3rem); margin-bottom: .05em; letter-spacing: -.03em; }
 .entrada-cartao h1 span { color: var(--turq); }
 .slogan { font: 700 1.2rem var(--titulo); color: var(--roxo); margin: 0 0 12px; }
 .lead-curto { display: none; }
@@ -144,7 +144,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .cartao-mundo.fechado .cm-in { background: var(--folha-2); color: var(--suave); cursor: not-allowed; box-shadow: var(--s1); }
 .cartao-mundo.fechado .cm-icone { opacity: .55; filter: grayscale(.8); }
 .cartao-mundo.fechado .cm-nome { color: var(--suave); }
-.cm-fita { position: absolute; left: -8px; right: -8px; top: 48%; height: 22px; background: var(--fita); transform: rotate(-6deg); clip-path: polygon(0 10%, 100% 0, 99% 90%, 1% 100%); }
+.cm-fita { position: absolute; right: -12px; top: 16px; width: 96px; height: 22px; background: var(--fita); transform: rotate(38deg); clip-path: polygon(0 10%, 100% 0, 99% 90%, 1% 100%); }
 .cm-carimbo { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px 2px; border: 2.5px solid var(--roxo); color: var(--roxo); font: 400 .78rem var(--mono); text-transform: uppercase; letter-spacing: .08em; transform: rotate(-8deg); background: rgba(251, 247, 236, .85); }
 .envelope-projeto { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding: 22px 24px; background: #d8b98a; box-shadow: var(--s3); position: relative; transform: rotate(-.3deg); }
 .envelope-projeto::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34px; background: linear-gradient(170deg, rgba(31, 26, 36, .14) 50%, transparent 50%), linear-gradient(190deg, rgba(31, 26, 36, .14) 50%, transparent 50%); background-size: 50% 100%; background-repeat: no-repeat; background-position: left, right; pointer-events: none; }
