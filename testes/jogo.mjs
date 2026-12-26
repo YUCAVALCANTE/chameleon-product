@@ -88,11 +88,19 @@ ok(await p.locator('.placa li').count() === 36, 'caderno com 36 regras');
 await fazerProjeto(p, BASE, { critico: true });
 ok((await p.locator('.foco-corpo h1').textContent()).includes('ajustes'), 'erro crítico reprova o projeto');
 ok(await p.locator('.parecer li.critico').count() >= 1, 'o parecer aponta o erro crítico');
+// só a escolha crítica de ética (cancelamento escondido e aceite pré-marcado), com todo o resto no melhor: reprova sozinha
+await fazerProjeto(p, BASE, { critico: 'Ética e privacidade' });
+ok((await p.locator('.foco-corpo h1').textContent()).includes('ajustes'), 'só o padrão obscuro na etapa de ética já reprova o projeto');
+ok(await p.locator('.parecer li.critico').count() === 1 && (await p.locator('.parecer li.critico').textContent()).includes('Ética e privacidade'), 'o parecer aponta a etapa de ética como erro crítico');
+ok((await p.locator('.fim-xp').textContent()).includes('92 de 100'), 'com a nota em 92, a escolha crítica reprova mesmo assim');
+ok(C.projeto.decisoes.length === 11 && C.projeto.decisoes.filter(d => d.essencial).length === 3, 'projeto com 11 passos e 3 quadros essenciais (RICE, amostra, economia da unidade)');
+ok(C.projeto.decisoes.some(d => d.quadro?.ferramenta === 'economia'), 'o projeto tem o quadro de economia da unidade');
 
 // projeto final e certificado
 await fazerProjeto(p, BASE);
 ok((await p.locator('.foco-corpo h1').textContent()).includes('aprovada'), 'projeto final aprovado com as melhores decisões');
 ok((await p.locator('.fim-xp').textContent()).includes('100 de 100'), 'nota 100 com as melhores decisões e os quadros certos');
+ok(await p.locator('.parecer li.cheio').count() === 11, 'os 11 passos com nota cheia no parecer');
 await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);

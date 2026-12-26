@@ -18,6 +18,7 @@ ok(Number.isNaN(lerNumero('abc')), 'lerNumero("abc") é inválido');
 const quadros = [];
 for (const [id, m] of Object.entries(C.missoes)) for (const [k, ex] of [...m.etapas, m.transf].entries()) if (ex.tipo === 'quadro') quadros.push([`${id}#${k + 1}`, ex]);
 for (const d of C.projeto.decisoes) if (d.quadro) quadros.push([`projeto:${d.tema.pt}`, d.quadro]);
+ok(C.projeto.decisoes.filter(d => d.quadro).map(d => d.quadro.ferramenta).join() === 'rice,conta,economia', 'projeto final com os quadros de RICE, amostra e economia da unidade');
 ok(quadros.length >= 24, `pelo menos dois quadros por mundo em média (${quadros.length})`);
 const mundosComQuadro = new Set(quadros.filter(([n]) => n.startsWith('m')).map(([n]) => n.slice(1, 3)));
 ok(mundosComQuadro.size === 12, `todo mundo tem pelo menos um quadro (${mundosComQuadro.size})`);

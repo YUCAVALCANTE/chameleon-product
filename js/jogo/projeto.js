@@ -1,8 +1,8 @@
 // Chameleon.product: projeto final. A decisão do Estúdio Furta-Cor sobre a Caderneta (fictícia), passo a passo:
-// sete decisões e dois quadros de conta (o backlog RICE e o tamanho da amostra), sem dicas e sem retorno no meio.
+// oito decisões e três quadros de conta (o backlog RICE, o tamanho da amostra e a economia da unidade), sem dicas e sem retorno no meio.
 // No fim, o Seu Joaquim dá o parecer: nota de 0 a 100 nas quatro dimensões da rubrica (compreensão 20, aplicação 30,
-// transferência 30, justificativa 20), com o comentário de cada passo. Os dois quadros são essenciais e uma escolha
-// crítica (enganar o cliente, esconder a incerteza) reprova sozinha: erro crítico não se compensa com outros acertos.
+// transferência 30, justificativa 20), com o comentário de cada passo. Os três quadros são essenciais e uma escolha
+// crítica (enganar o cliente, padrão obscuro, esconder a incerteza) reprova sozinha: erro crítico não se compensa com outros acertos.
 // Aprovado, entra em missoes['projeto-final'] = { concluida, nota } (o banco confere no certificado).
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, fala, anunciar, limpar, rodape } from './ui.js';
@@ -39,7 +39,7 @@ export function telaProjeto(C, raiz) {
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
       fala('joaquim', rico(P.cenario)), h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), rico(P.como)),
       h('ul', { class: 'rubrica' }, DIMS.map(([id, nome]) => h('li', {}, h('b', {}, String(P.decisoes.filter(d => d.dimensao === id).reduce((s, d) => s + maximo(d), 0))), tx(nome)))));
-    dizer(L('Nove passos e nenhuma dica: agora quem decide é você. Eu só pergunto: como vamos saber que deu certo?', 'Nine steps and no hints: now you decide. I only ask: how will we know it worked?'));
+    dizer(L('Onze passos e nenhuma dica: agora quem decide é você. Eu só pergunto: como vamos saber que deu certo?', 'Eleven steps and no hints: now you decide. I only ask: how will we know it worked?'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar a decisão', 'Start the decision')));
     F.corpo.querySelector('h1').focus();
   }
@@ -93,8 +93,8 @@ export function telaProjeto(C, raiz) {
       h('h1', { tabindex: '-1' }, aprovado ? L('Decisão aprovada pelo Seu Joaquim', 'Decision approved by Seu Joaquim') : L('O Seu Joaquim pediu ajustes', 'Seu Joaquim asked for changes')),
       h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
       h('ul', { class: 'notas-dim' }, porDim),
-      essenciais ? null : h('p', { class: 'retorno aviso' }, L('Os dois quadros de conta (RICE e tamanho da amostra) são essenciais e ainda não estão certos: sem eles, a decisão não é aprovada.', 'Both calculation boards (RICE and sample size) are essential and aren\'t right yet: without them, the decision isn\'t approved.')),
-      criticos.length ? h('p', { class: 'retorno aviso' }, L('Uma escolha engana o cliente ou esconde a incerteza. Esse é um erro crítico: ele reprova sozinho, qualquer que seja a nota.', 'One choice deceives the customer or hides uncertainty. That\'s a critical error: it fails on its own, whatever the score.')) : null,
+      essenciais ? null : h('p', { class: 'retorno aviso' }, L('Os três quadros de conta (RICE, tamanho da amostra e economia da unidade) são essenciais e ainda não estão todos certos: sem eles, a decisão não é aprovada.', 'The three calculation boards (RICE, sample size and unit economics) are essential and aren\'t all right yet: without them, the decision isn\'t approved.')),
+      criticos.length ? h('p', { class: 'retorno aviso' }, L('Uma escolha engana o cliente, usa um padrão obscuro ou esconde a incerteza. Esse é um erro crítico: ele reprova sozinho, qualquer que seja a nota.', 'One choice deceives the customer, uses a dark pattern or hides uncertainty. That\'s a critical error: it fails on its own, whatever the score.')) : null,
       avisoNovas(novas),
       h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => {
         const p = pontos(d, k), m = maximo(d), crit = !d.quadro && d.opcoes[escolhas[k]].critico;
@@ -113,7 +113,7 @@ export function telaProjeto(C, raiz) {
 }
 
 // Em que missões se aprende o que cada passo pede (na ordem das decisões do projeto)
-const MISSOES_DO_PASSO = [['m01b', 'm01c'], ['m02a', 'm02b'], ['m06a', 'm06c'], ['m05a', 'm08a'], ['m08b'], ['m08a', 'm08c'], ['m09a', 'm09b'], ['m12c'], ['m04c', 'm12c']];
+const MISSOES_DO_PASSO = [['m01b', 'm01c'], ['m02a', 'm02b'], ['m06a', 'm06c'], ['m05a', 'm08a'], ['m08b'], ['m08a', 'm08c'], ['m11a', 'm11b'], ['m12a', 'm12b'], ['m09a', 'm09b'], ['m12c'], ['m04c', 'm12c']];
 
 // Projeto ainda fechado: o envelope com fita, quanto falta e o que será entregue (sem abrir as decisões)
 function envelopeFechado(C, raiz) {

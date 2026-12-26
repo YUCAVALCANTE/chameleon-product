@@ -110,6 +110,7 @@ export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
 }
 
 // Faz o projeto final com as melhores escolhas (ou com uma escolha crítica, se pedir)
+// critico: true escolhe todas as opções críticas; um tema (texto PT) escolhe só a crítica daquele passo
 export async function fazerProjeto(p, base, { critico = false } = {}) {
   await p.goto(`${base}#/`);
   await p.goto(`${base}#/projeto`);
@@ -122,7 +123,7 @@ export async function fazerProjeto(p, base, { critico = false } = {}) {
       continue;
     }
     let alvo = d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0);
-    if (critico && d.opcoes.some(o => o.critico)) alvo = d.opcoes.findIndex(o => o.critico);
+    if ((critico === true || critico === d.tema.pt) && d.opcoes.some(o => o.critico)) alvo = d.opcoes.findIndex(o => o.critico);
     await p.locator(`.foco-corpo .fichas label[data-op="${alvo}"]`).click();
     await botao(p, 'Registrar a decisão').click();
   }
