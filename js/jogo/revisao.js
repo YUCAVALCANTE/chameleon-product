@@ -53,7 +53,7 @@ export function telaRevisao(C, raiz) {
   function mostrar() {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     fecharRet();
-    cena.poses({ cam: null, bia: 'le', joaquim: 'neutro' });
+    cena.poses({ cam: null, bia: 'neutra', joaquim: 'aponta', arranjo: 'pergunta' });
     const it = fila[i];
     const x = montarExercicio(it.ex);
     const ret = h('div', { class: 'retorno' });

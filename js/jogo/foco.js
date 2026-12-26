@@ -120,7 +120,8 @@ export function fecharFoco() { document.body.classList.remove('em-foco', 'pede-c
 // próximas empilhadas, cada uma com o nome da missão de onde veio. Preenche a mesa e mostra quanto falta.
 export function filaFichas(atual, nomes, rotulo) {
   return h('figure', { class: 'fila-fichas' },
-    h('figcaption', {}, rotulo),
+    // rodada 8: o rótulo quebra no "·" (no celular, a segunda parte desce inteira; nada de palavra órfã)
+    h('figcaption', {}, ...(([a, ...b]) => [h('span', { class: 'fc-a' }, a), b.length ? h('span', { class: 'fc-ponto' }, ' · ') : null, b.length ? h('span', { class: 'fc-b' }, b.join(' · ')) : null])(rotulo.split(' · '))),
     h('ol', { tabindex: '0', 'aria-label': rotulo }, nomes.map((nm, k) => h('li', { class: k < atual ? 'vista' : k === atual ? 'atual' : 'proxima' },
       h('span', { class: 'ff-n', 'aria-hidden': 'true' }, k < atual ? '✓' : String(k + 1)),
       h('span', { class: 'ff-nome' }, nm),

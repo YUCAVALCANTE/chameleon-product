@@ -19,6 +19,7 @@ export function telaDiagnostico(C, raiz, n) {
   if (!mundo) {
     // a gaveta de fichas: cada mundo é um cartãozinho com o ícone; tocar abre as três perguntas dele
     F.progresso(0, { atual: 0, total: 3 });
+    cena.poses({ bia: 'le', joaquim: 'aponta', arranjo: 'leitura' });
     const ROM = ['I', 'II', 'III', 'IV'];
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('jaSei'))), h('h1', { tabindex: '-1' }, L('Em que mundo você já se sente em casa?', 'Which world do you already feel at home in?')),
       h('ol', { class: 'como-funciona' },
@@ -42,6 +43,7 @@ export function telaDiagnostico(C, raiz, n) {
   let i = 0, certas = 0;
   function mostrar() {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
+    cena.poses({ cam: null, bia: 'neutra', joaquim: 'pensa', arranjo: 'pergunta' });
     const it = fila[i], x = montarExercicio(it.ex);
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el,
       filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do\u00a0mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the\u00a0world`)),

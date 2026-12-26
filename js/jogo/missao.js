@@ -197,7 +197,7 @@ export function telaMissao(C, raiz, id) {
   function exercicio(ex, transf, indice) {
     notaTermos(true, ex);
     // rodada 8: diante da pergunta, o Seu Joaquim aponta para ela e a Bia segura o bilhete "e se…?"
-    cena.poses({ etapa: 'testar', cam: null, bia: 'le', joaquim: 'aponta', arranjo: ex.tipo === 'quadro' ? 'quadro' : 'pergunta' });
+    cena.poses({ etapa: 'testar', cam: null, bia: ex.tipo === 'quadro' ? 'le' : 'neutra', joaquim: 'aponta', arranjo: ex.tipo === 'quadro' ? 'quadro' : 'pergunta' });
     const x = montarExercicio(ex);
     let pista = 0, demo = false, resolvido = false, certeza = null, errou = false;
     const npistas = (ex.pistas || []).length;
@@ -289,6 +289,7 @@ export function telaMissao(C, raiz, id) {
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
         anunciar(`${t('certo')} ${retorno.textContent}`);
+        vozNoBilhete(retorno);
       } else {
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
         errou = true;
@@ -303,9 +304,23 @@ export function telaMissao(C, raiz, id) {
         // um balão só: com dica disponível, o Chameleon dá a primeira sozinho; sem dica, quem fala é a Bia
         if (pista === 0 && npistas) darDica(true);
         else cena.falar('bia', linha(FALAS.erro, 'erro'));
+        // nos quadros, o bilhete fica curto (a casa marcada precisa continuar à vista acima dele)
+        if (escolhaSimples) vozNoBilhete(retorno);
         if (escolhaSimples) { bVer.textContent = L('Tentar de novo', 'Try again'); bVer.disabled = false; }
       }
     }
+  }
+
+  // rodada 8: no celular, a faixa dos bichos sai de cena quando o bilhete sobe; quem falou (Bia, Seu Joaquim ou a
+  // dica do Chameleon) vai junto no bilhete, com o retrato, para a reação não sumir (repetição visual: aria-hidden)
+  function vozNoBilhete(retorno) {
+    const quem = cena.balao.dataset.quem || 'chameleon';
+    const nome = quem === 'bia' ? 'Bia' : quem === 'joaquim' ? 'Seu Joaquim' : 'Chameleon';
+    const tit = cena.balao.querySelector('.balao-tit')?.textContent;
+    const fala = (tit ? `${tit}: ` : '') + [...cena.balao.querySelectorAll('p')].filter(p => !p.matches('.balao-quem, .balao-tit')).map(p => p.textContent).join(' ');
+    if (!fala) return;
+    retorno.append(h('p', { class: 'retorno-voz', 'aria-hidden': 'true' },
+      h('img', { src: `img/bichos/retrato-${quem}.webp`, alt: '', width: 176, height: 176 }), h('b', {}, nome), ' ', fala));
   }
 
   // o "por que funciona" vem dobrado: o bilhete não cobre as opções

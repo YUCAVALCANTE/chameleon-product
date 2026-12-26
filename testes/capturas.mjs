@@ -93,6 +93,7 @@ for (const [nome, opc] of telas) {
   await foto('16b-diagnostico-pergunta');
   await p.goto(`${BASE}#/`); await p.locator('.entrada h1').waitFor();
   await p.locator('.topo-acoes .botao-icone[aria-label="Ajustes"]').click(); await p.locator('dialog.ajustes').waitFor();
+  await p.locator('#aj-sons').check(); // uma chave ligada, para ver o contraste entre "sim" e "não"
   await foto('17-ajustes');
   if (erros.length) console.log(nome, 'erros:', erros);
   await ctx.close();

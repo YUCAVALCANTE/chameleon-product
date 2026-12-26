@@ -380,7 +380,12 @@ function rota() {
   else if (tela === 'projeto') telaProjeto(C, raiz);
   else if (tela === 'diario') telaDiario();
   else if (tela === 'conquistas') telaConquistas();
-  else if (tela === 'certificado') { limpar(raiz); telaCertificado(C, raiz); raiz.querySelector('h1')?.focus(); }
+  else if (tela === 'certificado') {
+    limpar(raiz); telaCertificado(C, raiz);
+    // rodada 8: no passo do nome, o foco vai para a linha do nome (no computador; no celular o teclado cobriria a festa)
+    const nome = raiz.querySelector('.cert-pede-nome input');
+    (nome && matchMedia('(min-width: 761px)').matches ? nome : raiz.querySelector('h1'))?.focus();
+  }
   else { telaInicio(); if (rota.vezes++) raiz.querySelector('h1')?.focus(); else scrollTo(0, 0); }
 }
 rota.vezes = 0;

@@ -58,7 +58,9 @@ export function telaProjeto(C, raiz) {
       h('h1', { tabindex: '-1', class: 'tit-licao' }, tx(P.titulo)),
       h('section', { class: 'climax-quadro', 'aria-labelledby': 'cx-t' },
         h('h2', { id: 'cx-t', class: 'cx-tit' }, L(`Os ${N} passos da decisão`, `The ${N} steps of the decision`)),
-        h('ol', { class: 'cx-passos' }, P.decisoes.map((d, k) => h('li', { class: `${d.quadro ? 'conta' : ''}` }, h('b', { 'aria-hidden': 'true' }, String(k + 1).padStart(2, '0')), h('span', {}, tx(d.tema))))),
+        h('ol', { class: 'cx-passos' }, P.decisoes.map((d, k) => h('li', { class: `${d.quadro ? 'conta' : ''}` }, h('b', { 'aria-hidden': 'true' }, String(k + 1).padStart(2, '0')), h('span', {}, tx(d.tema)))),
+          // rodada 8: a última casa da grade é o destino (o certificado na parede), não um buraco na cortiça
+          h('li', { class: 'cx-fim', 'aria-hidden': 'true' }, h('span', {}, L('→ o certificado na parede', '→ the certificate on the wall')))),
         h('div', { class: 'cx-turma', 'aria-hidden': 'true' },
           h('img', { class: 'cx-bia', src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 }),
           h('div', { class: 'cx-centro' }, h('p', { class: 'cx-fala' }, h('span', { class: 'balao-quem' }, 'Seu Joaquim'), fala),
@@ -88,7 +90,7 @@ export function telaProjeto(C, raiz) {
     F.corpo.parentElement.classList.remove('climax');
     const d = P.decisoes[i];
     const etapa = d.quadro ? 'testar' : 'decidir';
-    cena.poses({ etapa, cam: null, bia: 'neutra', joaquim: 'neutro' });
+    cena.poses({ etapa, cam: null, bia: 'neutra', joaquim: 'aponta', arranjo: 'pergunta' });
     const ex = d.quadro || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes };
     const x = montarExercicio(ex);
     limpar(F.corpo).append(
