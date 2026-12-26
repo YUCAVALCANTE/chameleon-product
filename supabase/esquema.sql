@@ -50,41 +50,46 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 ------------------------------------------------------------------------------------------
 -- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
 --    (code-fauna-tudo.sql). O Chameleon.product guarda as missões como objeto { id: { concluida: true, ... } }
---    em dados.missoes; o curso fecha com as 34 missões e o projeto final aprovado (nota mínima 70), que entra em
---    dados.missoes como "projeto-final": { concluida: true, nota }. Mínimo = 34 + 1 = 35.
+--    em dados.missoes; o curso fecha com as 36 missões e o projeto final aprovado pelo Seu Joaquim (nota mínima 70,
+--    sem decisão crítica), que entra em dados.missoes como "projeto-final": { concluida: true, nota }.
+--    Mínimo = 36 + 1 = 37. Carga horária: 16 horas (36 missões de uns 25 minutos e o projeto final de uns 40).
 --    Missão pulada no "Já sei um pouco" não conta: precisa ser jogada (concluida = true).
 ------------------------------------------------------------------------------------------
 -- O check de certificado_cursos.tabela só aceita tabelas conhecidas. A lista é refeita somando progresso_product
--- às tabelas já cadastradas, para nunca derrubar a linha de outro jogo.
+-- às tabelas da trava atual e às já cadastradas, para nunca derrubar a linha de outro jogo.
 do $$
 declare lista text;
 begin
   select string_agg(quote_literal(t), ', ' order by t) into lista from (
     select 'progresso_product' as t
+    union select m[1] from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''(progresso[a-z_]*)''', 'g') m
+      where c.conrelid = 'public.certificado_cursos'::regclass and c.conname = 'certificado_cursos_tabela_check'
     union select tabela from public.certificado_cursos) x;
   alter table public.certificado_cursos drop constraint if exists certificado_cursos_tabela_check;
   execute format('alter table public.certificado_cursos add constraint certificado_cursos_tabela_check check (tabela in (%s))', lista);
 end $$;
-insert into public.certificado_cursos (jogo, sigla, curso_pt, curso_en, tabela, chave, campo_ok, minimo)
-values ('test', 'CHM', 'Chameleon.product · Testes e qualidade de software', 'Chameleon.product · Software testing and quality', 'progresso_product', 'missoes', 'concluida', 25)
+insert into public.certificado_cursos (jogo, sigla, curso_pt, curso_en, tabela, chave, campo_ok, minimo, horas)
+values ('product', 'CHM', 'Chameleon.product · Gestão de produtos digitais', 'Chameleon.product · Digital product management',
+        'progresso_product', 'missoes', 'concluida', 37, 16)
 on conflict (jogo) do update set sigla = excluded.sigla, curso_pt = excluded.curso_pt, curso_en = excluded.curso_en,
-  tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok,
+  tabela = excluded.tabela, chave = excluded.chave, campo_ok = excluded.campo_ok, horas = excluded.horas,
   -- rodar de novo nunca rebaixa um mínimo que já tenha subido
   minimo = greatest(public.certificado_cursos.minimo, excluded.minimo);
 
 ------------------------------------------------------------------------------------------
--- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'test', sem perder os
+-- 4. Métricas anônimas: a tabela eventos (code-fauna-tudo.sql) passa a aceitar jogo = 'product', sem perder os
 --    jogos que já gravam nela. Nunca se grava o que a pessoa digita, só eventos (missão aberta, etapa concluída).
 ------------------------------------------------------------------------------------------
 do $$
 declare lista text;
 begin
   select string_agg(quote_literal(j), ', ' order by j) into lista from (
-    select 'test' as j
+    select 'product' as j
     union select unnest(array['py', 'web', 'lab', 'rs', 'sql', 'flow', 'sec', 'net', 'sh', 'math', 'ux', 'stat', 'alg', 'sys', 'money', 'fin', 'sheet', 'bi',
-                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml'])
+                              'cicd', 'cloud', 'ino', 'chain', 'gov', 'geo', 'ml', 'dl', 'bot', 'ts', 'hub', 'arch', 'app', 'test', 'api'])
     -- e todos os jogos que a trava atual já aceita, mesmo sem eventos gravados
-    union select (regexp_matches(coalesce((select pg_get_constraintdef(oid) from pg_constraint where conname = 'eventos_jogo' and conrelid = 'public.eventos'::regclass), ''), '''(\w+)''', 'g'))[1]
+    union select m[1] from pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([a-z]+)''', 'g') m
+      where c.conrelid = 'public.eventos'::regclass and c.conname in ('eventos_jogo', 'eventos_jogo_check')
     union select distinct jogo from public.eventos) x;
   alter table public.eventos drop constraint if exists eventos_jogo;
   alter table public.eventos drop constraint if exists eventos_jogo_check;
