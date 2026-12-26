@@ -70,9 +70,12 @@ for (const [rot, disp] of telas) {
     await ir('#/mundo/7'); await auditar(p, n('volume aberto'));
     await ir('#/diario'); await auditar(p, n('diário'));
     await ir('#/conquistas'); await auditar(p, n('selos'));
-    await ir('#/certificado'); await auditar(p, n('certificado: o nome'));
+    await ir('#/certificado'); await auditar(p, n('certificado (projeto por fazer)'));
+    // com o projeto aprovado: primeiro o passo do nome, depois o certificado
+    await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); e.missoes['projeto-final'] = { concluida: true, nota: 90, concluidaEm: Date.now() }; delete e.ajustes.nome; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
+    await ir('#/certificado'); await p.locator('#cert-nome-1').waitFor(); await auditar(p, n('certificado: o nome'));
     await p.fill('#cert-nome-1', 'Ana Teste'); await p.locator('.cert-pede-nome .btn').click(); await p.locator('.certificado').waitFor(); await auditar(p, n('certificado'));
-    await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); delete e.ajustes.nome; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
+    await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); delete e.ajustes.nome; delete e.missoes['projeto-final']; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
     await ir('#/revisao'); await auditar(p, n('revisão'));
     await ir('#/diagnostico'); await auditar(p, n('já sei um pouco'));
     await ir('#/projeto'); await auditar(p, n('projeto final'));

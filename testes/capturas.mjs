@@ -72,6 +72,7 @@ for (const [nome, opc] of telas) {
   await botao(p, 'Começar a decisão').click(); await p.locator('.foco-corpo h1').waitFor();
   const d0 = C.projeto.decisoes[0];
   if (!d0.quadro) await p.locator('.foco-corpo .fichas label[data-op="0"]').click();
+  await p.evaluate(() => scrollTo(0, 0));
   await foto('11b-projeto-passo');
   await comEstado(estadoAte(null, true));
   await p.goto(`${BASE}#/certificado`); await p.locator('.cert-pede-nome').waitFor(); await p.evaluate(() => scrollTo(0, 0));

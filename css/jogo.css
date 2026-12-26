@@ -2021,3 +2021,28 @@ body.com-barra-cta .pagina-cert { padding-bottom: 110px; }
 .sem-movimento dialog.ajustes[open] { animation: none; }
 .ff-nome { hyphens: auto; overflow-wrap: anywhere; -webkit-hyphens: auto; }
 @media (max-width: 760px) { .fila-fichas li { font-size: .7rem; } }
+@media (max-width: 760px) {
+  .mundo-prateleira { gap: 2px; overflow: visible; }
+  .prat-bia { width: 31%; }
+  .mundo-prateleira .cam-vivo.no-mundo { width: 44%; }
+  .prat-joaquim { width: 17%; }
+  .entrada-cartao::before { left: auto; right: 22px; margin-left: 0; }
+}
+.cert-pede-nome { transform: none; }
+.climax-quadro h2.cx-tit { font-size: .86rem; line-height: 1.3; }
+@media (max-width: 760px) { .climax-quadro h2.cx-tit { font-size: .74rem; } }
+/* o aviso de rolar entra no fluxo da mesa, acima dos botões: não cobre nada da folha */
+.aviso-rolar { position: static; order: -1; align-self: center; transform: rotate(-1deg); margin: 8px auto 0; min-height: 44px; }
+.piso-dentro:has(.aviso-rolar:not([hidden])) .piso-botoes { padding-top: 8px; }
+.mundo-prateleira { gap: 4px; }
+.prat-bia { width: 32%; }
+.mundo-prateleira .cam-vivo.no-mundo { width: 46%; }
+.prat-joaquim { width: 18%; }
+.cartao-mundo.atual .cm-aqui { top: 12px; bottom: auto; left: auto; right: 14px; transform: rotate(2deg); }
+@media (max-width: 760px) {
+  .cartao-mundo.atual .cm-aqui { top: auto; bottom: 8px; left: 10px; right: auto; transform: rotate(-2deg); }
+  .cartao-mundo.atual > a { padding-bottom: 36px; }
+}
+/* com o aviso de rolar, a madeira da mesa sobe e o abraça: ele é parte da mesa, não um adesivo sobre a folha */
+.piso-dentro:has(.aviso-rolar:not([hidden])) { background-size: 100% calc(var(--mesa-h, 86px) + 62px + env(safe-area-inset-bottom)); }
+.aviso-rolar { margin-top: 14px; }

@@ -71,7 +71,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
     const limite = innerHeight - piso.getBoundingClientRect().height;
     const u = ultimoCampo();
     // aparece quando o primeiro campo está abaixo da dobra, ou quando o último ainda está escondido atrás da mesa
-    const escondido = a && (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 4));
+    const escondido = a && (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 16));
     rolar.hidden = !escondido || piso.querySelector('.piso-retorno')?.childElementCount > 0;
   };
   rolar.addEventListener('click', () => { const a0 = alvoRolar(), lim = innerHeight - piso.getBoundingClientRect().height; const a = a0 && a0.getBoundingClientRect().top > lim - 40 ? a0 : ultimoCampo() || a0; if (!a) return; a.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (a.matches('input, select') ? a : a.querySelector('input'))?.focus({ preventScroll: true }); });
