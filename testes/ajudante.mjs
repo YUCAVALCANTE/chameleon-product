@@ -26,7 +26,7 @@ export async function preencherQuadro(raiz, ex, certo = true) {
       for (const [l, v] of Object.entries(vals)) {
         const ctl = raiz.locator(`[data-item="${k}"][data-letra="${l}"]`);
         if (await ctl.evaluate(e => e.tagName) === 'SELECT') await ctl.selectOption(v);
-        else await ctl.fill(!certo && k === 0 && l === 'r' ? '1' : v);
+        else await ctl.fill(!certo && k === 0 && l === (f === 'ice' ? 'i' : 'r') ? '1' : v); // no ICE não há alcance: erra o impacto
       }
     }
     for (const [k, v] of R.posicoes.entries()) await raiz.locator(`select[data-pos="${k}"]`).selectOption(v);
