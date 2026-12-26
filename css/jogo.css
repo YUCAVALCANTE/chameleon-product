@@ -118,7 +118,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .primeira { color: var(--suave); margin: 10px 0 0; }
 .entrada-cena { position: relative; margin: 0; align-self: start; box-shadow: var(--s3); background: var(--papelao); transform: rotate(.4deg); }
 .entrada-cena picture, .cena-img { display: block; width: 100%; }
-.cam-vivo.na-entrada { position: absolute; left: 1%; bottom: 18%; width: 34%; }
+/* o camaleão vivo fica exatamente por cima do camaleão desenhado na cena (mesmo recorte, mesma escala): na capa ele troca de pele devagar */
+.cam-vivo.na-entrada { position: absolute; left: 8.75%; top: 35.2%; width: 31.35%; }
 
 /* o quadro do estúdio (o mapa): papelão mais escuro, faixas de ato com fita, cartões de papel */
 .mapa-sec { margin: 44px 0 0; }
@@ -258,7 +259,7 @@ dialog::backdrop { background: rgba(31, 26, 36, .55); }
 .cam-vivo.cam-esperando { visibility: hidden; }
 .cam-respira { position: absolute; inset: 0; transform-origin: 70% 80%; animation: cam-respira 3.6s ease-in-out infinite; }
 .cam-pele { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; filter: drop-shadow(2px 3px 0 rgba(31, 26, 36, .28)); }
-.cam-vivo.explorar .cam-verde, .cam-vivo.testar .cam-turquesa, .cam-vivo.decidir .cam-violeta { opacity: 1; }
+.cam-vivo.explorar .cam-explorar, .cam-vivo.testar .cam-testar, .cam-vivo.decidir .cam-decidir { opacity: 1; }
 /* pálpebra: um pedacinho de papel da cor da pele que desce sobre o olho de vez em quando */
 .cam-palpebra { position: absolute; left: 73.6%; top: 13.2%; width: 3.6%; aspect-ratio: 1; border-radius: 50%; background: #2f8a49; transform: scaleY(0); transform-origin: top; animation: cam-pisca 5.2s infinite; }
 .cam-vivo.testar .cam-palpebra { background: #2a8f93; } .cam-vivo.decidir .cam-palpebra { background: #6c47a3; }
@@ -561,7 +562,7 @@ td.num { text-align: right; font-family: var(--mono); }
 .cert-campo small { color: var(--suave); }
 .cert-status .ok { color: var(--verde); font-weight: 700; } .cert-status .erro { color: var(--verm); font-weight: 700; }
 .certificado { position: relative; margin: 22px 0; padding: 40px 44px; text-align: center; background: url(../img/papel/creme.svg) 0 0 / 240px, var(--folha); box-shadow: var(--s3), inset 0 0 0 10px var(--creme), inset 0 0 0 12px var(--roxo); }
-.cert-ave { width: 200px; display: block; margin: 0 auto 8px; }
+.cert-ave { width: min(260px, 70%); height: auto; display: block; margin: 0 auto 8px; }
 .cert-marca { font: 400 .85rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--verde); }
 .certificado h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
 .cert-texto { max-width: 62ch; margin: 0 auto 16px; }

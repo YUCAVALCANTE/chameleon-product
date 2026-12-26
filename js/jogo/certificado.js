@@ -104,7 +104,7 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('img', { class: 'cert-ave', src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 110, height: 110 }),
+    h('img', { class: 'cert-ave', src: 'img/bichos/chameleon-violeta.webp', alt: '', width: 760, height: 310 }),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Chameleon.product'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',

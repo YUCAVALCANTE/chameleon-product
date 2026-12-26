@@ -50,7 +50,7 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 ------------------------------------------------------------------------------------------
 -- 3. Certificado com código (base comum do hub, docs/certificados.md). As tabelas e funções já existem
 --    (code-fauna-tudo.sql). O Chameleon.product guarda as missões como objeto { id: { concluida: true, ... } }
---    em dados.missoes; o curso fecha com as 36 missões e o projeto final aprovado pelo Seu Joaquim (nota mínima 70,
+--    em dados.missoes; o curso fecha com as 36 missões e o projeto final aprovado pelo Seu Joaquim (nota mínima 80,
 --    sem decisão crítica), que entra em dados.missoes como "projeto-final": { concluida: true, nota }.
 --    Mínimo = 36 + 1 = 37. Carga horária: 16 horas (36 missões de uns 25 minutos e o projeto final de uns 40).
 --    Missão pulada no "Já sei um pouco" não conta: precisa ser jogada (concluida = true).
