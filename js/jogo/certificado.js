@@ -112,7 +112,7 @@ export function telaCertificado(C, raiz) {
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
     // rodada 8: no papel, o camaleão vira um carimbo serrilhado (o camaleão inteiro já está na festa, logo acima)
-    h('span', { class: 'cert-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 176, height: 176 }), h('span', { class: 'cc-tx' }, 'Chameleon · Code Fauna')),
+    h('span', { class: 'cert-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/arte/selo-chameleon.webp', alt: '', width: 300, height: 116 }), h('span', { class: 'cc-tx' }, 'Chameleon · Code Fauna')),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Chameleon.product'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',

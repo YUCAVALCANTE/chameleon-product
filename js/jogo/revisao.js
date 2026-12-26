@@ -1,6 +1,6 @@
 // Chameleon.product: revisão espaçada (caixas de Leitner) com os cartões das missões já concluídas.
 // Acertar de primeira empurra o cartão para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
-import { t, tx, L } from './i18n.js';
+import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco, filaFichas } from './foco.js';
@@ -53,8 +53,17 @@ export function telaRevisao(C, raiz) {
   function mostrar() {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     fecharRet();
-    cena.poses({ cam: null, bia: 'neutra', joaquim: 'aponta', arranjo: 'pergunta' });
+    // rodada 9: na revisão o Chameleon aponta para a ficha (pose própria, não a mesma tira A|B das missões)
+    cena.poses({ cam: 'dica', bia: 'neutra', joaquim: 'aponta', arranjo: 'pergunta' });
     const it = fila[i];
+    // no alto da coluna (computador): de onde vem a ficha e quando ela volta
+    const mo = C.missoes[it.mid];
+    limpar(cena.etiquetas).append(h('section', { class: 'nota-pista nota-origem', 'aria-label': L('De onde vem esta ficha', 'Where this card comes from') },
+      h('p', { class: 'nota-tit' }, L('De onde vem esta ficha', 'Where this card comes from')),
+      h('div', { class: 'np-ficha' }, h('img', { src: `img/mundo-${String(mo.mundo).padStart(2, '0')}.svg`, alt: '', width: 48, height: 48 }),
+        h('p', {}, h('b', {}, tx(mo.titulo)), h('span', {}, `${t('mundo', { n: String(mo.mundo).padStart(2, '0') })} · ${nomeMundo(mo.mundo)}`))),
+      h('p', { class: 'np-regra' }, treino ? L('Treino livre: a resposta não muda a agenda das fichas.', 'Free practice: your answer does not change the card schedule.')
+        : L('Acertou de primeira: ela volta mais tarde. Errou: volta amanhã.', 'Right first time: it comes back later. Wrong: it comes back tomorrow.'))));
     const x = montarExercicio(it.ex);
     const ret = h('div', { class: 'retorno' });
     let tentou = false;
@@ -96,6 +105,7 @@ export function telaRevisao(C, raiz) {
   function fim() {
     F.progresso(1, { atual: fila.length, total: fila.length, fim: true });
     fecharRet();
+    limpar(cena.etiquetas);
     if (!treino) E.concluirRevisao(); else E.registrarAtividade();
     som.fim();
     limpar(F.corpo).append(h('div', { class: 'fim' }, h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Revisão feita', 'Review done')),

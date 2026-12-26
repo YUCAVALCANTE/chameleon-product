@@ -2463,3 +2463,145 @@ table.q-coorte caption { text-wrap: balance; }
   .aj-cab { margin-bottom: 10px; padding: 8px 12px; }
   dialog.ajustes { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
+
+/* =====================================================================================================
+   rodada 9 (crítico do jogo, rodada 4)
+   ===================================================================================================== */
+/* 1 e 2. celular: a faixa dos bichos tem ordem fixa (Bia · Chameleon · Seu Joaquim) em todas as telas de missão;
+   a ponta do balão segue sempre quem fala (Bia à esquerda, Seu Joaquim à direita, o Chameleon na boca) */
+@media (max-width: 1020px) {
+  .foco-lado .cena[data-arranjo], .foco-lado .cena { grid-template-areas: "slot slot slot" "bia cam jq"; grid-template-columns: 1fr 1.7fr .58fr; }
+  .foco-lado .cena[data-arranjo] .bicho img { transform: none; }
+  .foco-lado .cena[data-arranjo] .bicho-bia, .foco-lado .cena[data-arranjo] .bicho-joaquim { margin: 0; max-width: none; }
+  .foco-lado .cena .bicho-bia { justify-self: start; }
+  .foco-lado .cena .bicho-joaquim { justify-self: end; }
+  .foco-lado .balao[data-quem="bia"]::after { left: 12%; right: auto; clip-path: polygon(0 0, 100% 0, 25% 100%); }
+  .foco-lado .balao[data-quem="joaquim"]::after { left: auto; right: 8%; clip-path: polygon(0 0, 100% 0, 75% 100%); }
+}
+
+/* 3. certificado: o selo é o camaleão inteiro, em cor, num disco claro dentro da roseta */
+.cert-carimbo { width: 150px; height: 150px; }
+.cert-carimbo img { width: 118px; height: 118px; padding: 30px 6px; box-sizing: border-box; object-fit: contain; border-radius: 50%; background: #fbf7ec; filter: none; opacity: 1; box-shadow: 0 0 0 3px #fbf7ec, 0 0 0 5px var(--roxo); }
+.cert-carimbo::after { display: none; }
+.cc-tx { bottom: 4px; font-size: .56rem; }
+
+/* 4. caderno: o adesivo da Bia fica acima do carimbo ANOTADO, sem cobrir letra */
+.pc-carimbo img { position: relative; z-index: 0; }
+.pc-carimbo span { position: relative; z-index: 1; margin-top: -2px; }
+
+/* 5 e 6. projeto: a abertura com o aviso de rolar para o pedido e o parecer; a rubrica numa folha, com o título preso nela */
+.aviso-rolar.pequeno { font-size: .95rem; }
+@media (max-width: 760px) {
+  .aviso-rolar.pequeno { min-height: 38px; padding: 0 12px; font-size: .84rem; margin-top: 10px; }
+  .piso-dentro:has(.aviso-rolar.pequeno:not([hidden])) { background-size: 100% calc(var(--mesa-h, 86px) + 54px + env(safe-area-inset-bottom)); }
+  .climax-quadro .cx-passos { gap: 8px 8px; }
+  .climax-quadro .cx-passos li { min-height: 0; padding: 9px 8px 8px; font-size: .84rem; line-height: 1.2; }
+  .climax-quadro .cx-passos li b { font-size: .8rem; }
+  .climax-quadro .cx-fala { font-size: .9rem; padding: 10px 12px; }
+}
+.rubrica-sec { position: relative; padding: 34px 18px 16px; background: var(--fibra), var(--p-creme); box-shadow: 3px 4px 0 rgba(31, 26, 36, .28); transform: rotate(.3deg); }
+.rubrica-sec > h2 { position: absolute; top: -12px; left: 16px; margin: 0; padding: 5px 14px 4px; background: var(--tinta) !important; color: var(--creme) !important; font: 400 .8rem var(--mono) !important; text-transform: uppercase; letter-spacing: .06em; transform: rotate(-1.5deg); box-shadow: 2px 2px 0 rgba(31, 26, 36, .25); }
+.rubrica-sec > h2::before, .rubrica-sec > h2::after { display: none !important; }
+.cx-baixo { scroll-margin-top: 110px; }
+
+/* 7. "Já sei um pouco": todos os nomes no mesmo tamanho; o mundo do botão fica marcado na gaveta */
+.gaveta-ato .mm-nome, .gaveta-ato .mm-nome.longo { font-size: min(.98rem, 11.2cqi); letter-spacing: -.01em; }
+.gaveta-ato .mini-mundo.sugerido { box-shadow: 0 0 0 3px var(--tinta), 3px 4px 0 rgba(31, 26, 36, .35); }
+.mm-sugerido { display: inline-block; margin-top: 6px; padding: 2px 6px 1px; background: var(--tinta); color: var(--creme); font: 400 .64rem var(--mono); text-transform: uppercase; letter-spacing: .04em; line-height: 1.25; transform: rotate(-2deg); }
+
+/* 8. celular: a fila de fichas vira grade de três colunas, cada ficha inteira (nada cortado no meio da palavra) */
+@media (max-width: 760px) {
+  .fila-fichas ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; gap: 8px; margin: 0; padding: 4px 0 6px; }
+  .fila-fichas li { flex: none; min-width: 0; font-size: .78rem; line-height: 1.2; padding: 7px 7px 8px; hyphens: auto; overflow-wrap: break-word; }
+}
+
+/* 10. nome do certificado: um estilo só de campo (sublinhado a lápis, sem contorno arredondado), texto com folga */
+.cert-pede-nome input { padding: 0 14px; border-radius: 0; }
+.cert-pede-nome input:focus, .cert-pede-nome input:focus-visible { outline: none; border-radius: 0; background-color: #fff6cf; background-image: linear-gradient(transparent calc(100% - 5px), var(--roxo) calc(100% - 5px)); box-shadow: none; }
+@media (max-width: 760px) {
+  .pagina-cert.pede-nome { display: flex; flex-direction: column; min-height: calc(100dvh - 96px - var(--mesa-h, 92px)); }
+  .pagina-cert.pede-nome .quadro-nome { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .pagina-cert.pede-nome .cert-pede-nome { flex: 1 0 auto; }
+}
+
+/* 11. fim de mundo: a faixa do título com a conta dos mundos carimbados à direita */
+.fim-faixa { position: relative; }
+.fim-faixa > h1 { position: relative; max-width: none; margin: 4px 0 18px; padding: 20px 24px 18px; line-height: 1.25; box-shadow: 4px 6px 0 rgba(31, 26, 36, .28); transform: rotate(-.35deg); background: var(--fibra), var(--p-amarelo) !important; }
+.fim-faixa > h1::before { content: ""; position: absolute; top: -11px; left: 28px; width: 84px; height: 22px; background: var(--fita); clip-path: var(--fita-forma); transform: rotate(-4deg); }
+.fim-conta-mundos { position: absolute; right: 26px; top: 50%; margin: -10px 0 0; padding: 6px 12px 5px; transform: translateY(-50%) rotate(-4deg); border: 3px solid var(--cobalto, #2348c8); color: var(--cobalto, #2348c8); background: rgba(253, 250, 242, .7); font: 400 .82rem var(--mono); text-transform: uppercase; letter-spacing: .05em; z-index: 2; }
+.fim-conta-mundos b { font: 700 1.3rem var(--titulo); letter-spacing: 0; }
+@media (max-width: 760px) { .fim-conta-mundos { position: static; display: inline-block; margin: -8px 0 14px 12px; transform: rotate(-2deg); } }
+
+/* 14. quadro do estúdio: o número e o "Você está aqui" também no cartão atual; no celular o galho longe do botão */
+.cartao-mundo.atual .cm-n { display: block !important; }
+@media (min-width: 761px) {
+  .cartao-mundo.atual .cm-n { position: absolute; top: 14px; right: 18px; left: auto; font-size: 1.3rem; }
+  .cartao-mundo.atual .cm-aqui { display: block; top: 16px; right: 72px; left: auto; bottom: auto; transform: rotate(2deg); }
+}
+@media (max-width: 760px) {
+  .cartoes:has(.atual) > .cartao-mundo.atual > a { padding: 16px 140px 54px 12px; }
+  .cartoes:has(.atual) > .cartao-mundo.atual .cm-n { position: absolute; top: 10px; right: 12px; left: auto; transform: none; }
+  .cartoes:has(.atual) > .cartao-mundo.atual .cm-tx-ir { position: absolute; left: 12px; bottom: 12px; margin: 0; }
+  .cartao-mundo.atual .cm-aqui { display: block !important; position: absolute; top: auto; bottom: -12px; right: 14px; left: auto; transform: rotate(-2deg); font-size: .68rem; z-index: 3; }
+  .cam-vivo.no-mapa { right: 4px; bottom: 16px; width: 132px; }
+}
+
+/* 15. lição no celular: um só caminho primário; "Agora, a ideia" vira um link de papel, secundário */
+@media (max-width: 760px) {
+  .aba-seguir { min-height: 44px; padding: 0 10px; background: var(--fibra), var(--p-creme); box-shadow: 1px 2px 0 rgba(31, 26, 36, .25); font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; transform: none; }
+}
+
+/* 17. ajustes: a chave igual em todas; ligada = cobalto do lado "sim"; desligada = só a palavra "não", sem destaque */
+.aj-chave input:not(:checked) ~ .aj-nao { margin: 3px; height: calc(100% - 6px); background: rgba(253, 250, 242, .75); color: var(--tinta); font-weight: 400; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(31, 26, 36, .35); }
+.aj-chave input:checked ~ .aj-nao { color: #4d4552; }
+.aj-chave input:not(:checked) ~ .aj-sim { color: #4d4552; }
+.aj-linha .seg button[aria-pressed="true"] { background: var(--cobalto, #2348c8); color: #fff; box-shadow: inset 0 0 0 2px var(--cobalto, #2348c8); }
+@media (max-width: 760px) { .aj-apagar { margin-bottom: 18px; } dialog.ajustes { padding-bottom: calc(26px + env(safe-area-inset-bottom)); } }
+
+/* 18. no bilhete do celular, o bicho que reagiu vai de corpo inteiro, na pose da reação */
+@media (max-width: 1020px) {
+  .retorno .retorno-voz { align-items: flex-end; gap: 10px; }
+  .retorno-voz img { width: auto; height: 64px; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(1px 2px 0 rgba(31, 26, 36, .3)); }
+  .retorno-voz.voz-joaquim img { height: 78px; margin-bottom: -4px; }
+  .retorno-voz.voz-chameleon img { height: 56px; }
+  .retorno-voz .rv-tx { align-self: center; }
+  .retorno-voz .rv-tx b { margin-right: 6px; }
+}
+
+/* 19. tela do mundo: o tucano na escala do camaleão e do sapo */
+@media (min-width: 1021px) { .mp-joaquim { width: 128px; } }
+
+/* 20. celular: folga à direita do texto das opções; a etiqueta "Tenho certeza" longe da borda */
+@media (max-width: 760px) {
+  .ficha .ft { padding-right: 14px; }
+  .certeza { padding-left: 12px; padding-right: 14px; }
+  .cz { padding-right: 8px; }
+}
+
+/* 21. revisão e "Já sei um pouco" no computador: a coluna dos bichos começa com uma ficha (de onde vem, o que abre) */
+.nota-origem .np-regra { margin: 10px 0 0; padding: 8px 12px; background: var(--fibra), var(--p-amarelo); box-shadow: 2px 3px 0 rgba(31, 26, 36, .25); transform: rotate(.6deg); font-size: .92rem; font-weight: 700; line-height: 1.3; }
+.nota-pista .np-ficha img { width: 48px; height: 48px; }
+
+/* extra: selos no celular em duas colunas, com o como ganhar à vista */
+@media (max-width: 760px) {
+  .selos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding: 20px 10px; }
+  .selos li { padding: 14px 8px 10px; }
+  .selos li .small { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin: 4px 0 6px; font-size: .8rem; line-height: 1.3; }
+}
+/* 6. a parte de baixo da abertura começa abaixo da dobra em 1280×900 (nada de papel fatiado acima da mesa): o aviso aponta para ela */
+@media (min-width: 1021px) { .cx-baixo { margin-top: 56px !important; } }
+@media (max-width: 760px) { .cartoes:has(.atual) > .cartao-mundo.atual > a { position: relative; } }
+@media (max-width: 760px) { .cartoes:has(.atual) > .cartao-mundo.atual .cm-tx-ir { grid-column: auto; grid-row: auto; } }
+/* 11. fim de mundo no computador: o balão mais alto, longe da mão erguida do Chameleon */
+@media (min-width: 1021px) { .foco-lado .cena[data-arranjo="fim"] .cena-slot.slot-cam .balao { margin-bottom: 30px; } }
+/* 3. o selo maior: o camaleão inteiro ocupa o disco */
+.cert-carimbo { width: 172px; height: 172px; }
+.cert-carimbo img { width: 140px; height: 140px; padding: 34px 3px 40px; }
+@media (max-width: 760px) { .pagina-cert.pede-nome { min-height: calc(100dvh - 36px); } }
+/* 21. na revisão e no "Já sei um pouco" a ficha fica no topo da coluna (nada de vazio em cima) e os bichos crescem para ocupar a mesa */
+@media (min-width: 1021px) {
+  .foco-lado .etiquetas:has(.nota-origem, .nota-premio) { margin-bottom: auto; padding-top: 22px; }
+  .foco-lado:has(.nota-origem, .nota-premio) .cena[data-arranjo] .bicho-bia { max-width: 290px; }
+  .foco-lado:has(.nota-origem, .nota-premio) .cena[data-arranjo] .bicho-joaquim { width: 196px; }
+  .foco-lado:has(.nota-origem, .nota-premio) .cena-slot.slot-cam .balao { margin-top: 18px; }
+}

@@ -66,19 +66,27 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
   medir();
   // "↓ role para responder": quando o primeiro campo da folha fica abaixo da dobra (atrás da mesa), um bilhete aponta
   // para ele; tocar leva até lá. Some assim que o campo aparece.
-  const rolar = h('button', { type: 'button', class: 'aviso-rolar', hidden: true }, h('span', { 'aria-hidden': 'true' }, '↓ '), L('Role para responder', 'Scroll to answer'));
-  const alvoRolar = () => corpo.querySelector('.quadro input:not(.visualmente-oculto), .quadro select, .fichas, .q-num');
-  const ultimoCampo = () => [...corpo.querySelectorAll('.quadro input:not(.visualmente-oculto), .quadro select, .fichas > :last-child')].pop();
+  // rodada 9: um bloco marcado com data-aviso-rolar (o pedido e o parecer, na abertura do projeto) também ganha o
+  // aviso, com o rótulo do próprio bloco
+  const rotRolar = h('span', {}, L('Role para responder', 'Scroll to answer'));
+  const rolar = h('button', { type: 'button', class: 'aviso-rolar', hidden: true }, h('span', { 'aria-hidden': 'true' }, '↓ '), rotRolar);
+  // (só no computador: no celular a mesa cresceria por cima dos bichos do quadro)
+  const marcado = () => (matchMedia('(min-width: 761px)').matches ? corpo.querySelector('[data-aviso-rolar]') : null);
+  const alvoRolar = () => marcado() || corpo.querySelector('.quadro input:not(.visualmente-oculto), .quadro select, .fichas, .q-num');
+  const ultimoCampo = () => marcado() ? null : [...corpo.querySelectorAll('.quadro input:not(.visualmente-oculto), .quadro select, .fichas > :last-child')].pop();
   const conferirRolar = () => {
     if (!rolar.isConnected) return;
     const a = alvoRolar();
+    rotRolar.textContent = marcado()?.dataset.avisoRolar || L('Role para responder', 'Scroll to answer');
+    rolar.classList.toggle('pequeno', !marcado());
     const limite = innerHeight - piso.getBoundingClientRect().height;
     const u = ultimoCampo();
     // aparece quando o primeiro campo está abaixo da dobra, ou quando o último ainda está escondido atrás da mesa
-    const escondido = a && (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 16));
+    // o bloco marcado: o aviso aparece enquanto menos de 120 px dele estão à vista
+    const escondido = a && (marcado() ? a.getBoundingClientRect().top > limite - 120 : (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 16)));
     rolar.hidden = !escondido || piso.querySelector('.piso-retorno')?.childElementCount > 0;
   };
-  rolar.addEventListener('click', () => { const a0 = alvoRolar(), lim = innerHeight - piso.getBoundingClientRect().height; const a = a0 && a0.getBoundingClientRect().top > lim - 40 ? a0 : ultimoCampo() || a0; if (!a) return; a.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (a.matches('input, select') ? a : a.querySelector('input'))?.focus({ preventScroll: true }); });
+  rolar.addEventListener('click', () => { const a0 = alvoRolar(), lim = innerHeight - piso.getBoundingClientRect().height; const a = a0 && a0.getBoundingClientRect().top > lim - 40 ? a0 : ultimoCampo() || a0; if (!a) return; a.scrollIntoView({ block: marcado() ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (a.matches('input, select') ? a : a.querySelector('input'))?.focus({ preventScroll: true }); });
   piso.append(rolar);
   addEventListener('scroll', conferirRolar, { passive: true });
   addEventListener('resize', conferirRolar);

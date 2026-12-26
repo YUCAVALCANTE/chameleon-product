@@ -19,7 +19,9 @@ export function telaDiagnostico(C, raiz, n) {
   if (!mundo) {
     // a gaveta de fichas: cada mundo é um cartãozinho com o ícone; tocar abre as três perguntas dele
     F.progresso(0, { atual: 0, total: 3 });
-    cena.poses({ bia: 'le', joaquim: 'aponta', arranjo: 'leitura' });
+    // rodada 9: o Chameleon de pé, apontando para a gaveta (pose própria desta tela)
+    cena.poses({ etapa: 'explorar', cam: 'aponta', bia: 'le', joaquim: 'aponta', arranjo: 'leitura' });
+    const sugerido = C.mundos.find(m => !mundoLiberado(C, m));
     const ROM = ['I', 'II', 'III', 'IV'];
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('jaSei'))), h('h1', { tabindex: '-1' }, L('Em que mundo você já se sente em casa?', 'Which world do you already feel at home in?')),
       h('ol', { class: 'como-funciona' },
@@ -29,11 +31,12 @@ export function telaDiagnostico(C, raiz, n) {
       // a gaveta de fichas, separada por ato: cada ato tem a sua fita e o seu papel, como no quadro do estúdio
       h('div', { class: 'gaveta-atos' }, C.atos.map((a, k) => h('section', { class: `gaveta-ato ato-${k + 1}`, 'aria-labelledby': `ga-${k + 1}` },
         h('h2', { class: 'fita-ato', id: `ga-${k + 1}` }, h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROM[k]}`), h('span', { class: 'fa-nome' }, tx(a.nome))),
-        h('ul', { class: 'gaveta-mundos' }, C.mundos.filter(m => m.ato === k + 1).map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: 'mini-mundo', href: `#/diagnostico/${m.numero}` },
-          h('span', { class: 'mm-tacha', 'aria-hidden': 'true' }), h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: nomeMundo(m.numero).length > 12 ? 'mm-nome longo' : 'mm-nome' }, nomeMundo(m.numero)))); }))))));
+        h('ul', { class: 'gaveta-mundos' }, C.mundos.filter(m => m.ato === k + 1).map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: `mini-mundo${m === sugerido ? ' sugerido' : ''}`, href: `#/diagnostico/${m.numero}` },
+          h('span', { class: 'mm-tacha', 'aria-hidden': 'true' }), h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: nomeMundo(m.numero).length > 12 ? 'mm-nome longo' : 'mm-nome' }, nomeMundo(m.numero)),
+          // rodada 9: o mundo do botão "Testar · Mundo NN" fica marcado na gaveta
+          m === sugerido ? h('span', { class: 'mm-sugerido' }, L('O botão testa este', 'The button tries this one')) : null)); }))))));
     dizer(L('Ninguém precisa recomeçar do zero. Escolha um mundo.', 'Nobody needs to start from scratch. Pick a world.'));
     // rodada 8: a ação principal sugere o primeiro mundo ainda fechado (é para isso que o teste serve); voltar é secundário
-    const sugerido = C.mundos.find(m => !mundoLiberado(C, m));
     limpar(F.botoes).append(h('a', { class: 'btn couro', href: '#/' }, t('paraEstante')),
       sugerido ? h('a', { class: 'btn ouro', href: `#/diagnostico/${sugerido.numero}` }, L('Testar', 'Try'), h('span', { class: 'acao-mundo' }, ` · ${t('mundo', { n: String(sugerido.numero).padStart(2, '0') })}`)) : null);
     F.corpo.querySelector('h1').focus();
@@ -43,13 +46,18 @@ export function telaDiagnostico(C, raiz, n) {
   let i = 0, certas = 0;
   function mostrar() {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
-    cena.poses({ cam: null, bia: 'neutra', joaquim: 'pensa', arranjo: 'pergunta' });
+    // rodada 9: aqui o Chameleon caminha (explorar), sem a tira A|B das missões
+    cena.poses({ etapa: 'explorar', cam: null, bia: 'neutra', joaquim: 'pensa', arranjo: 'pergunta' });
     const it = fila[i], x = montarExercicio(it.ex);
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el,
-      filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do\u00a0mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the\u00a0world`)),
-      // rodada 8: o que está em jogo, preso embaixo da fila (o que abre com as três certas)
-      h('p', { class: 'diag-premio' }, h('span', { class: 'dp-rot' }, L('Com as três certas', 'With all three right')),
-        (() => { const seg = C.mundos[mundo.numero]; return seg ? L(`${nomeMundo(mundo.numero)} fica aberto e ${nomeMundo(seg.numero)} também.`, `${nomeMundo(mundo.numero)} opens, and so does ${nomeMundo(seg.numero)}.`) : L(`${nomeMundo(mundo.numero)} fica aberto.`, `${nomeMundo(mundo.numero)} opens.`); })()));
+      filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do\u00a0mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the\u00a0world`)));
+    // rodada 9: o que está em jogo vai para o alto da coluna dos bichos (no computador ela tinha um vazio no topo)
+    const seg = C.mundos[mundo.numero];
+    limpar(cena.etiquetas).append(h('section', { class: 'nota-pista nota-premio', 'aria-label': L('Com as três certas', 'With all three right') },
+      h('p', { class: 'nota-tit' }, L('Com as três certas', 'With all three right')),
+      h('div', { class: 'np-ficha' }, h('img', { src: `img/mundo-${String(mundo.numero).padStart(2, '0')}.svg`, alt: '', width: 48, height: 48 }),
+        h('p', {}, h('b', {}, seg ? L(`${nomeMundo(mundo.numero)} e ${nomeMundo(seg.numero)} abrem`, `${nomeMundo(mundo.numero)} and ${nomeMundo(seg.numero)} open`) : L(`${nomeMundo(mundo.numero)} abre`, `${nomeMundo(mundo.numero)} opens`)),
+          h('span', {}, L('As missões ficam liberadas; o certificado continua pedindo cada uma.', 'The missions unlock; the certificate still asks for each one.'))))));
     dizer(i === 0 ? L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.') : i === 1 ? L('Sem pressa. A próxima é de outra missão.', 'No rush. The next one is from another mission.') : L('Última do mundo.', 'Last one for this world.'));
     const bSeg = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();
@@ -63,6 +71,7 @@ export function telaDiagnostico(C, raiz, n) {
   }
   function fim() {
     F.progresso(1, { atual: fila.length, total: fila.length, fim: true });
+    limpar(cena.etiquetas);
     const passou = certas === fila.length;
     ev('resposta', { licao: `diag-${mundo.numero}`, acertou: passou, detalhe: `${certas}/${fila.length}` });
     if (passou) mundo.missoes.forEach(id => { if (!E.estado().missoes[id]?.concluida) E.marcarPulada(id); });

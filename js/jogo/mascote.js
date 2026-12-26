@@ -83,6 +83,7 @@ export function camaleaoVivo({ classe = '', estado = 'explorar', espelho = false
       else if (tipo === 'feliz' || tipo === 'acerto') reacao = 'acerto';
       else if (tipo === 'pensa' || tipo === 'murcha' || tipo === 'erro') reacao = 'erro';
       else if (tipo === 'dica') reacao = 'dica';
+      else if (tipo === 'aponta') reacao = PELE[etapa] === 'verde' ? 'aponta' : 'dica';
       else if (!tipo) reacao = null;
       mostrar();
       if (!tipo || minha !== vez) return;

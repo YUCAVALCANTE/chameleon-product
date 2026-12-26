@@ -66,7 +66,7 @@ export function telaProjeto(C, raiz) {
           h('div', { class: 'cx-centro' }, h('p', { class: 'cx-fala' }, h('span', { class: 'balao-quem' }, 'Seu Joaquim'), fala),
             h('img', { class: 'cx-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 })),
           h('img', { class: 'cx-cam', src: 'img/arte/cam-explorar-verde.webp', alt: '', width: 760, height: 352 }))),
-      h('div', { class: 'cx-baixo' },
+      h('div', { class: 'cx-baixo', 'data-aviso-rolar': L('O pedido do cliente e como o parecer conta', 'The client\'s request and how the review scores') },
         h('div', { class: 'envelope-aberto' }, h('span', { class: 'ea-aba', 'aria-hidden': 'true' }),
           h('div', { class: 'ea-carta' }, h('p', { class: 'ea-de' }, L('O pedido do cliente', 'The client\'s request')), rico(pedido),
             h('p', { class: 'ea-voce' }, L(`Você conduz a decisão inteira, nos ${N} passos do quadro.`, `You run the whole decision, across the ${N} steps on the board.`)))),
@@ -112,7 +112,13 @@ export function telaProjeto(C, raiz) {
     if (!d.quadro) {
       registrar.disabled = true;
       x.el.addEventListener('change', () => { registrar.disabled = !x.el.querySelector('input:checked'); });
-    } else x.el.addEventListener('input', fecharRetorno);
+    } else {
+      // rodada 9: no quadro, o botão acende com a primeira casa preenchida (o aviso diz o que ainda falta)
+      const algo = () => [...x.el.querySelectorAll('input, select')].some(c => (c.type === 'radio' || c.type === 'checkbox') ? c.checked : c.value.trim() !== '');
+      registrar.disabled = true;
+      const mexeu = () => { fecharRetorno(); registrar.disabled = !algo(); };
+      x.el.addEventListener('input', mexeu); x.el.addEventListener('change', mexeu);
+    }
     limpar(F.botoes).append(registrar);
     F.corpo.querySelector('h1').focus();
   }

@@ -138,6 +138,9 @@ export function telaMissao(C, raiz, id) {
       // rodada 8: no celular, a faixa dos bichos nunca fica pela metade embaixo do cabeçalho: ou inteira, ou fora
       const faixa = F.lado.getBoundingClientRect();
       if (!largo.matches && faixa.height && faixa.bottom - dy > topoTela - 8 && faixa.top - dy < topoTela) dy = Math.max(dy, faixa.bottom - topoTela + 8);
+      // rodada 9: o mesmo vale para as etiquetas do alto da folha (mundo · missão · etapa): nunca fatiadas sob o cabeçalho
+      const cab = F.corpo.querySelector('.cab-folha')?.getBoundingClientRect();
+      if (!largo.matches && cab && cab.height && cab.bottom - dy > topoTela - 8 && cab.top - dy < topoTela) dy = Math.max(dy, cab.bottom - topoTela + 10);
       scrollBy({ top: dy, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }));
   };
@@ -234,7 +237,9 @@ export function telaMissao(C, raiz, id) {
     const bDica = botao(rotDica(), 'couro dica-btn', () => darDica(), { 'aria-expanded': 'false' });
     const bVer = botao(t('verificar'), 'ouro', () => (errou && escolhaSimples ? tentarDeNovo() : conferir()));
     // "Verificar" só acende depois de escolher (nas perguntas de escolher); nos quadros, o aviso diz o que falta
-    const pronto = () => !escolhaSimples || !!x.el.querySelector('input:checked');
+    // rodada 9: no quadro, acende com a primeira casa preenchida (antes ficava aceso com o quadro vazio)
+    const algo = () => [...x.el.querySelectorAll('input, select')].some(c => (c.type === 'radio' || c.type === 'checkbox') ? c.checked : c.value.trim() !== '');
+    const pronto = () => escolhaSimples ? !!x.el.querySelector('input:checked') : ex.tipo === 'quadro' ? algo() : true;
     const atualizar = () => { if (!errou) bVer.disabled = !pronto(); };
     // mexer na resposta depois de um erro volta ao "Verificar" (e recolhe o bilhete de retorno)
     const mexeu = () => {
@@ -319,8 +324,14 @@ export function telaMissao(C, raiz, id) {
     const tit = cena.balao.querySelector('.balao-tit')?.textContent;
     const fala = (tit ? `${tit}: ` : '') + [...cena.balao.querySelectorAll('p')].filter(p => !p.matches('.balao-quem, .balao-tit')).map(p => p.textContent).join(' ');
     if (!fala) return;
-    retorno.append(h('p', { class: 'retorno-voz', 'aria-hidden': 'true' },
-      h('img', { src: `img/bichos/retrato-${quem}.webp`, alt: '', width: 176, height: 176 }), h('b', {}, nome), ' ', fala));
+    // rodada 9: no bilhete vai o bicho de corpo inteiro, na pose da reação (não só o retrato redondo)
+    const pose = quem === 'bia' ? cena.bia.el.dataset.pose : quem === 'joaquim' ? cena.joaquim.el.dataset.pose : null;
+    const base = quem === 'bia' ? 'neutra' : 'neutro';
+    const src = quem === 'chameleon' ? (cena.vivo.el.querySelector('img.cam-pose.ativa')?.getAttribute('src') || 'img/bichos/retrato-chameleon.webp')
+      : `img/arte/${quem}${pose && pose !== base ? `-${pose}` : ''}.webp`;
+    const tam = quem === 'bia' ? [392, 210] : quem === 'joaquim' ? [300, 346] : [760, 352];
+    retorno.append(h('p', { class: `retorno-voz voz-${quem}`, 'aria-hidden': 'true' },
+      h('img', { src, alt: '', width: tam[0], height: tam[1] }), h('span', { class: 'rv-tx' }, h('b', {}, nome), ' ', fala)));
   }
 
   // o "por que funciona" vem dobrado: o bilhete não cobre as opções
@@ -373,7 +384,10 @@ export function telaMissao(C, raiz, id) {
     const titulo = mundoFeito ? L(`Mundo ${nn} concluído`, `World ${nn} complete`) : t('fimTitulo');
     limpar(F.corpo).append(h('div', { class: `fim${mundoFeito ? ' fim-mundo' : ''}` },
       h('p', { class: 'kicker' }, mundoFeito ? `${nomeMundo(mundo.numero)} · ${L('três missões no caderno', 'three missions in the notebook')}` : tx(mi.titulo)),
-      h('h1', { tabindex: '-1' }, titulo),
+      // rodada 9: no fim de mundo, a faixa do título leva à direita a conta dos mundos carimbados (era papel vazio)
+      mundoFeito ? h('div', { class: 'fim-faixa' }, h('h1', { tabindex: '-1' }, titulo),
+        h('p', { class: 'fim-conta-mundos' }, h('b', {}, `${C.mundos.filter(w => w.missoes.every(m => E.estado().missoes[m]?.concluida)).length}/${C.mundos.length}`), ' ', L('mundos carimbados', 'worlds stamped')))
+        : h('h1', { tabindex: '-1' }, titulo),
       h('div', { class: 'fim-mesa' }, recibo, cartao),
       // o balão já diz para onde ir; aqui fica o que o mundo deixou: as regras no caderno
       // no fim do mundo, as três regras ficam presas na parede (o que o mundo deixou), com o atalho para o caderno

@@ -70,8 +70,7 @@ for (const [nome, opc] of telas) {
   await p.goto(`${BASE}#/projeto`); await p.locator('.foco-corpo h1').waitFor();
   await foto('11-projeto');
   await botao(p, 'Começar a decisão').click(); await p.locator('.foco-corpo h1').waitFor();
-  const d0 = C.projeto.decisoes[0];
-  if (!d0.quadro) await p.locator('.foco-corpo .fichas label[data-op="0"]').click();
+  // rodada 9: sem escolha marcada, para mostrar "Registrar a decisão" apagado enquanto não há resposta
   await p.evaluate(() => scrollTo(0, 0));
   await foto('11b-projeto-passo');
   await comEstado(estadoAte(null, true));
