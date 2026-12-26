@@ -159,7 +159,7 @@ def encaixe(enunciado, ferramenta, vagas, cartoes, explica, pistas, topo=None, c
 def lacuna(rot, opcoes):
     """Uma lacuna da hipótese: opcoes = [(texto, certa, porque)]"""
     assert sum(1 for o in opcoes if o[1]) == 1, rot
-    return {"rot": rot, "opcoes": [{"texto": t, "certa": c, "porque": p} for t, c, p in opcoes]}
+    return {"rot": rot, "opcoes": [{"texto": t, "certa": c, "porque": p} for t, c, p in _girar(opcoes)]}
 
 def hipotese(enunciado, partes, explica, pistas, contexto=None, apoio=None):
     """Monta uma frase a partir de peças: partes = [texto, lacuna(...), texto, ...]."""

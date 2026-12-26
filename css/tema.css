@@ -1,5 +1,12 @@
-/* Chameleon.product · o Estúdio Prisma, quadros de descoberta e post-its
+/* Chameleon.product · o Estúdio Furta-Cor, quadros de descoberta e post-its
    Papel creme #f7f1e8, verde camaleão #1f7a4d, violeta #6a3fb8, tinta #1d1a24 (GDD: produto, evidência e mudança de cor). */
+/* Fontes locais (a CSP não deixa carregar fontes de fora): as mesmas do jogo. */
+@font-face { font-family: "Bricolage Grotesque"; src: url(../fontes/BricolageGrotesque-Bold.woff2) format("woff2"); font-weight: 700 800; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(../fontes/BricolageGrotesque-Regular.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(../fontes/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(../fontes/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url(../fontes/DMMono-Regular.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+
 :root {
   --fundo: #f7f1e8;
   --painel: #fffdf8;
@@ -14,7 +21,7 @@
   --linha: rgba(29, 26, 36, .14);
   --alerta: #a8361f;
   --titulo: "Bricolage Grotesque", system-ui, sans-serif;
-  --fonte: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;
 }
@@ -75,3 +82,37 @@ h1 { font-weight: 800; letter-spacing: -.035em; }
 .pers li:nth-child(1) .p-rosto { width: 100% !important; } .pers li:nth-child(2) .p-rosto { background: conic-gradient(from 8deg at 50% 50%, #cfb8f5 0 0) 50% 50%/210px 230px no-repeat, #efe6d8; } .pers li:nth-child(3) .p-rosto { background: radial-gradient(ellipse 130px 120px at 50% 52%, #ffd76a 99%, transparent) no-repeat, linear-gradient(#ffd76a, #ffd76a) 50% 100%/260px 48% no-repeat, #efe6d8; padding: 16px 14px; }
 .pers .p-papel { color: #5b33a3; background: none; box-shadow: none; padding: 0; } .pers li .p-desc { padding: 0; margin: 0; max-width: none; }
 @media (max-width: 880px) { .com-lugares .no { width: 168px; } .com-lugares .no .lugar { width: 112px; } .pg-rodada { grid-template-columns: minmax(0, 1fr); } .pg-tela { padding: 14px; } .pg-fala { grid-template-columns: 112px 1fr; } }
+
+/* Ementa em /ementa/ (gerada pelo mesmo gerador do jogo): idioma, pausa, etiquetas de ato e o envelope do projeto final */
+.ajuste-rot { width: auto; min-width: 38px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; color: var(--tinta); font: 600 .82rem var(--fonte); }
+@media (max-width: 760px) {
+  .ajuste-rot { padding: 0; width: 38px; justify-content: center; }
+  .ajuste-rot .ajuste-tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.lang .l-l { display: none; }
+@media (max-width: 480px) {
+  .topo .lang { border: 0; padding: 0; }
+  .topo .lang button[aria-pressed="true"] { display: none; }
+  .topo .lang button { min-width: 44px; min-height: 44px; border: 1.5px solid var(--tinta); color: var(--tinta); }
+  .topo .lang .l-c { display: none; }
+  .topo .lang .l-l { display: inline; }
+}
+@media (max-width: 359px) { .topo-in .marca { display: none; } }
+.com-lugares .no-li .no-ato { display: block !important; position: absolute; left: -2%; top: 106%; z-index: 3; margin: 0; padding: 1px 6px; white-space: nowrap;
+  font: 500 max(11px, .82cqw) var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #5b33a3; background: #fffdf8; box-shadow: 2px 3px 0 rgba(29, 26, 36, .22); pointer-events: none; }
+@media (max-width: 760px) { .mapa-celular .no-li .no-ato { font-size: max(10.5px, 2.3cqw); top: 104%; letter-spacing: .02em; } .mapa-celular .no-li .no-ato.dir-cel { left: auto; right: -2%; } }
+.mapa-dossie { --fio-x: 98.875%; position: relative; margin: 26px 0 18px; padding: 22px 22px 16px; background: #fffdf8; box-shadow: 4px 5px 0 rgba(29, 26, 36, .2); }
+.md-fio { position: absolute; left: var(--fio-x); top: -28px; width: 3px; height: 34px; margin-left: -1.5px; background: #6a3fb8; }
+.md-fio::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #6a3fb8; }
+.md-aba { position: absolute; top: -13px; left: clamp(4px, calc(var(--fio-x) - 110px), calc(100% - 100px)); padding: 1px 10px; font: 500 max(11px, .8rem) var(--mono); letter-spacing: .08em; text-transform: uppercase; background: #ffcb45; color: var(--tinta); }
+.md-tx { margin: 0; }
+.md-tx b { font-family: var(--titulo); margin-right: 4px; }
+@media (max-width: 760px) { .mapa-dossie { --fio-x: 4.44%; } .md-aba { left: calc(var(--fio-x) + 14px); } }
+.m-icone { display: block; width: 64px; height: 64px; margin: 0 0 8px; }
+@media (min-width: 881px) {
+  .placa-embaixo .placa { grid-template-columns: 1fr auto; }
+  .placa-embaixo .m-det { grid-column: 1; grid-template-columns: 84px 1fr 1fr; }
+  .placa-embaixo .m-icone { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 4px 0 0; }
+  .placa-embaixo .m-ato, .placa-embaixo .m-det h3, .placa-embaixo .m-comp { grid-column: 2 / -1; }
+  .placa-embaixo .placa-nav { grid-column: 2; }
+}

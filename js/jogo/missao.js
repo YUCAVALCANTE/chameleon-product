@@ -162,7 +162,7 @@ export function telaMissao(C, raiz, id) {
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, demo = false, resolvido = false, certeza = null;
     const npistas = (ex.pistas || []).length;
-    // na bancada a pergunta de certeza sai: o resultado aparece a cada rodada, e a calibragem perderia o sentido
+    // a pergunta de certeza vale para todo exercício, inclusive os quadros: prever antes de conferir é parte do ciclo
     const certezaEl = true ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
       ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
     limpar(F.corpo).append(

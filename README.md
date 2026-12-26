@@ -2,7 +2,7 @@
 
 **Discover. Build. Adapt.**
 
-No Estúdio Prisma, cada produto chega com orçamento curto e pedidos que brigam entre si. Com o camaleão Chameleon, você investiga antes de escolher o que construir, mede o que importa e muda de cor, quer dizer, de plano, quando a evidência pede.
+No Estúdio Furta-Cor, cada produto chega com orçamento curto e pedidos que brigam entre si. Com o camaleão Chameleon, você investiga antes de escolher o que construir, mede o que importa e muda de cor, quer dizer, de plano, quando a evidência pede.
 
 Site da ementa: https://yucavalcante.com/chameleon-product/
 

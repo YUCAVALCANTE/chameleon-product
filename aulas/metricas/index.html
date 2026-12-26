@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Métricas: north star, funil, coortes e guardrails · aula de gestão de produto · Chameleon.product</title>
+<meta name="description" content="Mundo 05 do Chameleon.product: Montar uma árvore de métricas com estrela-guia e métricas de proteção. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<link rel="canonical" href="https://yucavalcante.com/chameleon-product/aulas/metricas/">
+<meta name="theme-color" content="#c49a62">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Métricas: north star, funil, coortes e guardrails · aula de gestão de produto · Chameleon.product">
+<meta property="og:description" content="Mundo 05 do Chameleon.product: Montar uma árvore de métricas com estrela-guia e métricas de proteção. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<meta property="og:url" content="https://yucavalcante.com/chameleon-product/aulas/metricas/">
+<meta property="og:image" content="https://yucavalcante.com/chameleon-product/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=1">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "North Star, funil, coortes e guardrails",
+  "description": "Mundo 05 do Chameleon.product: Montar uma árvore de métricas com estrela-guia e métricas de proteção. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.",
+  "url": "https://yucavalcante.com/chameleon-product/aulas/metricas/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Funil",
+   "Métrica de vaidade",
+   "Guardrail",
+   "North Star",
+   "Fator de entrada",
+   "Árvore de métricas",
+   "Coorte",
+   "Retenção",
+   "Efeito de mistura"
+  ],
+  "image": "https://yucavalcante.com/chameleon-product/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Chameleon.product · Curso de gestão de produto grátis",
+   "url": "https://yucavalcante.com/chameleon-product/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Chameleon.product",
+    "item": "https://yucavalcante.com/chameleon-product/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "North Star, funil, coortes e guardrails",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/metricas/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<div class="filete" aria-hidden="true"></div>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Chameleon<b>.product</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><div class="lang" role="group" aria-label="Idioma"><span class="lang-atual" aria-current="true" title="Português">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus"><span class="l-c">EN</span><span class="l-l">English</span></a></div><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Chameleon.product</a> › <a href="../">Aulas</a> › Mundo 05</nav>
+  <header class="aula-topo">
+    <img class="aula-icone" src="../../img/mundo-05.svg" alt="" width="96" height="96">
+    <p class="kicker-claro">Aula aberta · Mundo 05 · Métricas</p>
+    <h1>North Star, funil, coortes e guardrails</h1>
+    <p class="sub">Ao final, você sabe montar uma árvore de métricas com estrela-guia e métricas de proteção.</p>
+    <p><a class="btn ouro" href="../../#/mundo/5">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 05.1</p>
+      <h2 id="c0">A métrica que enganou</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-bia.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Bia, PM júnior</span> A Bia entrou no estúdio comemorando: o novo onboarding da <strong>Rota Leve</strong> (um app fictício de planejamento de rotas para entregadores) aumentou os cadastros em 50%! O Chameleon pediu o funil inteiro antes do bolo. Em 1.000 visitas, os cadastros foram de <strong>100 para 150</strong>. Mas quem chegou a fazer a <strong>primeira rota de verdade</strong> foi de <strong>60 para 50</strong>.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Uma métrica pode subir enquanto o valor cai. Cadastro é uma etapa do caminho, não o destino: o que importa é a <strong>primeira atividade de valor</strong> (aqui, planejar a primeira rota). Para não se enganar, compare <strong>taxas sobre a mesma base</strong> (por visita) e não números soltos; olhe o funil inteiro, não só a etapa que você mexeu. <strong>Métrica de vaidade</strong> é a que sobe e faz bem ao ego sem ajudar a decidir. <strong>Guardrail</strong> (métrica de proteção) é a que você vigia para garantir que a melhoria não quebrou outra coisa, como abandono ou acessibilidade.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Funil</dt><dd>A sequência de etapas até o valor, com quantas pessoas chegam em cada uma.</dd></div>
+          <div><dt>Métrica de vaidade</dt><dd>Sobe e agrada, mas não muda nenhuma decisão.</dd></div>
+          <div><dt>Guardrail</dt><dd>Métrica de proteção: não pode piorar enquanto você melhora a principal.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Compare <strong>taxas na mesma base</strong> e olhe o funil inteiro: a métrica que decide é a do <strong>valor</strong>, vigiada por <strong>guardrails</strong>.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Alistair Croll e Benjamin Yoskovitz, Lean Analytics (2013); Eric Ries, The Lean Startup (2011): métricas de vaidade; Ron Kohavi, Diane Tang e Ya Xu, Trustworthy Online Controlled Experiments (2020): guardrails.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The metric that fooled us. Compare <strong>rates on the same base</strong> and look at the whole funnel: the deciding metric is the <strong>value</strong> one, watched by <strong>guardrails</strong>.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 05.2</p>
+      <h2 id="c1">North Star e a árvore de métricas</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-chameleon.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Chameleon, líder de produto</span> A <strong>Feira Viva</strong> cresceu e cada equipe passou a olhar um número diferente: marketing comemora downloads, operações comemora entregas, vendas comemora feirantes novos. Ninguém sabe se o produto melhorou. Proponho uma estrela no alto do quadro: <strong>pedidos entregues no mesmo dia, por semana</strong>. Agora, vamos pendurar os galhos.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>A <strong>North Star</strong> é a métrica que melhor resume o valor que o cliente recebe e que, se crescer de forma saudável, puxa o negócio junto. Ela não é receita (receita é consequência) e não é vaidade (downloads não entregam nada). Abaixo dela fica a <strong>árvore de métricas</strong>, com os <strong>fatores de entrada</strong> que as equipes conseguem mover: <strong>largura</strong> (quantas pessoas recebem valor), <strong>profundidade</strong> (quanto valor por vez), <strong>frequência</strong> (quantas vezes) e <strong>eficiência</strong> (quanto do esforço vira valor, sem falha). Como a North Star é um produto desses fatores, dá para estimar quanto ela muda quando um galho muda.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>North Star</dt><dd>A métrica que resume o valor entregue ao cliente e puxa o negócio.</dd></div>
+          <div><dt>Fator de entrada</dt><dd>Métrica que uma equipe consegue mover e que alimenta a North Star.</dd></div>
+          <div><dt>Árvore de métricas</dt><dd>Mapa que decompõe a North Star nos fatores que a explicam.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> A <strong>North Star</strong> resume o valor entregue; a <strong>árvore</strong> mostra os galhos (largura, frequência, eficiência) que cada equipe move.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Sean Ellis e Morgan Brown, Hacking Growth (2017); John Cutler e Amplitude, The North Star Playbook (2019).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">North Star and the metric tree. The <strong>North Star</strong> summarises value delivered; the <strong>tree</strong> shows the branches (breadth, frequency, efficiency) each team moves.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 05.3</p>
+      <h2 id="c2">Caso: os ativos que escondiam a saída</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-joaquim.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Seu Joaquim, fundador e mentor</span> O <strong>Treino Já</strong> (app fictício de treinos em casa) mostrou ao conselho um gráfico lindo: usuários ativos subindo todo mês. O Seu Joaquim pediu outra tabela, a de <strong>coortes</strong>, e ficou quieto um tempo. “Vocês estão enchendo um balde furado mais rápido do que ele vaza. Por enquanto.”</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Uma <strong>coorte</strong> é um grupo de pessoas que começou no mesmo período. A tabela de coortes mostra, para cada grupo, quantos continuam ativos depois de 1, 2, 3 meses (<strong>retenção</strong>). O total de ativos mistura tudo: se a aquisição cresce, ele sobe mesmo que cada grupo novo fique <strong>menos</strong> tempo. Leia a tabela de duas formas: <strong>na linha</strong> (como um grupo envelhece) e <strong>na coluna</strong> (se o mês 1 está melhorando ou piorando de grupo para grupo). Quando os grupos novos retêm pior, pergunte o que mudou na entrada: canal, promessa do anúncio, onboarding. Às vezes a mistura engana: se 80% dos novos vêm de anúncio pago e esse canal retém pior, a média cai mesmo que cada canal esteja estável.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Coorte</dt><dd>Grupo de pessoas que começou no mesmo período.</dd></div>
+          <div><dt>Retenção</dt><dd>A parte da coorte que continua ativa depois de um tempo.</dd></div>
+          <div><dt>Efeito de mistura</dt><dd>A média muda porque a composição do grupo mudou, não porque cada parte mudou.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Leia coortes <strong>na linha e na coluna</strong>: o total de ativos pode subir pela aquisição enquanto cada grupo novo fica menos.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Alistair Croll e Benjamin Yoskovitz, Lean Analytics (2013): coortes; Brian Balfour, Retention Is King (reforge.com); Edward Simpson, The Interpretation of Interaction in Contingency Tables (1951): efeito de mistura.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Case: the actives that hid the exit. Read cohorts <strong>along the row and down the column</strong>: total actives can rise through acquisition while each new group stays less.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../estrategia/">‹ Mundo 04</a> <a href="../priorizar/">Mundo 06 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Chameleon.product faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O Estúdio Furta-Cor, os produtos, as empresas e os números dos casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/chameleon-product/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/chameleon-product.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/chameleon-product">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

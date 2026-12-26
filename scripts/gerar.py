@@ -404,6 +404,7 @@ pagina = f'''<!doctype html>
 <script type="application/ld+json">
 {json.dumps(course, ensure_ascii=False, indent=1)}
 </script>
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 <body data-titulo-pt="{a(S["seo"]["titulo"]["pt"])}" data-titulo-en="{a(S["seo"]["titulo"]["en"])}" class="lado-{C["hero"].get("lado", "esquerda")}">
 <a class="skip" href="#principal">{T(L("Pular para o conteúdo", "Skip to content"))}</a>
@@ -467,7 +468,7 @@ pagina = f'''<!doctype html>
     <div class="wrap">
       <h2><small>{T(L("Ciclo de jogo", "Game loop"))}</small>{T(L("Como funciona uma missão", "How a mission works"))}</h2>
       <div class="ciclo-wrap">{ciclo_svg}<ol class="ciclo" style="--passos:{nc}">{ciclo_html}</ol></div>
-      {T(L("Esse é o caminho do raciocínio, não um número fixo de telas: no jogo, cada passo pode ser uma pergunta ou a bancada, onde você escreve testes que rodam de verdade. Por isso uma missão tem de 4 a 7 passos, e a barra de cima mostra quantos são.", "This is the path of the reasoning, not a fixed number of screens: in the game each step can be a question or the bench, where you write tests that really run. That's why a mission has 4 to 7 steps, and the top bar shows how many."), "p", "ciclo-nota")}
+      {T(L("Esse é o caminho do raciocínio, não um número fixo de telas: no jogo, cada passo pode ser uma pergunta ou um quadro de mesa, onde você faz as contas do caso (funil, coorte, RICE, tamanho de amostra) e decide com elas. A barra de cima mostra quantos passos a missão tem.", "This is the path of the reasoning, not a fixed number of screens: in the game each step can be a question or a desk board, where you do the case's maths (funnel, cohort, RICE, sample size) and decide with it. The top bar shows how many steps the mission has."), "p", "ciclo-nota")}
 {missao_html}
     </div>
   </section>

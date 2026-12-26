@@ -1,7 +1,7 @@
 """Confere se a resposta certa não denuncia a si mesma pela posição ou pelo tamanho.
 
-Vale para as perguntas de escolha única (etapas, transferência e revisão) e para as
-decisões do projeto final. Roda no CI: se alguém escrever perguntas novas com a certa
+Vale para as perguntas de escolha única (etapas, transferência e revisão), para as decisões
+e lacunas dos quadros e para as decisões do projeto final. Roda no CI: se alguém escrever perguntas novas com a certa
 sempre em A ou sempre a mais longa, o teste falha.
 """
 import json, sys
@@ -19,6 +19,11 @@ def perguntas(c):
         for e in etapas:
             if e and e.get("tipo") == "escolha":
                 yield mid, [o["texto"] for o in e["opcoes"]], [o["certa"] for o in e["opcoes"]].index(True)
+            # quadros: a decisão que os números pedem e as lacunas da hipótese também não podem se denunciar
+            if e and e.get("tipo") == "quadro":
+                grupos = ([e["decisao"]["opcoes"]] if e.get("decisao") else []) + [p["lacuna"]["opcoes"] for p in e.get("partes", []) if "lacuna" in p]
+                for ops in grupos:
+                    yield mid, [o["texto"] for o in ops], [o["certa"] for o in ops].index(True)
     for d in c.get("projeto", {}).get("decisoes", []):
         if "opcoes" not in d:  # decisão de bancada: não tem alternativas
             continue

@@ -51,7 +51,9 @@ export function telaCertificado(C, raiz) {
   campo.addEventListener('input', () => { E.ajustar('nome', campo.value.slice(0, 80)); if (!st.certificado) pintarNome(); });
   const validacao = h('div', { class: 'cert-validacao', hidden: true });
   const status = h('div', { class: 'cert-status', 'aria-live': 'polite' });
-  const carga = h('p', { class: 'cert-carga', hidden: true });
+  // carga horária estimada (36 missões de uns 25 min, mais o projeto final): 16 horas; o ajudante do hub, se responder, manda
+  const CARGA = 16;
+  const carga = h('p', { class: 'cert-carga' }, L(`Carga horária: ${CARGA} horas`, `Workload: ${CARGA} hours`));
 
   function mostrarCodigo(cert) {
     limpar(validacao);
@@ -102,12 +104,12 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('img', { class: 'cert-ave', src: 'img/retrato-gecko.webp', alt: '', width: 110, height: 110 }),
+    h('img', { class: 'cert-ave', src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 110, height: 110 }),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Chameleon.product'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Chameleon.product · Qualidade e testes de software: reproduzir e relatar defeitos, transformar regras em critérios verificáveis, valores-limite e classes, testes de unidade com oráculos exatos, dublês, contratos e integração, jornadas e acessibilidade, TDD e BDD, regressão e mutação, desempenho e SLO, testes instáveis e estratégia baseada em risco, escrevendo testes que rodam de verdade contra o código${C.projeto ? ', e teve aprovado o projeto final, um plano de testes completo' : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Chameleon.product · Software quality and testing: reproducing and reporting defects, turning rules into verifiable criteria, boundary values and partitions, unit tests with exact oracles, test doubles, contracts and integration, journeys and accessibility, TDD and BDD, regression and mutation, performance and SLOs, flaky tests and risk-based strategy, writing tests that really run against the code${C.projeto ? ', and had the final project, a complete test plan, approved' : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Chameleon.product · Gestão de produto digital: problema e resultado, descoberta com entrevistas e Jobs to be Done, mercado de baixo para cima, estratégia e OKRs, métricas, North Star e coortes, priorização com RICE, Kano e custo do atraso, MVP e critérios de sucesso, testes A/B com intervalo de confiança, tamanho de amostra e SRM, roadmap por resultado, entrega com feature flags e DORA, unit economics e ética de produto${C.projeto ? ', e teve aprovado o projeto final, uma decisão de produto completa defendida em memorando' : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Chameleon.product · Digital product management: problem and outcome, discovery with interviews and Jobs to be Done, bottom-up market sizing, strategy and OKRs, metrics, North Star and cohorts, prioritisation with RICE, Kano and cost of delay, MVPs and success criteria, A/B tests with confidence intervals, sample size and SRM, outcome roadmaps, delivery with feature flags and DORA, unit economics and product ethics${C.projeto ? ', and had the final project, a complete product decision defended in a memo, approved' : ''}.`)),
     h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${String(m.numero).padStart(2, "0")}`, `World ${String(m.numero).padStart(2, "0")}`)), ` · ${nomeMundo(m.numero)} · ${tx(m.tema)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
@@ -120,7 +122,7 @@ export function telaCertificado(C, raiz) {
   // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
   carregarAjudanteCert().then(CF => {
     const hrs = CF?.cargaHoraria?.('product');
-    if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
+    if (hrs) carga.textContent = L(`Carga horária: ${hrs} horas`, `Workload: ${hrs} hours`);
   }).catch(() => {});
 
   limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
