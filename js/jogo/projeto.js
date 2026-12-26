@@ -7,7 +7,7 @@ import { h, rico, fala, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { contexto, montarExercicio } from './exercicios.js';
-import { geckoVivo } from './mascote.js';
+import { camaleaoVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas, feita, proximaMissao } from './progresso.js';
@@ -17,7 +17,7 @@ export function telaProjeto(C, raiz) {
   const P = C.projeto;
   if (totalFeitas(C) < C.ordem.length) { dossieFechado(C, raiz); return; }
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
-  const vivo = geckoVivo({ classe: 'no-palco' });
+  const vivo = camaleaoVivo({ classe: 'no-palco' });
   const balao = h('div', { class: 'balao', role: 'status' });
   F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
   const dizer = txt => limpar(balao).append(rico(txt));

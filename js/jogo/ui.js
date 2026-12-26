@@ -61,15 +61,14 @@ export function ricoBlocos(o, attrs = {}) {
   return el;
 }
 
-const QUEM = { gecko: 'quemGecko', juno: 'quemJuno', iris: 'quemIris' };
-export const nomeQuem = q => t(QUEM[q] || 'quemGecko');
-export const retrato = (quem, classe = '') => h('img', { class: `retrato ${classe}`, src: `img/retrato-${quem}.webp`, alt: '', width: 72, height: 72 });
+const QUEM = { chameleon: 'quemChameleon', bia: 'quemBia', joaquim: 'quemJoaquim' };
+export const nomeQuem = q => t(QUEM[q] || 'quemChameleon');
+export const retrato = (quem, classe = '') => h('img', { class: `retrato ${classe}`, src: `img/bichos/retrato-${QUEM[quem] ? quem : 'chameleon'}.webp`, alt: '', width: 88, height: 88 });
 
-// Fala de um personagem: o retrato impresso em riso e uma ficha de papel ao lado
-export const CORPO = { gecko: ['gecko-corpo.webp', 560, 760], juno: ['juno-corpo.webp', 560, 300], iris: ['iris-corpo.webp', 1060, 320] };
+// Fala de um personagem: o retrato recortado num cartão e a fala num papel ao lado, preso com fita
 export function fala(quem, ...conteudo) {
-  const src = `retrato-${CORPO[quem] ? quem : 'gecko'}.webp`, w = 110, ht = 110;
-  return h('div', { class: `fala fala-${quem}` }, h('img', { class: 'fala-corpo', src: `img/${src}`, alt: '', width: w, height: ht }), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(quem)), ...conteudo));
+  const q = QUEM[quem] ? quem : 'chameleon';
+  return h('div', { class: `fala fala-${q}` }, h('span', { class: 'fala-retrato' }, retrato(q, 'fala-corpo')), h('div', { class: 'fala-lamina' }, h('p', { class: 'fala-quem' }, nomeQuem(q)), ...conteudo));
 }
 
 export const numeroBR = n => String(n).replace('.', L(',', '.'));

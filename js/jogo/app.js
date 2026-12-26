@@ -3,7 +3,7 @@
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
-import { geckoVivo } from './mascote.js';
+import { camaleaoVivo } from './mascote.js';
 import { icone } from './icones.js';
 import { telaMissao } from './missao.js';
 import { telaRevisao, itensDevidos } from './revisao.js';
@@ -74,33 +74,38 @@ function montarTopo() {
       botaoConta())));
 }
 
-// ---------- início: a ficha de entrada, o placar, o mural de investigação e o arquivo ----------
+// ---------- início: o cartão de entrada com o camaleão vivo, o quadro do estúdio, o placar e as gavetas ----------
 function telaInicio() {
   const st = E.estado();
   const prox = proximaMissao(C);
   const nv = E.nivel();
   const novo = !Object.keys(st.missoes).length;
   const proxDef = prox && C.missoes[prox];
-  // entrada curta: o mural (o mapa do jogo) aparece logo abaixo, sem rolar
-  const entrada = h('section', { class: 'entrada folha', 'aria-labelledby': 'titulo' },
-    h('div', { class: 'entrada-marca' },
-      h('p', { class: 'kicker' }, L('Qualidade e testes de software', 'Software quality and testing')),
-      h('h1', { id: 'titulo', tabindex: '-1' }, 'Gecko', h('span', {}, '.test')),
-      h('p', { class: 'slogan' }, L('Encontre. Corrija. Prove.', 'Find it. Fix it. Prove it.'))),
-    h('div', { class: 'entrada-acao' },
-    h('p', { class: 'lead' }, t('lead')),
-    h('p', { class: 'lead-curto' }, t('leadCurto')),
-    proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
-    proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
-      : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
-        : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado')),
-    null));
+  const vivo = camaleaoVivo({ classe: 'na-entrada' });
+  vivo.el.classList.add('furta-cor'); // na capa ele passa pelas três peles devagar (parado com "reduzir movimento")
+  const acao = proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
+    : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
+      : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado'));
+  const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
+    h('div', { class: 'entrada-cartao papel fita-2' },
+      h('p', { class: 'kicker' }, L('Gestão de produtos digitais · curso grátis', 'Digital product management · free course')),
+      h('h1', { id: 'titulo', tabindex: '-1' }, 'Chameleon', h('span', {}, '.product')),
+      h('p', { class: 'slogan' }, L('Descubra. Construa. Adapte.', 'Discover. Build. Adapt.')),
+      h('p', { class: 'lead' }, t('lead')),
+      h('p', { class: 'lead-curto' }, t('leadCurto')),
+      proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
+      novo ? h('p', { class: 'small primeira' }, t('primeiraVez')) : null,
+      acao),
+    h('div', { class: 'entrada-cena' },
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena/cena-celular.webp', width: 780, height: 1688 }),
+        h('img', { class: 'cena-img', src: 'img/cena/cena.webp', width: 1600, height: 1000, alt: L('O Estúdio Furta-Cor em papel recortado: na parede de papelão, o quadro de hipóteses com post-its e um funil de 1.000 visitas; o camaleão Chameleon num galho, a sapinha Bia na mesa e o tucano Seu Joaquim sobre uma pilha de livros.', 'Studio Furta-Cor in cut paper: on the cardboard wall, the hypothesis board with post-its and a funnel of 1,000 visits; Chameleon the chameleon on a branch, Bia the frog on the desk and Seu Joaquim the toucan on a pile of books.') })),
+      vivo.el));
   const meta = st.meta?.porSemana || 0;
   const nivelFrac = nv.prox ? Math.max(0, Math.min(1, ((st.xp || 0) - nv.atual) / (nv.prox - nv.atual))) : 1;
   const nivelBarra = h('i');
   nivelBarra.style.width = `${(nivelFrac * 100).toFixed(0)}%`;
-  if (nivelFrac <= 0) nivelBarra.classList.add('vazia'); // pelo CSSOM: a CSP não deixa atributo style
-  const placar = h('section', { class: 'placar folha', 'aria-label': L('Seu placar', 'Your score') },
+  if (nivelFrac <= 0) nivelBarra.classList.add('vazia');
+  const placar = h('section', { class: 'placar papel', 'aria-label': L('Seu placar', 'Your score') },
     h('dl', {},
       h('div', {}, h('dt', {}, t('xp')), h('dd', {}, String(st.xp || 0))),
       h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n}`, h('small', {}, t(`nivelNome${nv.n}`)))),
@@ -108,97 +113,84 @@ function telaInicio() {
     h('div', { class: 'regua-bloco' },
       h('p', { class: 'regua-rot', id: 'regua-rot' }, nv.prox ? L(`${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · faltam ${nv.prox - (st.xp || 0)} para o nível ${nv.n + 1}`, `${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · ${nv.prox - (st.xp || 0)} to level ${nv.n + 1}`) : L('Nível máximo', 'Top level')),
       h('div', { class: 'regua-nivel', role: 'progressbar', 'aria-labelledby': 'regua-rot', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(nivelFrac * 100)) }, nivelBarra)),
-    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, L('Meta da semana: quantos dias você quer estudar?', 'Weekly goal: how many days do you want to study?')),
+    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, L('Meta da semana: em quantos dias você quer estudar?', 'Weekly goal: how many days do you want to study?')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`)))),
-      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('Nenhuma meta escolhida ainda.', 'No goal chosen yet.'))));
+      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('Nenhuma meta escolhida. A sequência nunca pune: um dia sem estudar não apaga nada.', 'No goal chosen. The streak never punishes: a day off erases nothing.'))));
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
-  // o arquivo do Instituto: pastas com etiqueta, cada uma um atalho
-  const pasta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'pasta', href }, icone(ic), h('span', { class: 'pasta-tx' }, h('b', {}, rot), h('small', {}, sub))));
-  const arquivo = h('nav', { class: 'arquivo', 'aria-label': t('gavetas') }, h('ul', {},
-    pasta('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
-    pasta('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
-    pasta('#/conquistas', 'escudo', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
-    pasta('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
-    pasta('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
-  limpar(raiz).append(h('div', { class: 'casa' }, entrada, mural(), placar, arquivo, rodape()));
+  const gaveta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'gaveta', href }, icone(ic), h('span', { class: 'gaveta-tx' }, h('b', {}, rot), h('small', {}, sub))));
+  const gavetas = h('nav', { class: 'gavetas', 'aria-label': t('gavetas') }, h('ul', {},
+    gaveta('#/revisao', 'relogio', t('revisao'), dev ? t('revisaoTx', { n: dev }) : t('revisaoNada')),
+    gaveta('#/diario', 'pena', t('diario'), t('diarioTx', { n: totalFeitas(C) })),
+    gaveta('#/conquistas', 'escudo', t('conquistas'), t('conquistasTx', { a: conq.filter(c => c.ganha).length, b: conq.length })),
+    gaveta('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
+    gaveta('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
+  limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapa(), h('div', { class: 'casa-baixo' }, placar, gavetas), rodape()));
 }
 
-// ---------- o mural: cada mundo é uma ficha presa na cortiça, ligada à próxima pelo fio ----------
-// posições em % da cena (as mesmas do desenho): computador 1600 × 900, celular 900 × 2040
-const FICHAS = {
-  pc: [[38.76, 19.56, 0.6], [54.14, 19.56, -0.3], [69.25, 19.56, 0.6], [85.07, 19.56, -0.3], [84.53, 44.22, 0.3], [69.2, 44.22, -0.6],
-    [54.28, 44.22, 0.6], [39.28, 44.22, -0.3], [38.94, 68.89, -0.6], [53.75, 68.89, -0.3], [69.94, 68.89, -0.6], [85.22, 68.89, 0.3]],
-  cel: [[26.08, 23.43, 0.3], [74.2, 23.43, -0.5], [74.23, 35.98, -0.3], [26.1, 35.98, -0.3], [25.74, 48.53, 0.5], [74.25, 48.53, 0.5],
-    [74.03, 61.08, -0.3], [25.68, 61.08, -0.3], [25.94, 73.63, -0.3], [74.28, 73.63, 0.5], [73.77, 86.18, -0.5], [25.76, 86.18, 0.5]],
-};
-
-
-function mural() {
+// ---------- o quadro do estúdio: cada mundo é um cartão de papel preso com fita no papelão, em quatro faixas (os atos) ----------
+const ROMANO = ['I', 'II', 'III', 'IV'];
+function mapa() {
   const projetoFeito = C.projeto && E.estado().missoes[C.projeto.id]?.concluida;
   const tudo = totalFeitas(C) >= C.ordem.length;
-  const fichas = C.mundos.map((m, i) => {
+  const cartao = m => {
     const lib = mundoLiberado(C, m);
     const f = feitasNoMundo(m), n = m.missoes.length;
-    const estado = !lib ? 'fita' : f === n ? 'carimbo-ok' : 'lupa';
-    const li = h('li', { class: `ficha-mural ${estado}`, 'data-mundo': m.numero });
-    const [x, y, a] = FICHAS.pc[i], [xc, yc, ac] = FICHAS.cel[i];
-    for (const [k, v] of Object.entries({ '--x': `${x}%`, '--y': `${y}%`, '--a': `${a}deg`, '--xc': `${xc}%`, '--yc': `${yc}%`, '--ac': `${ac}deg` })) li.style.setProperty(k, v);
-    const oculto = lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') });
-    const corpo = [h('img', { class: 'fm-estado', src: `img/ficha-${estado}.webp`, alt: '', width: 220, height: 160 }),
-      h('span', { class: 'fm-nome' }, nomeMundo(m.numero)),
-      lib && f < n ? h('span', { class: 'fm-conta', 'aria-hidden': 'true' }, `${f}/${n}`) : null,
-      i % 3 === 0 ? h('span', { class: `fm-ato${FICHAS.cel[i][0] > 50 ? ' dir-cel' : ''}`, 'aria-hidden': 'true' }, `${t('ato', { n: m.ato })} · ${tx(C.atos[m.ato - 1].nome)}`) : null,
-      h('span', { class: 'visualmente-oculto' }, `${i % 3 === 0 ? `${t('ato', { n: m.ato })}, ${tx(C.atos[m.ato - 1].nome)}. ` : ''}${t('mundo', { n: String(m.numero).padStart(2, '0') })}: ${tx(m.tema)}. ${oculto}`)];
-    li.append(lib ? h('a', { href: `#/mundo/${m.numero}` }, corpo) : h('span', { class: 'fm-in', 'aria-disabled': 'true' }, corpo));
+    const estado = !lib ? 'fechado' : f === n ? 'carimbado' : f ? 'andamento' : 'aberto';
+    const nn = String(m.numero).padStart(2, '0');
+    const corpo = [
+      h('span', { class: 'cm-n', 'aria-hidden': 'true' }, nn),
+      h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
+      h('span', { class: 'cm-nome' }, nomeMundo(m.numero)),
+      h('span', { class: 'cm-tema' }, tx(m.tema)),
+      h('span', { class: 'cm-pontos', 'aria-hidden': 'true' }, m.missoes.map(id => h('i', { class: E.estado().missoes[id]?.concluida ? 'feito' : '' }))),
+      estado === 'carimbado' ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('decidido', 'decided')) : null,
+      estado === 'fechado' ? h('span', { class: 'cm-fita', 'aria-hidden': 'true' }) : null,
+      h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') })}`)];
+    const li = h('li', { class: `cartao-mundo ${estado}`, 'data-mundo': m.numero });
+    li.append(lib ? h('a', { href: `#/mundo/${m.numero}`, 'aria-label': null }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), corpo)
+      : h('span', { class: 'cm-in', 'aria-disabled': 'true' }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), corpo));
     return li;
-  });
-  // o projeto final é a pasta do dossiê presa embaixo do mural: o fio que sai da ficha 12 desce até ela
+  };
+  const faixas = C.atos.map((a, i) => h('section', { class: `faixa-ato ato-${i + 1}`, 'aria-labelledby': `ato-${i + 1}` },
+    h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, `${L('Ato', 'Act')} ${ROMANO[i]} · ${tx(a.nome)}`),
+    h('ol', { class: 'cartoes' }, C.mundos.filter(m => m.ato === i + 1).map(cartao))));
   const faltam = C.ordem.length - totalFeitas(C);
-  const projeto = C.projeto ? h('div', { class: `dossie${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
-    h('span', { class: 'dossie-fio', 'aria-hidden': 'true' }),
-    h('span', { class: 'dossie-aba', 'aria-hidden': 'true' }, L('Dossiê', 'Case file')),
-    tudo ? null : h('span', { class: 'dossie-fita', 'aria-hidden': 'true' }),
-    tudo ? null : h('span', { class: 'dossie-carimbo', 'aria-hidden': 'true' }, L('Fechado', 'Closed')),
-    h('div', { class: 'dossie-tx' },
-      h('p', { class: 'kicker' }, t('projeto')), h('p', { class: 'dossie-tit' }, tx(C.projeto.titulo)),
-      h('p', { class: 'small' }, tudo ? L('As 12 fichas estão carimbadas: o dossiê está aberto.', 'All 12 cards are stamped: the case file is open.')
-        : L(`Abre quando as 24 missões estiverem concluídas. Faltam ${faltam}.`, `Opens when all 24 missions are complete. ${faltam} to go.`))),
+  const projeto = C.projeto ? h('div', { class: `envelope-projeto${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
+    h('div', { class: 'ep-tx' },
+      h('p', { class: 'kicker' }, t('projeto')), h('p', { class: 'ep-tit' }, tx(C.projeto.titulo)),
+      h('p', { class: 'small' }, tudo ? L('Os 12 mundos estão completos: o envelope está aberto.', 'All 12 worlds are complete: the envelope is open.')
+        : L(`Abre quando as ${C.ordem.length} missões estiverem concluídas. Faltam ${faltam}.`, `Opens when all ${C.ordem.length} missions are complete. ${faltam} to go.`))),
     tudo ? h('a', { class: 'btn ouro', href: '#/projeto' }, projetoFeito ? t('jogarDeNovo') : t('comecarMissao'))
       : h('a', { class: 'link-seta', href: '#/projeto' }, L('Ver o que vem', 'See what\'s coming'), h('span', { 'aria-hidden': 'true' }, ' →'))) : null;
-  return h('section', { class: 'mural-sec', 'aria-labelledby': 'mural-t' },
-    h('h2', { id: 'mural-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')), h('p', { class: 'sub-curto' }, t('estanteCurto')),
-    h('div', { class: 'mural' },
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/cena-fundo-cel.webp', width: 900, height: 2040 }),
-        h('img', { class: 'mural-fundo', src: 'img/cena-fundo.webp', width: 1600, height: 900, alt: L('O mural de investigação do Instituto Prisma: doze fichas presas na cortiça, ligadas por um fio vermelho com setas, de cima para baixo; ao lado, a lagartixa Gecko segura uma lupa sobre um recibo em que o desconto saiu 0,00.', 'The Prisma Institute investigation board: twelve cards pinned to the cork, tied by a red thread with arrows, top to bottom; beside it, Gecko the lizard holds a magnifying glass over a receipt where the discount came out as 0.00.') })),
-      h('ol', { class: 'mural-fichas' }, fichas)),
-    projeto);
+  return h('section', { class: 'mapa-sec', 'aria-labelledby': 'mapa-t' },
+    h('div', { class: 'mapa-cab' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')), h('p', { class: 'sub-curto' }, t('estanteCurto'))),
+    h('div', { class: 'quadro-estudio' }, faixas, projeto));
 }
 
-// ---------- um mundo: a ficha aberta em cima da mesa, com as missões como etiquetas ----------
+// ---------- um mundo: o cartão aberto na mesa, com as três missões em tiras ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
   const ato = C.atos[m.ato - 1];
+  const nn = String(m.numero).padStart(2, '0');
+  const quem = C.missoes[m.missoes[2]].quem;
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('div', { class: 'mundo-aberto' },
-      h('section', { class: 'mundo-cab folha' },
-        h('img', { class: 'mundo-icone', src: `img/mundo-${String(m.numero).padStart(2, '0')}.svg`, alt: '', width: 64, height: 64 }),
+      h('section', { class: 'mundo-cab papel fita-2' },
+        h('img', { class: 'mundo-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
         h('div', { class: 'mundo-tit' },
-          h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(ato.nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`),
-          h('h1', { tabindex: '-1' }, nomeMundo(m.numero), h('small', {}, tx(m.tema))),
-          (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Objetivo: ', 'Goal: '))); return ld; })()),
-        // quem acompanha o mundo: o Juno com a prancheta quando a missão é dele; senão a Gecko com a lupa, subindo pela ficha
-        m.missoes.some(id => /Juno/.test(C.missoes[id].titulo.pt))
-          ? h('img', { class: 'mundo-fig juno', src: 'img/juno-corpo.webp', alt: '', width: 280, height: 150 })
-          : h('img', { class: 'mundo-fig gecko', src: 'img/gecko-corpo.webp', alt: '', width: 140, height: 190 })),
+          h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)} · ${t('mundo', { n: nn })}`),
+          h('h1', { tabindex: '-1' }, nomeMundo(m.numero), h('small', {}, `${m.nome} · ${tx(m.tema)}`)),
+          (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Missão prática: ', 'Hands-on mission: '))); return ld; })()),
+        h('img', { class: `mundo-fig fig-${quem}`, src: quem === 'chameleon' ? 'img/bichos/chameleon-verde.webp' : `img/bichos/${quem}.webp`, alt: '', width: quem === 'chameleon' ? 760 : quem === 'bia' ? 420 : 380, height: quem === 'chameleon' ? 310 : quem === 'bia' ? 205 : 456 })),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
           const d = dominio(C, id);
-          return h('li', { class: `cap folha ${sit}` },
+          return h('li', { class: `cap tira ${sit}` },
             h('span', { class: 'cap-n', 'aria-hidden': 'true' }, String(i + 1)),
             h('div', { class: 'cap-tx' },
               h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
@@ -208,39 +200,30 @@ function telaMundo(n) {
               : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
                 t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));
         }))),
-      h('section', { class: 'mundo-sabe folha' }, h('h2', {}, t('vaiSaber')), rico(m.sabe))),
+      h('section', { class: 'mundo-sabe papel' }, h('h2', {}, t('vaiSaber')), rico(m.sabe),
+        h('p', { class: 'small' }, h('a', { href: `#/diagnostico/${m.numero}` }, L('Já sei um pouco deste mundo: fazer o teste de 3 perguntas', 'I know a bit about this world: take the 3-question quiz'))))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
 
-// ---------- diário: as regras das missões concluídas, uma ficha pautada por mundo ----------
+// ---------- caderno de conceitos: as palavras e a regra de cada missão concluída, por mundo ----------
 function telaDiario() {
   const feitas = C.ordem.filter(id => E.estado().missoes[id]?.concluida);
   limpar(raiz).append(h('div', { class: 'volume' },
     h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
-      h('p', { class: 'sub' }, L('Cada missão concluída deixa a sua regra numa ficha do mundo.', 'Each mission you complete leaves its rule on the world\'s card.')),
-      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'placa folha' },
+      h('p', { class: 'sub' }, L('Cada missão concluída deixa aqui a sua regra e as palavras do caso.', 'Each mission you complete leaves its rule and its words here.')),
+      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'placa papel quadriculado' },
         h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
-        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span')))))))
-        : h('div', { class: 'vazio folha' }, h('img', { src: 'img/retrato-gecko.webp', alt: '', width: 88, height: 88 }),
-          h('p', {}, L('O diário ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The journal is still empty. Each mission you complete leaves its rule here.')))),
-    chaoComGecko(feitas.length ? 'feliz' : 'pensa'),
+        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'),
+          h('dl', { class: 'placa-termos' }, (C.missoes[id].termos || []).map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
+        : h('div', { class: 'vazio papel' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 88, height: 88 }),
+          h('p', {}, L('O caderno ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The notebook is still empty. Each mission you complete leaves its rule here.')))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
 
-// a Gecko na parede do fim da página (diário e conquistas); reage quando você chega até ela
-function chaoComGecko(estado) {
-  const vivo = geckoVivo({ classe: 'no-chao' });
-  if (estado && 'IntersectionObserver' in window) {
-    const ob = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); setTimeout(() => vivo.reagir(estado), 300); } }, { threshold: .6 });
-    ob.observe(vivo.el);
-  }
-  return h('div', { class: 'chao-gecko' }, vivo.el);
-}
-
-// ---------- conquistas: carimbos no papel; ficam fortes quando você ganha ----------
+// ---------- selos: carimbos no papel; ficam fortes quando você ganha ----------
 function telaConquistas() {
   const lista = calcularConquistas(C, E.estado());
   const n = lista.filter(c => c.ganha).length;
@@ -249,9 +232,9 @@ function telaConquistas() {
     h('article', { class: 'selos-pag' },
       h('div', { class: 'selos-cab' },
         h('div', {}, h('h1', { tabindex: '-1' }, t('conquistas')),
-          h('p', { class: 'sub' }, L('Selos por coisas que o jogo consegue ver você fazer. Não liberam nada: só marcam o papel.', 'Badges for things the game can see you do. They unlock nothing: they just mark the paper.'))),
+          h('p', { class: 'sub' }, L('Selos por competências que o jogo consegue ver você usar. Não liberam nada: XP marca atividade, não aprendizagem.', 'Badges for skills the game can see you use. They unlock nothing: XP marks activity, not learning.'))),
         h('p', { class: 'selos-conta' }, h('b', {}, `${n}/${lista.length}`), h('span', {}, L('selos ganhos', 'badges earned')))),
-      h('ul', { class: 'selos' }, lista.map(c => h('li', { class: `folha${c.ganha ? ' ganho' : ''}` }, selo(c, c.ganha),
+      h('ul', { class: 'selos' }, lista.map(c => h('li', { class: `papel${c.ganha ? ' ganho' : ''}` }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
         h('p', { class: 'selo-prog' }, c.ganha ? L('Ganho', 'Earned') : `${c.a}/${c.b}`))))),
     rodape()));
