@@ -9,6 +9,7 @@ import { montarExercicio } from './exercicios.js';
 import { montarCena } from './cena.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
+import { mundoLiberado } from './progresso.js';
 
 export function telaDiagnostico(C, raiz, n) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o teste', 'Close the quiz') });
@@ -28,9 +29,12 @@ export function telaDiagnostico(C, raiz, n) {
       h('div', { class: 'gaveta-atos' }, C.atos.map((a, k) => h('section', { class: `gaveta-ato ato-${k + 1}`, 'aria-labelledby': `ga-${k + 1}` },
         h('h2', { class: 'fita-ato', id: `ga-${k + 1}` }, h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROM[k]}`), h('span', { class: 'fa-nome' }, tx(a.nome))),
         h('ul', { class: 'gaveta-mundos' }, C.mundos.filter(m => m.ato === k + 1).map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: 'mini-mundo', href: `#/diagnostico/${m.numero}` },
-          h('span', { class: 'mm-tacha', 'aria-hidden': 'true' }), h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: 'mm-nome' }, nomeMundo(m.numero)))); }))))));
+          h('span', { class: 'mm-tacha', 'aria-hidden': 'true' }), h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: nomeMundo(m.numero).length > 12 ? 'mm-nome longo' : 'mm-nome' }, nomeMundo(m.numero)))); }))))));
     dizer(L('Ninguém precisa recomeçar do zero. Escolha um mundo.', 'Nobody needs to start from scratch. Pick a world.'));
-    limpar(F.botoes).append(h('a', { class: 'btn couro', href: '#/' }, t('paraEstante')));
+    // rodada 8: a ação principal sugere o primeiro mundo ainda fechado (é para isso que o teste serve); voltar é secundário
+    const sugerido = C.mundos.find(m => !mundoLiberado(C, m));
+    limpar(F.botoes).append(h('a', { class: 'btn couro', href: '#/' }, t('paraEstante')),
+      sugerido ? h('a', { class: 'btn ouro', href: `#/diagnostico/${sugerido.numero}` }, L('Testar', 'Try'), h('span', { class: 'acao-mundo' }, ` · ${t('mundo', { n: String(sugerido.numero).padStart(2, '0') })}`)) : null);
     F.corpo.querySelector('h1').focus();
     return;
   }
@@ -40,7 +44,10 @@ export function telaDiagnostico(C, raiz, n) {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     const it = fila[i], x = montarExercicio(it.ex);
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el,
-      filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the world`)));
+      filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do\u00a0mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the\u00a0world`)),
+      // rodada 8: o que está em jogo, preso embaixo da fila (o que abre com as três certas)
+      h('p', { class: 'diag-premio' }, h('span', { class: 'dp-rot' }, L('Com as três certas', 'With all three right')),
+        (() => { const seg = C.mundos[mundo.numero]; return seg ? L(`${nomeMundo(mundo.numero)} fica aberto e ${nomeMundo(seg.numero)} também.`, `${nomeMundo(mundo.numero)} opens, and so does ${nomeMundo(seg.numero)}.`) : L(`${nomeMundo(mundo.numero)} fica aberto.`, `${nomeMundo(mundo.numero)} opens.`); })()));
     dizer(i === 0 ? L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.') : i === 1 ? L('Sem pressa. A próxima é de outra missão.', 'No rush. The next one is from another mission.') : L('Última do mundo.', 'Last one for this world.'));
     const bSeg = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();

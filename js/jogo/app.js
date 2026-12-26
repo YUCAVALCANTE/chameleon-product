@@ -37,7 +37,10 @@ function abrirAjustes() {
     const id = `aj-${chave}`;
     const c = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { E.ajustar(chave, c.checked); aplicarAjustes(); } });
     c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : a[chave] !== false && !!a[chave];
-    return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot), c, desc ? h('p', { class: 'small' }, desc) : null);
+    // rodada 8: a chave mostra as duas palavras (não · sim) e a posição escolhida fica carimbada em tinta
+    return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot),
+      h('span', { class: 'aj-chave' }, c, h('span', { class: 'aj-nao', 'aria-hidden': 'true' }, L('não', 'no')), h('span', { class: 'aj-sim', 'aria-hidden': 'true' }, L('sim', 'yes'))),
+      desc ? h('p', { class: 'small' }, desc) : null);
   };
   let confirmar = false;
   const apagar = h('button', { type: 'button', class: 'btn perigo', onclick: () => {
@@ -45,11 +48,15 @@ function abrirAjustes() {
     E.limparProgresso(); anunciar(t('apagado')); fechar(); rota();
   } }, t('apagar'));
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
-    h('div', { class: 'aj-cab' }, h('img', { class: 'aj-retrato', src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 56, height: 56 }), h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
+    h('div', { class: 'aj-cab' }, h('img', { class: 'aj-retrato', src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 56, height: 56 }),
+      h('div', { class: 'aj-tit' }, h('p', { class: 'kicker' }, L('A gaveta do estúdio', 'The studio drawer')), h('h2', { id: 'aj-t' }, t('ajustes'))),
+      h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
+    // rodada 8: o estúdio dentro dos ajustes: o Seu Joaquim espia do alto e a Bia guarda a gaveta do "apagar"
+    h('img', { class: 'aj-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 }),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
-    alternar('metricas', t('metricas'), t('metricasTx')), h('div', { class: 'aj-apagar' }, apagar));
+    alternar('metricas', t('metricas'), t('metricasTx')), h('div', { class: 'aj-apagar' }, h('img', { class: 'aj-bia', src: 'img/arte/bia-ops.webp', alt: '', width: 392, height: 210 }), apagar));
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
   document.body.append(dlg);
   dlg.showModal();
@@ -100,6 +107,8 @@ function telaInicio() {
         h('img', { class: 'cena-img', src: 'img/arte/cena.webp', width: 1600, height: 1000, alt: L('O Estúdio Furta-Cor em papel recortado: na parede de papelão, o quadro de hipóteses com post-its e um funil de 1.000 visitas; o camaleão Chameleon num galho, a sapinha Bia na mesa e o tucano Seu Joaquim sobre uma pilha de livros.', 'Studio Furta-Cor in cut paper: on the cardboard wall, the hypothesis board with post-its and a funnel of 1,000 visits; Chameleon the chameleon on a branch, Bia the frog on the desk and Seu Joaquim the toucan on a pile of books.') })),
       vivo.el, vivoCel.el), botaoPausa('na-cena')),
     h('div', { class: 'entrada-cartao' },
+      // rodada 8: no celular, o ▶ da animação mora no cartão, ao lado do kicker (antes ficava solto na cena, colado no título)
+      botaoPausa('no-cartao'),
       h('p', { class: 'kicker' }, L('Gestão de produto · curso grátis', 'Product management · free course')),
       h('h1', { id: 'titulo', tabindex: '-1' }, 'Chameleon', h('span', {}, '.product')),
       h('p', { class: 'lead' }, t('leadCurto')),
@@ -175,6 +184,14 @@ function mapa() {
     const titulo = [h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROMANO[i]}`), h('span', { class: 'fa-nome' }, tx(a.nome)),
       feito ? h('span', { class: 'fa-feito' }, h('span', { 'aria-hidden': 'true' }, '✓ '), L('3 de 3 mundos', '3 of 3 worlds')) : null];
     const lista = h('ol', { class: 'cartoes' }, ms.map(cartao));
+    // rodada 8: o mundo atual ocupa duas colunas; o buraco que sobra na grade vira um bilhete do estúdio (a Bia com a
+    // conta do que falta para fechar o ato), não cortiça vazia
+    if (ms.includes(atual)) {
+      const falta = ms.reduce((n, m) => n + m.missoes.length - feitasNoMundo(m), 0);
+      lista.append(h('li', { class: 'cartao-extra', 'aria-hidden': 'true' },
+        h('img', { src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 }),
+        h('p', {}, h('span', { class: 'ce-rot' }, L(`Ato ${ROMANO[i]}`, `Act ${ROMANO[i]}`)), L(`Faltam ${falta} ${falta === 1 ? 'missão' : 'missões'} para fechar o ato.`, `${falta} ${falta === 1 ? 'mission' : 'missions'} left to close the act.`))));
+    }
     return h('section', { class: `faixa-ato ato-${i + 1}${feito ? ' ato-feito' : ''}`, 'aria-labelledby': `ato-${i + 1}` }, h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
   });
   const faltam = C.ordem.length - totalFeitas(C);
@@ -204,21 +221,27 @@ function ligarBarbante() {
     const cartoes = [...q.querySelectorAll('.cartao-mundo')];
     const ate = cartoes.findIndex(c => c.classList.contains('fechado'));
     const pts = cartoes.slice(0, ate < 0 ? cartoes.length : ate + 1).map(c => [c, c.querySelector('.cm-tacha')]).filter(([, el]) => el && el.offsetParent)
-      .map(([c, el]) => { const r = el.getBoundingClientRect(), q = c.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top, q.left - base.left, q.right - base.left]; });
+      .map(([c, el]) => { const r = el.getBoundingClientRect(), q = c.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top - 3, q.left - base.left, q.right - base.left]; });
     svg.replaceChildren();
     if (pts.length < 2) return;
-    // o barbante passa POR CIMA dos cartões, mas só pela borda de cima (acima dos títulos) e pelas frestas entre eles:
-    // de tacha em tacha, com uma tachinha em cada curva; na troca de linha, desce pela calha da direita
+    // o barbante passa POR CIMA dos cartões, só pela borda de cima (acima dos títulos), de tacha em tacha.
+    // Rodada 8: cada fileira tem UM fio, da primeira tacha até a calha da direita, e as fileiras se ligam por UMA descida
+    // na calha. Nada de fio de volta correndo paralelo ao da fileira seguinte (antes ficava duplicado).
     const W = base.width, estreito = W < 500;
+    const calha = W - (estreito ? 7 : 17);
+    const fileiras = [];
+    for (const p of pts) { const f = fileiras[fileiras.length - 1]; if (f && Math.abs(f.y - p[1]) < 6) f.xs.push(p[0]); else fileiras.push({ y: p[1], xs: [p[0]] }); }
     const curvas = [];
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    const L_ = (x, y, tacha = true) => { d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; if (tacha) curvas.push([x, y]); };
-    for (let k = 1; k < pts.length; k++) {
-      const [x0, y0, , dir0] = pts[k - 1], [x1, y1, esq1] = pts[k];
-      if (x1 > x0 && Math.abs(y1 - y0) < 6) L_(x1, y1, false);
-      else if (x1 > x0) { const gx = (dir0 + esq1) / 2; L_(gx, y0); L_(gx, y1); L_(x1, y1, false); }
-      else { const calha = W - (estreito ? 7 : 17), fresta = y1 - (estreito ? 11 : 13); L_(calha, y0); L_(calha, fresta); L_(x1, fresta); L_(x1, y1, false); }
-    }
+    let d = '';
+    fileiras.forEach((f, k) => {
+      // a fileira inteira: da primeira tacha até a calha (o fio chega pela calha e corre por cima das tachas)
+      const ini = Math.min(...f.xs), fim = fileiras.length > 1 ? calha : Math.max(...f.xs);
+      d += `M${ini.toFixed(1)} ${f.y.toFixed(1)} L${fim.toFixed(1)} ${f.y.toFixed(1)} `;
+      if (k < fileiras.length - 1) {
+        d += `M${calha.toFixed(1)} ${f.y.toFixed(1)} L${calha.toFixed(1)} ${fileiras[k + 1].y.toFixed(1)} `;
+        curvas.push([calha, f.y], [calha, fileiras[k + 1].y]);
+      }
+    });
     const sombra = document.createElementNS(NS, 'path'); sombra.setAttribute('d', d); sombra.setAttribute('class', 'bb-sombra');
     const fio = document.createElementNS(NS, 'path'); fio.setAttribute('d', d); fio.setAttribute('class', 'bb-fio');
     svg.append(sombra, fio);
@@ -258,6 +281,7 @@ function telaMundo(n) {
         h('img', { class: 'prat-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }),
         h('span', { class: 'prat-tabua' })),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
+        palcoMundo(m, proxId),
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
@@ -282,6 +306,21 @@ function telaMundo(n) {
   raiz.querySelector('h1').focus();
 }
 
+// rodada 8: no computador, os três bichos ficam na borda de baixo do quadro de missões, e o Chameleon fica embaixo
+// da missão atual apontando para ela; a Bia e o Seu Joaquim ocupam as outras colunas, virados para ele
+function palcoMundo(m, proxId) {
+  const c = Math.max(1, m.missoes.indexOf(proxId) + 1 || m.missoes.length);
+  const outras = [1, 2, 3].filter(k => k !== c);
+  const [sb, sj] = outras;
+  const vira = (el, sim) => { if (sim) el.classList.add('virado'); return el; };
+  const pos = (el, k) => { el.style.setProperty('--slot', String(k)); return el; };
+  return h('div', { class: 'mundo-palco', 'aria-hidden': 'true' },
+    pos(vira(h('img', { class: 'mp-bia', src: `img/arte/${sb < c ? 'bia-le' : 'bia-feliz'}.webp`, alt: '', width: 392, height: 210 }), sb > c), sb),
+    // o dedo erguido fica embaixo do meio do cartão: na primeira coluna ele vira para a direita (espelhado)
+    pos(h('img', { class: `mp-cam${c === 1 ? ' e' : ''}`, src: `img/arte/cam-aponta-verde${c === 1 ? '-e' : ''}.webp`, alt: '', width: 760, height: 352 }), c),
+    pos(vira(h('img', { class: 'mp-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 }), sj < c), sj));
+}
+
 // ---------- caderno de casos: a mesa da Bia, com o caderno aberto; cada mundo é uma página com aba ----------
 function telaDiario() {
   const feitas = C.ordem.filter(id => E.estado().missoes[id]?.concluida);
@@ -294,6 +333,8 @@ function telaDiario() {
         h('img', { class: 'lugar-bicho', src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 })),
       feitas.length ? h('div', { class: 'caderno-aberto' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa pagina-caderno ato-${m.ato}` },
         h('h2', {}, h('span', { class: 'placa-n' }, nn2(m.numero)), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
+        // rodada 8: a Bia anota e carimba cada mundo do caderno (o carimbo dela na margem da página)
+        h('span', { class: 'pc-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/bichos/retrato-bia.webp', alt: '', width: 176, height: 176 }), h('span', {}, L('anotado', 'noted'))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span', { class: 'regra-tx' }),
           (C.missoes[id].termos || []).length ? h('details', { class: 'placa-termos' }, h('summary', {}, L(`${C.missoes[id].termos.length} palavras`, `${C.missoes[id].termos.length} words`)),
             h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null))))))

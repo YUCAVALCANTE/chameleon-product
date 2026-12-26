@@ -56,7 +56,11 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
     document.documentElement.style.setProperty('--piso-h', `${Math.ceil(piso.getBoundingClientRect().height)}px`);
     // a altura da madeira (só a faixa dos botões, sem o bilhete de retorno)
     const b = botoes.getBoundingClientRect(), p = piso.getBoundingClientRect();
-    piso.style.setProperty('--mesa-h', `${Math.ceil(p.bottom - b.top + (parseFloat(getComputedStyle(botoes).paddingTop) > 20 ? 0 : 14))}px`);
+    const mesa = `${Math.ceil(p.bottom - b.top + (parseFloat(getComputedStyle(botoes).paddingTop) > 20 ? 0 : 14))}px`;
+    piso.style.setProperty('--mesa-h', mesa);
+    // a coluna dos bichos (computador) desconta só a madeira: o bilhete de retorno fica na coluna da folha
+    const av = piso.querySelector('.aviso-rolar:not([hidden])');
+    document.documentElement.style.setProperty('--madeira-h', av ? `${Math.ceil(p.bottom - av.getBoundingClientRect().top + 14)}px` : mesa);
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(botoes); }
   medir();
@@ -96,10 +100,13 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
         caixa.classList.toggle('no-zero', atual === 0);
         rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? '\u00a0·\u00a0' : '\u00a0'}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
         caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
-        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
+        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))), barra);
+        // rodada 8: muitos passos (o projeto tem 11): no celular a régua vira uma fita contínua, sem segmentos minúsculos
+        caixa.classList.toggle('muitos', total > 6);
+        barra.style.width = `${(fim ? 100 : Math.max(3, (atual - (atual ? .5 : 0)) / total * 100)).toFixed(1)}%`;
         return;
       }
-      caixa.classList.remove('por-passos', 'concluida');
+      caixa.classList.remove('por-passos', 'concluida', 'muitos');
       rotulo.textContent = '';
       caixa.removeAttribute('aria-valuetext');
       if (!trilho.contains(barra)) trilho.replaceChildren(barra);
@@ -114,7 +121,7 @@ export function fecharFoco() { document.body.classList.remove('em-foco', 'pede-c
 export function filaFichas(atual, nomes, rotulo) {
   return h('figure', { class: 'fila-fichas' },
     h('figcaption', {}, rotulo),
-    h('ol', {}, nomes.map((nm, k) => h('li', { class: k < atual ? 'vista' : k === atual ? 'atual' : 'proxima' },
+    h('ol', { tabindex: '0', 'aria-label': rotulo }, nomes.map((nm, k) => h('li', { class: k < atual ? 'vista' : k === atual ? 'atual' : 'proxima' },
       h('span', { class: 'ff-n', 'aria-hidden': 'true' }, k < atual ? '✓' : String(k + 1)),
       h('span', { class: 'ff-nome' }, nm),
       h('span', { class: 'visualmente-oculto' }, k < atual ? L(' (feita)', ' (done)') : k === atual ? L(' (agora)', ' (now)') : '')))));

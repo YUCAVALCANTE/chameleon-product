@@ -111,7 +111,8 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('img', { class: 'cert-ave', src: 'img/bichos/chameleon-violeta.webp', alt: '', width: 760, height: 352 }),
+    // rodada 8: no papel, o camaleão vira um carimbo serrilhado (o camaleão inteiro já está na festa, logo acima)
+    h('span', { class: 'cert-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 176, height: 176 }), h('span', { class: 'cc-tx' }, 'Chameleon · Code Fauna')),
     h('p', { class: 'cert-marca' }, 'Code Fauna · Chameleon.product'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
@@ -134,12 +135,9 @@ export function telaCertificado(C, raiz) {
   }).catch(() => {});
 
   // a festa primeiro: o certificado ilustrado preso na parede, os três bichos comemorando e confete de papel
-  const turma = h('div', { class: 'cert-festa', 'aria-hidden': 'true' },
-    h('img', { class: 'cf-bia', src: 'img/arte/bia-festa.webp', alt: '', width: 392, height: 210 }),
-    h('img', { class: 'cf-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
-    h('img', { class: 'cf-joaquim', src: 'img/arte/joaquim-festa.webp', alt: '', width: 300, height: 346 }));
+  const turma = festa();
   const pagina = h('article', { class: 'pagina-cert' }, voltar,
-    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o estúdio!', 'You closed the studio!'))),
+    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o\u00a0estúdio!', 'You closed the\u00a0studio!'))),
     h('div', { class: 'cert-quadro' }, turma, certificado),
     dlg,
     h('div', { class: 'barra-cta' }, h('div', { class: 'barra-cta-dentro' },
@@ -150,9 +148,19 @@ export function telaCertificado(C, raiz) {
   confete(pagina.querySelector('.cert-quadro'), 46);
 }
 
-// o passo do nome: uma etiqueta de papel presa na parede do estúdio, com a linha de lápis para escrever
+// os três bichos comemorando, com confete de papel colado no quadro (fica à vista também sem animação)
+function festa() {
+  return h('div', { class: 'cert-festa', 'aria-hidden': 'true' },
+    h('span', { class: 'confete-fixo' }, Array.from({ length: 16 }, () => h('i'))),
+    h('img', { class: 'cf-bia', src: 'img/arte/bia-festa.webp', alt: '', width: 392, height: 210 }),
+    h('img', { class: 'cf-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
+    h('img', { class: 'cf-joaquim', src: 'img/arte/joaquim-festa.webp', alt: '', width: 300, height: 346 }));
+}
+
+// o passo do nome (rodada 8): o clímax já começa aqui. O quadro de cortiça com os três bichos em festa e confete, e a
+// etiqueta do nome presa nele, com rótulo "Seu nome", exemplo e o foco bem marcado na linha de lápis
 function pedirNome(C, raiz, voltar, total) {
-  const campo = h('input', { id: 'cert-nome-1', type: 'text', maxlength: '80', autocomplete: 'name', required: true, 'aria-describedby': 'cert-nome-dica' });
+  const campo = h('input', { id: 'cert-nome-1', type: 'text', maxlength: '80', autocomplete: 'name', required: true, 'aria-describedby': 'cert-nome-dica', placeholder: L('Ex.: Ana Beatriz Souza', 'E.g. Ana Beatriz Souza') });
   const erro = h('p', { class: 'erro', 'aria-live': 'polite' });
   const enviar = ev => {
     ev.preventDefault();
@@ -162,15 +170,16 @@ function pedirNome(C, raiz, voltar, total) {
     telaCertificado(C, raiz);
   };
   limpar(raiz).append(h('article', { class: 'pagina-cert pede-nome' }, voltar,
-    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o estúdio!', 'You closed the studio!'))),
-    h('form', { class: 'cert-pede-nome', onsubmit: enviar, novalidate: true },
-      h('img', { class: 'cpn-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
-      h('p', { class: 'cpn-tit' }, L('Antes de pendurar o certificado na parede…', 'Before the certificate goes on the wall…')),
-      h('label', { for: 'cert-nome-1' }, L('Como o seu nome deve aparecer nele?', 'How should your name appear on it?')),
-      campo,
-      h('small', { id: 'cert-nome-dica' }, L('Dá para corrigir depois, na hora de emitir.', 'You can fix it later, when issuing.')),
-      erro,
-      h('div', { class: 'barra-cta' }, h('div', { class: 'barra-cta-dentro' }, h('button', { class: 'btn ouro', type: 'submit' }, L('Ver meu certificado', 'See my certificate')))))));
+    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o\u00a0estúdio!', 'You closed the\u00a0studio!'))),
+    h('div', { class: 'cert-quadro quadro-nome' }, festa(),
+      h('form', { class: 'cert-pede-nome', onsubmit: enviar, novalidate: true },
+        h('p', { class: 'cpn-tit' }, L('Antes de pendurar o certificado na parede…', 'Before the certificate goes on the wall…')),
+        h('p', { class: 'cpn-pergunta' }, L('Como o seu nome deve aparecer nele?', 'How should your name appear on it?')),
+        h('label', { for: 'cert-nome-1', class: 'cpn-rot' }, L('Seu nome', 'Your name')),
+        campo,
+        h('small', { id: 'cert-nome-dica' }, L('Dá para corrigir depois, na hora de emitir.', 'You can fix it later, when issuing.')),
+        erro,
+        h('div', { class: 'barra-cta' }, h('div', { class: 'barra-cta-dentro' }, h('button', { class: 'btn ouro', type: 'submit' }, L('Ver meu certificado', 'See my certificate'))))))));
   document.body.classList.add('com-barra-cta');
   campo.focus();
 }

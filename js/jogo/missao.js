@@ -10,6 +10,7 @@ import { montarExercicio, contexto } from './exercicios.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
+import { icone } from './icones.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
@@ -44,7 +45,7 @@ const FALAS = {
 // selo da etapa do método (a cor da etapa nunca muda por causa da resposta): explorar, testar, decidir
 const NOME_ETAPA = { explorar: ['explorar', 'explore'], testar: ['testar', 'test'], decidir: ['decidir', 'decide'] };
 export const etapaSelo = e => h('p', { class: `etapa-selo etapa-${e}` },
-  h('span', { class: 'es-ic', 'aria-hidden': 'true' }, e === 'testar' ? [h('i', {}, 'A'), h('i', {}, 'B')] : h('i', {}, e === 'explorar' ? '?' : '✓')),
+  h('span', { class: 'es-ic', 'aria-hidden': 'true' }, e === 'testar' ? [h('i', {}, 'A'), h('i', {}, 'B')] : h('i', {}, e === 'explorar' ? '?' : icone('balanca'))),
   h('span', {}, `${L('Etapa', 'Stage')}: ${L(...NOME_ETAPA[e])}`));
 
 // a ideia da lição em blocos curtos: até três cartões numerados (frases agrupadas; as listas viram um cartão próprio)
@@ -87,7 +88,7 @@ export function telaMissao(C, raiz, id) {
   let xpGanho = 0;
   const F = abrirFoco(raiz, { mundo: mi.mundo });
   const largo = matchMedia('(min-width: 1021px)');
-  const cena = montarCena(F, { estado: 'explorar', bia: 'le', joaquim: mi.desafio ? 'aponta' : 'neutro' });
+  const cena = montarCena(F, { estado: 'explorar', bia: 'le', joaquim: 'aponta' });
   const { vivo, etiquetas } = cena;
   const reagir = tipo => vivo.reagir(tipo);
   // as palavras do caso: só as da etapa atual (as que aparecem no enunciado, nas opções ou na ficha). A primeira
@@ -132,7 +133,12 @@ export function telaMissao(C, raiz, id) {
     if (alvo) requestAnimationFrame(() => requestAnimationFrame(() => {
       const r = alvo.getBoundingClientRect(), topoMesa = F.piso.getBoundingClientRect().top;
       const topoTela = (document.querySelector('.foco-topo')?.getBoundingClientRect().bottom || 0) + 8;
-      if (r.bottom > topoMesa - 12) scrollBy({ top: Math.min(r.bottom - topoMesa + 20, r.top - topoTela), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (r.bottom <= topoMesa - 12) return;
+      let dy = Math.min(r.bottom - topoMesa + 20, r.top - topoTela);
+      // rodada 8: no celular, a faixa dos bichos nunca fica pela metade embaixo do cabeçalho: ou inteira, ou fora
+      const faixa = F.lado.getBoundingClientRect();
+      if (!largo.matches && faixa.height && faixa.bottom - dy > topoTela - 8 && faixa.top - dy < topoTela) dy = Math.max(dy, faixa.bottom - topoTela + 8);
+      scrollBy({ top: dy, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }));
   };
 
@@ -169,7 +175,9 @@ export function telaMissao(C, raiz, id) {
     paineis.caso = h('section', { class: 'painel painel-caso', role: 'tabpanel', id: 'painel-caso', 'aria-labelledby': 'aba-caso' },
       fala(mi.quem || 'chameleon', rico(mi.abertura)),
       mi.desafio && mi.quem !== 'joaquim' ? fala('joaquim', L('Desafio do ato. Antes de começar, uma pergunta minha: como você vai saber que deu certo? Daqui eu só observo e questiono o resultado.', 'Act challenge. Before you start, one question from me: how will you know it worked? From here I only watch and question the result.')) : null,
-      mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null);
+      mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
+      // rodada 8: no celular, a aba do caso termina apontando para a próxima (a ideia), sem buraco antes da mesa
+      h('button', { type: 'button', class: 'aba-seguir', onclick: () => { mostrar('ideia'); lista.querySelector('[data-aba="ideia"]').focus(); } }, L('Agora, a ideia', 'Now, the idea'), h('span', { 'aria-hidden': 'true' }, '\u00a0→')));
     paineis.ideia = h('section', { class: 'painel painel-ideia ideia', role: 'tabpanel', id: 'painel-ideia', 'aria-labelledby': 'aba-ideia' }, h('h2', {}, t('ideia')), blocosIdeia(mi.ideia));
     if (mi.termos?.length) paineis.termos = h('section', { class: 'painel painel-termos termos', role: 'tabpanel', id: 'painel-termos', 'aria-labelledby': 'aba-termos' }, h('h2', {}, t('termos')),
       h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span'))))));
@@ -179,7 +187,8 @@ export function telaMissao(C, raiz, id) {
       lista, h('div', { class: 'paineis' }, Object.values(paineis)));
     mostrar('caso');
     notaTermos(largo.matches);
-    cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: mi.desafio ? 'aponta' : 'neutro' });
+    // rodada 8: na leitura o Seu Joaquim aponta para o caso e a Bia anota; os dois mudam de lugar (arranjo)
+    cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: 'aponta', arranjo: 'leitura' });
     dizer(retomou && passo === 0 ? t('retomando') : L('Leia o caso com calma. Quando terminar, comece.', 'Read the case calmly. When you finish, start.'));
     limpar(F.botoes).append(botao(t('comecarMissao'), 'ouro', () => ir(1)));
     focarTitulo();
@@ -187,7 +196,8 @@ export function telaMissao(C, raiz, id) {
 
   function exercicio(ex, transf, indice) {
     notaTermos(true, ex);
-    cena.poses({ etapa: 'testar', cam: null, bia: 'neutra', joaquim: 'neutro' });
+    // rodada 8: diante da pergunta, o Seu Joaquim aponta para ela e a Bia segura o bilhete "e se…?"
+    cena.poses({ etapa: 'testar', cam: null, bia: 'le', joaquim: 'aponta', arranjo: ex.tipo === 'quadro' ? 'quadro' : 'pergunta' });
     const x = montarExercicio(ex);
     let pista = 0, demo = false, resolvido = false, certeza = null, errou = false;
     const npistas = (ex.pistas || []).length;
@@ -211,12 +221,12 @@ export function telaMissao(C, raiz, id) {
         pista++;
         dizer(ex.pistas[pista - 1], { dica: true, titulo: npistas > 1 ? `${L('Dica', 'Hint')} ${pista}/${npistas}` : null });
         bDica.setAttribute('aria-expanded', 'true');
-        if (!auto) cena.poses({ cam: 'dica', joaquim: 'pensa' });
+        if (!auto) cena.poses({ cam: 'dica', bia: 'feliz', joaquim: 'pensa', arranjo: 'dica' });
       } else {
         demo = true;
         dizer(ex.explica, { dica: true, titulo: t('exemplo') });
         bDica.disabled = true;
-        cena.poses({ cam: 'dica' });
+        cena.poses({ cam: 'dica', bia: 'feliz', joaquim: 'pensa', arranjo: 'dica' });
       }
       bDica.textContent = rotDica();
       anunciar(cena.balao.textContent);
@@ -229,7 +239,7 @@ export function telaMissao(C, raiz, id) {
     // mexer na resposta depois de um erro volta ao "Verificar" (e recolhe o bilhete de retorno)
     const mexeu = () => {
       if (resolvido) return;
-      if (errou || F.piso.classList.contains('com-retorno')) { errou = false; bVer.textContent = t('verificar'); fecharRetorno(); certezaEl.hidden = false; cena.poses({ cam: null, bia: 'neutra' }); }
+      if (errou || F.piso.classList.contains('com-retorno')) { errou = false; bVer.textContent = t('verificar'); fecharRetorno(); certezaEl.hidden = false; cena.poses({ cam: null, bia: 'le', joaquim: 'aponta' }); }
       atualizar();
     };
     x.el.addEventListener('change', mexeu); x.el.addEventListener('input', mexeu);
@@ -245,7 +255,7 @@ export function telaMissao(C, raiz, id) {
       certezaEl.hidden = false;
       bVer.textContent = t('verificar');
       atualizar();
-      cena.poses({ cam: null, bia: 'neutra', joaquim: 'neutro' });
+      cena.poses({ cam: null, bia: 'le', joaquim: 'aponta' });
       x.el.querySelector('input')?.focus();
     }
 
@@ -270,7 +280,7 @@ export function telaMissao(C, raiz, id) {
           h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓'), t('certo')),
           suaCerteza, certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
           h('div', { class: 'retorno-tx' }, r.porque ? rico(r.porque) : null, r.porque ? explicaDobrada(ex.explica) : ricoBlocos(ex.explica, { class: 'explica' }))].filter(Boolean));
-        abrirRetorno(retorno, x.el.querySelector('input:checked')?.closest('label') || x.el);
+        abrirRetorno(retorno, (x.el.matches('.fichas') ? x.el : x.el.querySelector('.fichas')) || x.el.querySelector('input:checked')?.closest('label') || x.el);
         // a comemoração: o Chameleon pula, a Bia ergue as mãos, o Seu Joaquim abre a asa e diz uma frase só dele
         cena.poses({ cam: 'acerto', bia: 'feliz', joaquim: 'aprova' });
         cena.falar('joaquim', linha(FALAS.certo, 'certo'));
@@ -287,7 +297,7 @@ export function telaMissao(C, raiz, id) {
           suaCerteza, certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
           h('div', { class: 'retorno-tx' }, r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null),
           h('p', { class: 'small' }, escolhaSimples ? L('Use “Tentar de novo” ou escolha outra opção.', 'Use “Try again” or pick another option.') : L('Ajuste a casa marcada e verifique de novo, ou peça uma dica.', 'Fix the marked box and check again, or get a hint.'))].filter(Boolean));
-        abrirRetorno(retorno, x.el.querySelector('input:checked')?.closest('label') || x.el.querySelector('.q-errado') || x.el);
+        abrirRetorno(retorno, (x.el.matches('.fichas') ? x.el : x.el.querySelector('.fichas')) || x.el.querySelector('input:checked')?.closest('label') || x.el.querySelector('.q-errado') || x.el);
         cena.poses({ cam: 'erro', bia: 'ops', joaquim: 'pensa' });
         som.erro();
         // um balão só: com dica disponível, o Chameleon dá a primeira sozinho; sem dica, quem fala é a Bia
@@ -298,10 +308,10 @@ export function telaMissao(C, raiz, id) {
     }
   }
 
-  // no celular, o "por que funciona" vem dobrado (o bilhete não toma meia tela); no computador, aberto
+  // o "por que funciona" vem dobrado: o bilhete não cobre as opções
   function explicaDobrada(explica) {
     const d = h('details', { class: 'explica-dobra' }, h('summary', {}, L('Por que funciona', 'Why it works')), ricoBlocos(explica, { class: 'explica' }));
-    if (largo.matches) d.open = true;
+    // rodada 8: dobrado também no computador (aberto, o bilhete cobria a última opção)
     return d;
   }
 
@@ -309,7 +319,7 @@ export function telaMissao(C, raiz, id) {
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, kicker(), etapaSelo('decidir')), h('h1', { tabindex: '-1' }, t('regraDiario')),
       h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
     notaTermos(false);
-    cena.poses({ etapa: 'decidir', cam: null, bia: 'le', joaquim: 'neutro' });
+    cena.poses({ etapa: 'decidir', cam: null, bia: 'le', joaquim: 'aprova', arranjo: 'leitura' });
     cena.falar('bia', linha(FALAS.regra, 'regra'));
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'ouro', concluir));
     focarTitulo();
@@ -361,7 +371,15 @@ export function telaMissao(C, raiz, id) {
       : L('Os 12 mundos estão carimbados. O projeto final está aberto.', 'All 12 worlds are stamped. The final project is open.'))
       : L(`Mais uma no caderno. Falta${mundo.missoes.length - feitasMundo > 1 ? 'm' : ''} ${mundo.missoes.length - feitasMundo} para o carimbo.`, `One more in the notebook. ${mundo.missoes.length - feitasMundo} to go for the stamp.`);
     // a festa: os três bichos comemoram (no fim do mundo, com mais confete)
-    cena.poses({ etapa: 'decidir', cam: 'festa', bia: 'festa', joaquim: 'festa' });
+    cena.poses({ etapa: 'decidir', cam: 'festa', bia: 'festa', joaquim: 'festa', arranjo: 'fim' });
+    // rodada 8: no alto da coluna, a próxima pista presa na parede (a ficha do que vem depois)
+    if (prox) {
+      const nnp = String(mp.numero).padStart(2, '0');
+      etiquetas.append(h('section', { class: 'nota-pista', 'aria-label': L('Próxima pista', 'Next clue') },
+        h('p', { class: 'nota-tit' }, L('Próxima pista', 'Next clue')),
+        h('div', { class: 'np-ficha' }, h('img', { src: `img/mundo-${nnp}.svg`, alt: '', width: 48, height: 48 }),
+          h('p', {}, h('b', {}, `${t('mundo', { n: nnp })} · ${nomeMundo(mp.numero)}`), h('span', {}, tx(C.missoes[prox].titulo))))));
+    }
     dizer(falaFim);
     cena.festa(mundoFeito ? 40 : 20);
     limpar(F.botoes).append(

@@ -42,7 +42,9 @@ export function montarCena(F, { estado = 'explorar', bia = 'neutra', joaquim = '
     },
     calar() { limpar(balao); palco.classList.add('sem-fala'); },
     // poses de uma vez: { cam: 'testar' | reação, bia, joaquim }
-    poses({ etapa, cam, bia: pb, joaquim: pj } = {}) {
+    // arranjo (rodada 8): os bichos mudam de lugar conforme o momento (leitura, pergunta, quadro, dica, fim)
+    poses({ etapa, cam, bia: pb, joaquim: pj, arranjo } = {}) {
+      if (arranjo) palco.dataset.arranjo = arranjo;
       if (etapa) vivo.estado(etapa);
       if (cam !== undefined) vivo.reagir(cam);
       if (pb) B.pose(pb);

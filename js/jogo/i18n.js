@@ -14,7 +14,10 @@ export function idiomaInicial() {
   try { const g = localStorage.getItem(CHAVE_IDIOMA); if (g === 'en' || g === 'pt') return g; } catch { /* nada */ }
   return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 }
-export const tx = o => o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.pt ?? '');
+// rodada 8: o símbolo de moeda nunca se separa do valor (R$ 19,90 com espaço que não quebra)
+// a moeda fica grudada no valor ("R$ 19,90") e o número curto no nome ("mês 3", "month 3"): nada de número sozinho na linha
+const colarMoeda = v => typeof v === 'string' ? v.replace(/(R\$|US\$|€) (?=\d)/g, '$1\u00a0').replace(/\b(mês|meses|month|months|dia|dias|day|days|semana|week|passo|step|mundo|world|missão|mission|ato|act) (?=\d{1,3}\b)/gi, '$1\u00a0') : v;
+export const tx = o => colarMoeda(o == null ? '' : typeof o === 'string' ? o : (o[lang] ?? o.pt ?? ''));
 export const L = (pt, en) => lang === 'en' ? en : pt;
 
 const T = {
@@ -36,7 +39,7 @@ const T = {
     certeza: 'Antes de verificar: quanta certeza você tem?', certeza1: 'Chute', certeza2: 'Acho que sim', certeza3: 'Tenho certeza',
     calibrou: 'Você tinha certeza e acertou: confiança bem calibrada.', surpresa: 'Você tinha certeza e não era isso. Ótimo: é a surpresa que mais ensina.',
     casoNovo: 'Caso novo', casoNovoTx: 'Agora sem a lição: use o que a missão mostrou.', regraDiario: 'Para o caderno', ideia: 'A ideia', termos: 'Palavras do caso',
-    fimTitulo: 'Missão concluída', fimXp: '+{n} XP', fimNivel: 'Marca da missão: {n}', nivel1: 'Com o raciocínio pronto', nivel2: 'Sem ajuda nas etapas', nivel3: 'Levou para um caso novo',
+    fimTitulo: 'Missão concluída', fimXp: '+{n} XP', fimNivel: '{n}', nivel1: 'Você seguiu o raciocínio pronto.', nivel2: 'Você fez as etapas sem ajuda.', nivel3: 'Você levou a ideia a um caso\u00a0novo.',
     nivelExp1: 'Você usou o raciocínio pronto em alguma etapa. Volte depois e resolva sem ele para subir a marca (1 de 3).', nivelExp2: 'Resolveu as etapas sem ajuda. Acerte o caso novo sem ajuda para chegar a “Levou para um caso novo” (2 de 3).', nivelExp3: 'Marca 3 de 3: resolveu tudo e usou o que aprendeu num caso novo, sem ajuda.',
     proxima: 'Próxima missão', paraEstante: 'Voltar ao quadro', retomando: 'Você parou aqui da última vez.',
     ordemCima: 'Subir', ordemBaixo: 'Descer', posicao: 'posição {a} de {b}',
@@ -65,7 +68,7 @@ const T = {
     certeza: 'Before checking: how sure are you?', certeza1: 'Guess', certeza2: 'I think so', certeza3: 'I\'m sure',
     calibrou: 'You were sure and you were right: well-calibrated confidence.', surpresa: 'You were sure and it wasn\'t that. Great: this is the surprise that teaches most.',
     casoNovo: 'New case', casoNovoTx: 'Now without the lesson: use what the mission showed.', regraDiario: 'For the notebook', ideia: 'The idea', termos: 'Words in this case',
-    fimTitulo: 'Mission complete', fimXp: '+{n} XP', fimNivel: 'Mission mark: {n}', nivel1: 'With the ready-made reasoning', nivel2: 'No help on the steps', nivel3: 'Took it to a new case',
+    fimTitulo: 'Mission complete', fimXp: '+{n} XP', fimNivel: '{n}', nivel1: 'You followed the ready-made reasoning.', nivel2: 'You did the steps without help.', nivel3: 'You took the idea to a new\u00a0case.',
     nivelExp1: 'You used the ready-made reasoning in some step. Come back later and solve it without it to raise the mark (1 of 3).', nivelExp2: 'You solved the steps on your own. Get the new case right without help to reach “Took it to a new case” (2 of 3).', nivelExp3: 'Mark 3 of 3: you solved everything and used what you learned in a new case, without help.',
     proxima: 'Next mission', paraEstante: 'Back to the board', retomando: 'You stopped here last time.',
     ordemCima: 'Move up', ordemBaixo: 'Move down', posicao: 'position {a} of {b}',
