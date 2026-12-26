@@ -24,7 +24,7 @@ function estadoAte(ate, projeto = false) {
 }
 
 const b = await chromium.launch();
-const telas = [['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 }], ['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
+const telas = [['desktop', { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 }], ['mobile', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
 for (const [nome, opc] of telas) {
   if (SO && SO !== nome) continue;
   const ctx = await b.newContext({ ...opc, locale: 'pt-BR', reducedMotion: 'reduce' });
@@ -53,7 +53,7 @@ for (const [nome, opc] of telas) {
   await p.locator(`.fichas label[data-op="${errada}"]`).click();
   await p.evaluate(() => scrollTo(0, 0));
   await foto('06-pergunta');
-  await botao(p, 'Pedir dica').click();
+  await p.locator('.piso-botoes .dica-btn').click();
   await foto('07-pergunta-dica');
   await botao(p, 'Verificar').click(); await p.locator('.retorno.nao').waitFor();
   await foto('08-erro');
@@ -74,7 +74,9 @@ for (const [nome, opc] of telas) {
   if (!d0.quadro) await p.locator('.foco-corpo .fichas label[data-op="0"]').click();
   await foto('11b-projeto-passo');
   await comEstado(estadoAte(null, true));
-  await p.goto(`${BASE}#/certificado`); await p.locator('h1').first().waitFor(); await p.evaluate(() => scrollTo(0, 0));
+  await p.goto(`${BASE}#/certificado`); await p.locator('.cert-pede-nome').waitFor(); await p.evaluate(() => scrollTo(0, 0));
+  await foto('12a-certificado-nome');
+  await p.fill('#cert-nome-1', 'Ana Beatriz Souza'); await p.locator('.cert-pede-nome .btn').click(); await p.locator('.certificado').waitFor(); await p.evaluate(() => scrollTo(0, 0));
   await foto('12-certificado');
   // os lugares de fora da lista principal: caderno, selos, revisão, "Já sei um pouco" e ajustes
   await p.goto(`${BASE}#/diario`); await p.locator('.diario h1').waitFor(); await p.evaluate(() => scrollTo(0, 0));

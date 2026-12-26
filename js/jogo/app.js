@@ -49,7 +49,7 @@ function abrirAjustes() {
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
-    alternar('metricas', t('metricas'), t('metricasTx')), h('hr'), apagar);
+    alternar('metricas', t('metricas'), t('metricasTx')), h('div', { class: 'aj-apagar' }, apagar));
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
   document.body.append(dlg);
   dlg.showModal();
@@ -76,7 +76,6 @@ function montarTopo() {
 }
 
 const nn2 = n => String(n).padStart(2, '0');
-const estreito = () => matchMedia('(max-width: 760px)').matches;
 
 // ---------- início: a capa (a cena do estúdio é o lugar), o quadro do estúdio, o placar e as gavetas ----------
 function telaInicio() {
@@ -140,8 +139,8 @@ function telaInicio() {
 
 // ---------- o quadro do estúdio: um painel de cortiça com os 12 cartões ligados por um barbante, na ordem ----------
 // Cada ato tem o seu papel (amarelo, azul-claro, pêssego, kraft); o mundo atual é maior e tem o Chameleon em cima;
-// os fechados ficam virados (o verso kraft, com um cadeado). No celular: linhas compactas, e os atos já feitos
-// viram uma faixa de uma linha que abre ao tocar.
+// os fechados ficam virados (o verso kraft, com um cadeado). No celular: os mesmos cartões de cortiça, dois por linha,
+// com tacha e barbante (nada de lista sanfonada).
 const ROMANO = ['I', 'II', 'III', 'IV'];
 function mapa() {
   const projetoFeito = C.projeto && E.estado().missoes[C.projeto.id]?.concluida;
@@ -176,13 +175,7 @@ function mapa() {
     const titulo = [h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROMANO[i]}`), h('span', { class: 'fa-nome' }, tx(a.nome)),
       feito ? h('span', { class: 'fa-feito' }, h('span', { 'aria-hidden': 'true' }, '✓ '), L('3 de 3 mundos', '3 of 3 worlds')) : null];
     const lista = h('ol', { class: 'cartoes' }, ms.map(cartao));
-    // ato feito, no celular: recolhido numa faixa de uma linha (o mundo atual aparece logo ao chegar no quadro)
-    if (feito) {
-      const d = h('details', { class: `faixa-ato ato-${i + 1} ato-feito` }, h('summary', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
-      if (!estreito()) d.open = true;
-      return d;
-    }
-    return h('section', { class: `faixa-ato ato-${i + 1}`, 'aria-labelledby': `ato-${i + 1}` }, h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
+    return h('section', { class: `faixa-ato ato-${i + 1}${feito ? ' ato-feito' : ''}`, 'aria-labelledby': `ato-${i + 1}` }, h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
   });
   const faltam = C.ordem.length - totalFeitas(C);
   const projeto = C.projeto ? h('div', { class: `envelope-projeto${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
@@ -210,19 +203,26 @@ function ligarBarbante() {
     svg.setAttribute('viewBox', `0 0 ${Math.round(base.width)} ${Math.round(base.height)}`);
     const cartoes = [...q.querySelectorAll('.cartao-mundo')];
     const ate = cartoes.findIndex(c => c.classList.contains('fechado'));
-    const pts = cartoes.slice(0, ate < 0 ? cartoes.length : ate + 1).map(c => c.querySelector('.cm-tacha'))
-      .filter(el => el && el.offsetParent).map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; });
+    const pts = cartoes.slice(0, ate < 0 ? cartoes.length : ate + 1).map(c => [c, c.querySelector('.cm-tacha')]).filter(([, el]) => el && el.offsetParent)
+      .map(([c, el]) => { const r = el.getBoundingClientRect(), q = c.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top, q.left - base.left, q.right - base.left]; });
     svg.replaceChildren();
     if (pts.length < 2) return;
+    // o barbante passa POR CIMA dos cartões, mas só pela borda de cima (acima dos títulos) e pelas frestas entre eles:
+    // de tacha em tacha, com uma tachinha em cada curva; na troca de linha, desce pela calha da direita
+    const W = base.width, estreito = W < 500;
+    const curvas = [];
     let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    const L_ = (x, y, tacha = true) => { d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; if (tacha) curvas.push([x, y]); };
     for (let k = 1; k < pts.length; k++) {
-      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
-      const cai = Math.min(60, Math.hypot(x1 - x0, y1 - y0) * 0.18); // o barbante cede um pouco entre as tachas
-      d += ` Q${((x0 + x1) / 2).toFixed(1)} ${(Math.max(y0, y1) + cai).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      const [x0, y0, , dir0] = pts[k - 1], [x1, y1, esq1] = pts[k];
+      if (x1 > x0 && Math.abs(y1 - y0) < 6) L_(x1, y1, false);
+      else if (x1 > x0) { const gx = (dir0 + esq1) / 2; L_(gx, y0); L_(gx, y1); L_(x1, y1, false); }
+      else { const calha = W - (estreito ? 7 : 17), fresta = y1 - (estreito ? 11 : 13); L_(calha, y0); L_(calha, fresta); L_(x1, fresta); L_(x1, y1, false); }
     }
     const sombra = document.createElementNS(NS, 'path'); sombra.setAttribute('d', d); sombra.setAttribute('class', 'bb-sombra');
     const fio = document.createElementNS(NS, 'path'); fio.setAttribute('d', d); fio.setAttribute('class', 'bb-fio');
     svg.append(sombra, fio);
+    for (const [x, y] of curvas) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', '4.5'); c.setAttribute('class', 'bb-tachinha'); svg.append(c); }
   };
   obsBarbante?.disconnect();
   if (window.ResizeObserver) { obsBarbante = new ResizeObserver(() => requestAnimationFrame(desenhar)); obsBarbante.observe(q); }
@@ -249,7 +249,14 @@ function telaMundo(n) {
           h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)}`),
           h('h1', { tabindex: '-1' }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), nomeMundo(m.numero), h('small', {}, tx(m.tema))),
           (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Missão prática: ', 'Hands-on mission: '))); return ld; })()),
-        vivoMundo.el),
+        ),
+      // a prateleira do estúdio: os três bichos em pé sobre a tábua, com os post-its do mundo
+      h('div', { class: 'mundo-prateleira', 'aria-hidden': 'true' },
+        h('img', { class: 'prat-bia', src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 }),
+        vivoMundo.el,
+        h('img', { class: 'prat-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 }),
+        h('img', { class: 'prat-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }),
+        h('span', { class: 'prat-tabua' })),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
         h('h2', { id: 'sum-t', class: 'visualmente-oculto' }, t('sumario')),
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
@@ -264,10 +271,10 @@ function telaMundo(n) {
               h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit),
                 d ? h('span', { class: 'cap-dom' }, ' · ', h('span', { 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, L(`marca da missão ${d} de 3`, `mission mark ${d} of 3`))) : null)),
             sit === 'travada' ? h('span', { class: 'cap-trava' }, icone('cadeado'), h('span', {}, L('Depois da anterior', 'After the previous one')))
+              : sit === 'concluida' && !eProx ? h('a', { class: 'refazer', href: `#/missao/${id}`, 'aria-label': `${rot}: ${tx(mi.titulo)}` }, h('span', { class: 'refazer-ic', 'aria-hidden': 'true' }, '↻'), h('span', {}, rot))
               : h('a', { class: `btn ${eProx ? 'ouro cta-mundo' : 'couro'} ${eProx ? '' : 'mini'}`, href: `#/missao/${id}`, 'aria-label': `${rot}: ${tx(mi.titulo)}` }, rot, eProx ? h('span', { class: 'cta-qual', 'aria-hidden': 'true' }, ` · ${L('missão', 'mission')} ${i + 1}`) : null));
         }))),
       h('div', { class: 'mundo-pe' },
-        h('div', { class: 'mundo-mesa', 'aria-hidden': 'true' }, h('img', { class: 'mesa-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }), h('img', { class: 'mesa-bia', src: 'img/arte/bia.webp', alt: '', width: 392, height: 210 })),
         h('section', { class: 'mundo-sabe' }, h('h2', {}, t('vaiSaber')), rico(m.sabe),
           h('p', { class: 'small' }, h('a', { href: `#/diagnostico/${m.numero}` }, L('Já sei um pouco: teste de 3 perguntas', 'I know a bit: 3-question quiz')))))),
     rodape()));

@@ -3,7 +3,7 @@
 import { t, tx, L } from './i18n.js';
 import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
-import { abrirFoco } from './foco.js';
+import { abrirFoco, filaFichas } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
 import { montarCena } from './cena.js';
 import { som } from './sons.js';
@@ -60,7 +60,8 @@ export function telaRevisao(C, raiz) {
     let tentou = false;
     limpar(F.corpo).append(
       h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(C.missoes[it.mid].titulo)))),
-      rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el);
+      rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el,
+      filaFichas(i, fila.map(f => tx(C.missoes[f.mid].titulo)), L(`Ficha ${i + 1} de ${fila.length} · de onde vem cada uma`, `Card ${i + 1} of ${fila.length} · where each one comes from`)));
     dizer(i === 0 ? L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.') : L('Próxima ficha do caderno.', 'Next card from the notebook.'));
     x.el.addEventListener('change', () => { if (!x.el.querySelector('[disabled]')) fecharRet(); });
     const b = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
@@ -87,6 +88,8 @@ export function telaRevisao(C, raiz) {
       tentou = true;
       anunciar(ret.textContent);
     } }, t('verificar'));
+    // como no "Já sei um pouco": "Verificar" só acende depois de escolher
+    if (['escolha', 'multipla'].includes(it.ex.tipo)) { b.disabled = true; x.el.addEventListener('change', () => { if (!b.isConnected) return; b.disabled = !x.el.querySelector('input:checked'); }); }
     limpar(F.botoes).append(b);
     F.corpo.querySelector('h1').focus();
   }

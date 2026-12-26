@@ -70,7 +70,9 @@ for (const [rot, disp] of telas) {
     await ir('#/mundo/7'); await auditar(p, n('volume aberto'));
     await ir('#/diario'); await auditar(p, n('diário'));
     await ir('#/conquistas'); await auditar(p, n('selos'));
-    await ir('#/certificado'); await auditar(p, n('certificado'));
+    await ir('#/certificado'); await auditar(p, n('certificado: o nome'));
+    await p.fill('#cert-nome-1', 'Ana Teste'); await p.locator('.cert-pede-nome .btn').click(); await p.locator('.certificado').waitFor(); await auditar(p, n('certificado'));
+    await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); delete e.ajustes.nome; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
     await ir('#/revisao'); await auditar(p, n('revisão'));
     await ir('#/diagnostico'); await auditar(p, n('já sei um pouco'));
     await ir('#/projeto'); await auditar(p, n('projeto final'));
@@ -97,7 +99,7 @@ for (const [rot, disp] of telas) {
           // um quadro com uma casa errada: o retorno de erro aponta a casa
           await responder(p, mi.etapas[a.k], false); await botao(p, 'Verificar').click(); await p.locator('.retorno').waitFor(); await auditar(p, n(`erro (${a.tipo})`));
         }
-        await botao(p, 'Pedir dica').click();
+        await p.locator('.piso-botoes .dica-btn').click();
         await responder(p, mi.etapas[a.k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor();
         await auditar(p, n(`acerto (${a.tipo})`));
       }

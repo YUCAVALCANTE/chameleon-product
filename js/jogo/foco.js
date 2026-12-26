@@ -60,6 +60,26 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(botoes); }
   medir();
+  // "↓ role para responder": quando o primeiro campo da folha fica abaixo da dobra (atrás da mesa), um bilhete aponta
+  // para ele; tocar leva até lá. Some assim que o campo aparece.
+  const rolar = h('button', { type: 'button', class: 'aviso-rolar', hidden: true }, h('span', { 'aria-hidden': 'true' }, '↓ '), L('Role para responder', 'Scroll to answer'));
+  const alvoRolar = () => corpo.querySelector('.quadro input:not(.visualmente-oculto), .quadro select, .fichas, .q-num');
+  const ultimoCampo = () => [...corpo.querySelectorAll('.quadro input:not(.visualmente-oculto), .quadro select, .fichas > :last-child')].pop();
+  const conferirRolar = () => {
+    if (!rolar.isConnected) return;
+    const a = alvoRolar();
+    const limite = innerHeight - piso.getBoundingClientRect().height;
+    const u = ultimoCampo();
+    // aparece quando o primeiro campo está abaixo da dobra, ou quando o último ainda está escondido atrás da mesa
+    const escondido = a && (a.getBoundingClientRect().top > limite - 40 || (u && u.getBoundingClientRect().bottom > limite + 4));
+    rolar.hidden = !escondido || piso.querySelector('.piso-retorno')?.childElementCount > 0;
+  };
+  rolar.addEventListener('click', () => { const a0 = alvoRolar(), lim = innerHeight - piso.getBoundingClientRect().height; const a = a0 && a0.getBoundingClientRect().top > lim - 40 ? a0 : ultimoCampo() || a0; if (!a) return; a.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (a.matches('input, select') ? a : a.querySelector('input'))?.focus({ preventScroll: true }); });
+  piso.append(rolar);
+  addEventListener('scroll', conferirRolar, { passive: true });
+  addEventListener('resize', conferirRolar);
+  new MutationObserver(() => requestAnimationFrame(conferirRolar)).observe(corpo, { childList: true });
+  requestAnimationFrame(conferirRolar);
   return {
     corpo, lado, botoes, piso, retorno,
     // a missão liga a confirmação de saída depois da abertura (na tela de abertura e no fim, sair é livre)
@@ -88,3 +108,14 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
   };
 }
 export function fecharFoco() { document.body.classList.remove('em-foco', 'pede-confirmacao'); }
+
+// a fila de fichas embaixo das opções (revisão e "Já sei um pouco"): as fichas já vistas viradas, a atual em pé e as
+// próximas empilhadas, cada uma com o nome da missão de onde veio. Preenche a mesa e mostra quanto falta.
+export function filaFichas(atual, nomes, rotulo) {
+  return h('figure', { class: 'fila-fichas' },
+    h('figcaption', {}, rotulo),
+    h('ol', {}, nomes.map((nm, k) => h('li', { class: k < atual ? 'vista' : k === atual ? 'atual' : 'proxima' },
+      h('span', { class: 'ff-n', 'aria-hidden': 'true' }, k < atual ? '✓' : String(k + 1)),
+      h('span', { class: 'ff-nome' }, nm),
+      h('span', { class: 'visualmente-oculto' }, k < atual ? L(' (feita)', ' (done)') : k === atual ? L(' (agora)', ' (now)') : '')))));
+}

@@ -1,11 +1,11 @@
 // Chameleon.product: a Bia (sapo-ponta-de-flecha) e o Seu Joaquim (tucano-toco) de corpo inteiro, em cena.
 // Cada um tem uma reação própria por estado (as poses têm o mesmo enquadramento: a troca não pula):
-//   Bia:     neutra · le (um bilhete na mão) · feliz (mãos para cima) · ops (erro: mão na cabeça, gota de suor)
-//   Joaquim: neutro · aponta (pergunta) · aprova (asa aberta) · pensa (bico para cima)
+//   Bia:     neutra · le (um bilhete na mão) · feliz (mãos para cima) · ops (erro: mão na nuca, gota de suor) · festa (bandeirinha)
+//   Joaquim: neutro · aponta (pergunta) · aprova (asa aberta) · pensa (bico para cima) · festa (confete)
 // E o confete de papel das comemorações (some com "reduzir movimento").
 import { h } from './ui.js';
 
-const POSES = { bia: ['neutra', 'le', 'feliz', 'ops'], joaquim: ['neutro', 'aponta', 'aprova', 'pensa'] };
+const POSES = { bia: ['neutra', 'le', 'feliz', 'ops', 'festa'], joaquim: ['neutro', 'aponta', 'aprova', 'pensa', 'festa'] };
 const TAM = { bia: [392, 210], joaquim: [300, 346] };
 
 export function bichoVivo(quem, pose) {

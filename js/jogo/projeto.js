@@ -45,20 +45,38 @@ export function telaProjeto(C, raiz) {
     F.progresso(0, { atual: 0, total: N });
     fecharRetorno();
     cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: 'aponta' });
-    // a abertura do clímax: o envelope aberto na mesa, a rubrica em quatro cartões e o pedido do Seu Joaquim
+    // a abertura do clímax: o estúdio inteiro em volta do quadro grande. O Seu Joaquim no meio (é ele quem lê o
+    // memorando), a Bia e o Chameleon dos lados, e os passos da decisão presos na cortiça. Embaixo, a carta do cliente
+    // em blocos curtos e, logo ao lado, a rubrica do parecer.
+    F.corpo.parentElement.classList.add('climax');
+    const cen = tx(P.cenario);
+    const corte = cen.search(/ (Você conduz|You (lead|run|take))/);
+    const pedido = corte > 0 ? cen.slice(0, corte) : cen;
+    const fala = L(`${N} passos e nenhuma dica: agora quem decide é você. Eu só pergunto uma coisa: como vamos saber que deu certo?`, `${N} steps and no hints: now you decide. I only ask one thing: how will we know it worked?`);
     limpar(F.corpo).append(
       h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, `${t('projeto')} · ${L('o clímax', 'the climax')}`)),
       h('h1', { tabindex: '-1', class: 'tit-licao' }, tx(P.titulo)),
-      h('div', { class: 'envelope-aberto' }, h('span', { class: 'ea-aba', 'aria-hidden': 'true' }), rico(P.cenario, 'div', { class: 'ea-carta' })),
-      h('section', { class: 'rubrica-sec' }, h('h2', {}, L('Como o parecer conta', 'How the review scores')),
-        h('ul', { class: 'rubrica' }, DIMS.map(([id, nome], k) => h('li', { class: `rb rb-${k}` }, h('b', {}, String(P.decisoes.filter(d => d.dimensao === id).reduce((s, d) => s + maximo(d), 0))), h('span', {}, tx(nome))))),
-        // as regras do parecer em quatro bilhetes curtos (o texto longo de "Como funciona" fica no envelope fechado)
-        h('ul', { class: 'regras-projeto' },
-          h('li', {}, L(`${N} passos, nenhuma dica`, `${N} steps, no hints`)),
-          h('li', {}, L(`Aprova com ${P.minimo} e os 3 quadros de conta certos`, `Passes with ${P.minimo} and the 3 calculation boards right`)),
-          h('li', {}, L('Enganar o cliente reprova sozinho', 'Deceiving the customer fails on its own')),
-          h('li', {}, L('Dá para refazer: vale a melhor nota', 'You can redo it: your best score counts')))));
-    cena.falar('joaquim', L(`${N} passos e nenhuma dica: agora quem decide é você. Eu só pergunto uma coisa: como vamos saber que deu certo?`, `${N} steps and no hints: now you decide. I only ask one thing: how will we know it worked?`));
+      h('section', { class: 'climax-quadro', 'aria-labelledby': 'cx-t' },
+        h('h2', { id: 'cx-t', class: 'cx-tit' }, L(`Os ${N} passos da decisão`, `The ${N} steps of the decision`)),
+        h('ol', { class: 'cx-passos' }, P.decisoes.map((d, k) => h('li', { class: `${d.quadro ? 'conta' : ''}` }, h('b', { 'aria-hidden': 'true' }, String(k + 1).padStart(2, '0')), h('span', {}, tx(d.tema))))),
+        h('div', { class: 'cx-turma', 'aria-hidden': 'true' },
+          h('img', { class: 'cx-bia', src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 }),
+          h('div', { class: 'cx-centro' }, h('p', { class: 'cx-fala' }, h('span', { class: 'balao-quem' }, 'Seu Joaquim'), fala),
+            h('img', { class: 'cx-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 })),
+          h('img', { class: 'cx-cam', src: 'img/arte/cam-explorar-verde.webp', alt: '', width: 760, height: 352 }))),
+      h('div', { class: 'cx-baixo' },
+        h('div', { class: 'envelope-aberto' }, h('span', { class: 'ea-aba', 'aria-hidden': 'true' }),
+          h('div', { class: 'ea-carta' }, h('p', { class: 'ea-de' }, L('O pedido do cliente', 'The client\'s request')), rico(pedido),
+            h('p', { class: 'ea-voce' }, L(`Você conduz a decisão inteira, nos ${N} passos do quadro.`, `You run the whole decision, across the ${N} steps on the board.`)))),
+        h('section', { class: 'rubrica-sec' }, h('h2', {}, L('Como o parecer conta', 'How the review scores')),
+          h('ul', { class: 'rubrica' }, DIMS.map(([id, nome], k) => h('li', { class: `rb rb-${k}` }, h('b', {}, String(P.decisoes.filter(d => d.dimensao === id).reduce((s, d) => s + maximo(d), 0))), h('span', {}, tx(nome))))),
+          // as regras do parecer em quatro bilhetes curtos (o texto longo de "Como funciona" fica no envelope fechado)
+          h('ul', { class: 'regras-projeto' },
+            h('li', {}, L(`${N} passos, nenhuma dica`, `${N} steps, no hints`)),
+            h('li', {}, L(`Aprova com ${P.minimo} e os 3 quadros de conta certos`, `Passes with ${P.minimo} and the 3 calculation boards right`)),
+            h('li', {}, L('Enganar o cliente reprova sozinho', 'Deceiving the customer fails on its own')),
+            h('li', {}, L('Dá para refazer: vale a melhor nota', 'You can redo it: your best score counts'))))));
+    cena.falar('joaquim', fala);
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar a decisão', 'Start the decision')));
     F.corpo.querySelector('h1').focus();
   }
@@ -67,6 +85,7 @@ export function telaProjeto(C, raiz) {
     passos(i + 1);
     fecharRetorno();
     F.pedirConfirmacao(true);
+    F.corpo.parentElement.classList.remove('climax');
     const d = P.decisoes[i];
     const etapa = d.quadro ? 'testar' : 'decidir';
     cena.poses({ etapa, cam: null, bia: 'neutra', joaquim: 'neutro' });
@@ -74,7 +93,7 @@ export function telaProjeto(C, raiz) {
     const x = montarExercicio(ex);
     limpar(F.corpo).append(
       h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, t('projeto')), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(d.tema))), etapaSelo(etapa)),
-      rico(d.quadro ? d.quadro.enunciado : d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || ex.contexto || []).map(contexto), x.el);
+      rico(d.quadro ? d.quadro.enunciado : d.enunciado, 'h1', { tabindex: '-1', class: 'enunciado-preso' }), h('div', { class: 'recortes' }, (d.contexto || ex.contexto || []).map(contexto)), x.el);
     if (d.quadro) cena.falar('chameleon', L('Faça as contas com calma. Este quadro só é conferido no parecer final.', 'Take your time with the maths. This board is only checked in the final review.'));
     else { const [quem, fl] = FALAS_PASSO[i % FALAS_PASSO.length]; cena.falar(quem, L(...fl)); }
     const registrar = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
@@ -97,6 +116,7 @@ export function telaProjeto(C, raiz) {
   }
 
   function parecer() {
+    F.corpo.parentElement.classList.remove('climax');
     F.progresso(1, { atual: N, total: N, fim: true });
     F.pedirConfirmacao(false);
     const nota = P.decisoes.reduce((s, d, k) => s + pontos(d, k), 0);

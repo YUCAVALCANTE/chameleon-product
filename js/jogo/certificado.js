@@ -43,13 +43,16 @@ export function telaCertificado(C, raiz) {
     return;
   }
 
+  // o nome vem antes: o certificado nunca aparece com um espaço vazio ou "(seu nome)"
+  if (!st.certificado?.nome && !(st.ajustes.nome?.trim() || nomeUsuario() || '').trim()) { pedirNome(C, raiz, voltar, total); return; }
+
   const quando = Math.max(...[...C.ordem, ...(C.projeto ? [C.projeto.id] : [])].map(id => st.missoes[id].concluidaEm || Date.now()));
   const notaProjeto = C.projeto ? st.missoes[C.projeto.id]?.nota : null;
   const nomeTxt = h('span', { class: 'cert-nome' });
   const nomeAtual = () => (st.ajustes.nome?.trim() || nomeUsuario() || '').slice(0, 80);
-  const pintarNome = () => { nomeTxt.textContent = st.certificado?.nome || nomeAtual() || L('(seu nome)', '(your name)'); };
+  const pintarNome = () => { nomeTxt.textContent = st.certificado?.nome || nomeAtual(); };
   const campo = h('input', { id: 'cert-nome', type: 'text', maxlength: '80', autocomplete: 'name', value: nomeAtual() });
-  campo.addEventListener('input', () => { E.ajustar('nome', campo.value.slice(0, 80)); if (!st.certificado) pintarNome(); });
+  campo.addEventListener('input', () => { if (campo.value.trim().length < 2) return; E.ajustar('nome', campo.value.slice(0, 80)); if (!st.certificado) pintarNome(); });
   const validacao = h('div', { class: 'cert-validacao', hidden: true });
   const status = h('div', { class: 'cert-status', 'aria-live': 'polite' });
   // carga horária estimada (36 missões de uns 25 min, mais o projeto final): 16 horas; o ajudante do hub, se responder, manda
@@ -112,8 +115,9 @@ export function telaCertificado(C, raiz) {
     h('p', { class: 'cert-marca' }, 'Code Fauna · Chameleon.product'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Chameleon.product · Gestão de produto digital: problema e resultado, descoberta com entrevistas e Jobs to be Done, mercado de baixo para cima, estratégia e OKRs, métricas, North Star e coortes, priorização com RICE, Kano e custo do atraso, MVP e critérios de sucesso, testes A/B com intervalo de confiança, tamanho de amostra e SRM, roadmap por resultado, entrega com feature flags e DORA, unit economics e ética de produto${C.projeto ? ', e teve aprovado o projeto final, uma decisão de produto completa defendida em memorando' : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Chameleon.product · Digital product management: problem and outcome, discovery with interviews and Jobs to be Done, bottom-up market sizing, strategy and OKRs, metrics, North Star and cohorts, prioritisation with RICE, Kano and cost of delay, MVPs and success criteria, A/B tests with confidence intervals, sample size and SRM, outcome roadmaps, delivery with feature flags and DORA, unit economics and product ethics${C.projeto ? ', and had the final project, a complete product decision defended in a memo, approved' : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Chameleon.product · Gestão de produto digital.`, `completed all ${total} missions across the ${C.mundos.length} worlds of Chameleon.product · Digital product management.`)),
+    C.projeto ? h('p', { class: 'cert-texto cert-texto-2' }, L(`Teve aprovado o projeto final: uma decisão de produto completa, defendida em memorando${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`, `Had the final project approved: a complete product decision, defended in a memo${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)) : null,
+    h('p', { class: 'cert-labs-tit' }, L('O que cada mundo treinou', 'What each world trained')),
     h('ul', { class: 'cert-labs' }, C.mundos.map(m => h('li', {}, h('b', {}, L(`Mundo ${String(m.numero).padStart(2, "0")}`, `World ${String(m.numero).padStart(2, "0")}`)), ` · ${nomeMundo(m.numero)} · ${tx(m.tema)}`))),
     carga,
     conquistas.length ? h('div', { class: 'cert-selos' }, conquistas.map(c => h('span', { class: 'selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
@@ -131,9 +135,9 @@ export function telaCertificado(C, raiz) {
 
   // a festa primeiro: o certificado ilustrado preso na parede, os três bichos comemorando e confete de papel
   const turma = h('div', { class: 'cert-festa', 'aria-hidden': 'true' },
-    h('img', { class: 'cf-bia', src: 'img/arte/bia-feliz.webp', alt: '', width: 392, height: 210 }),
+    h('img', { class: 'cf-bia', src: 'img/arte/bia-festa.webp', alt: '', width: 392, height: 210 }),
     h('img', { class: 'cf-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
-    h('img', { class: 'cf-joaquim', src: 'img/arte/joaquim-aprova.webp', alt: '', width: 300, height: 346 }));
+    h('img', { class: 'cf-joaquim', src: 'img/arte/joaquim-festa.webp', alt: '', width: 300, height: 346 }));
   const pagina = h('article', { class: 'pagina-cert' }, voltar,
     h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o estúdio!', 'You closed the studio!'))),
     h('div', { class: 'cert-quadro' }, turma, certificado),
@@ -144,4 +148,29 @@ export function telaCertificado(C, raiz) {
   limpar(raiz).append(pagina);
   document.body.classList.add('com-barra-cta');
   confete(pagina.querySelector('.cert-quadro'), 46);
+}
+
+// o passo do nome: uma etiqueta de papel presa na parede do estúdio, com a linha de lápis para escrever
+function pedirNome(C, raiz, voltar, total) {
+  const campo = h('input', { id: 'cert-nome-1', type: 'text', maxlength: '80', autocomplete: 'name', required: true, 'aria-describedby': 'cert-nome-dica' });
+  const erro = h('p', { class: 'erro', 'aria-live': 'polite' });
+  const enviar = ev => {
+    ev.preventDefault();
+    const nome = campo.value.trim().slice(0, 80);
+    if (nome.length < 2) { erro.textContent = MOTIVOS.nome_invalido(); campo.focus(); return; }
+    E.ajustar('nome', nome);
+    telaCertificado(C, raiz);
+  };
+  limpar(raiz).append(h('article', { class: 'pagina-cert pede-nome' }, voltar,
+    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o estúdio!', 'You closed the studio!'))),
+    h('form', { class: 'cert-pede-nome', onsubmit: enviar, novalidate: true },
+      h('img', { class: 'cpn-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
+      h('p', { class: 'cpn-tit' }, L('Antes de pendurar o certificado na parede…', 'Before the certificate goes on the wall…')),
+      h('label', { for: 'cert-nome-1' }, L('Como o seu nome deve aparecer nele?', 'How should your name appear on it?')),
+      campo,
+      h('small', { id: 'cert-nome-dica' }, L('Dá para corrigir depois, na hora de emitir.', 'You can fix it later, when issuing.')),
+      erro,
+      h('div', { class: 'barra-cta' }, h('div', { class: 'barra-cta-dentro' }, h('button', { class: 'btn ouro', type: 'submit' }, L('Ver meu certificado', 'See my certificate')))))));
+  document.body.classList.add('com-barra-cta');
+  campo.focus();
 }

@@ -121,8 +121,13 @@ ok(await p.locator('.parecer li.cheio').count() === 11, 'os 11 passos com nota c
 await p.goto(`${BASE}#/conquistas`);
 ok(await p.locator('.selos li.ganho').count() >= 6, 'selos ganhos');
 await p.goto(`${BASE}#/certificado`);
+// o nome vem antes do certificado (nunca aparece "(seu nome)")
+await p.locator('.cert-pede-nome').waitFor();
+ok(!(await p.locator('body').textContent()).includes('(seu nome)'), 'o certificado pede o nome antes, sem "(seu nome)"');
+await p.fill('#cert-nome-1', 'Ana Teste'); await p.locator('.cert-pede-nome .btn').click();
 await p.locator('.certificado').waitFor();
-ok((await p.locator('.cert-texto').textContent()).includes('36 missões'), 'certificado com as 36 missões');
+ok((await p.locator('.cert-nome').textContent()) === 'Ana Teste', 'o nome escrito vai para o certificado');
+ok((await p.locator('.cert-texto').first().textContent()).includes('36 missões'), 'certificado com as 36 missões');
 ok((await p.locator('.cert-carga').textContent()).includes('16 horas'), 'certificado com a carga horária');
 
 // revisão (fichas vencidas: volta a data de conclusão em 2 dias)

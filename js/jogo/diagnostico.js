@@ -4,7 +4,7 @@
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
-import { abrirFoco } from './foco.js';
+import { abrirFoco, filaFichas } from './foco.js';
 import { montarExercicio } from './exercicios.js';
 import { montarCena } from './cena.js';
 import { som } from './sons.js';
@@ -17,11 +17,18 @@ export function telaDiagnostico(C, raiz, n) {
   const mundo = n ? C.mundos[n - 1] : null;
   if (!mundo) {
     // a gaveta de fichas: cada mundo é um cartãozinho com o ícone; tocar abre as três perguntas dele
-    F.progresso(0);
+    F.progresso(0, { atual: 0, total: 3 });
+    const ROM = ['I', 'II', 'III', 'IV'];
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('jaSei'))), h('h1', { tabindex: '-1' }, L('Em que mundo você já se sente em casa?', 'Which world do you already feel at home in?')),
-      h('p', { class: 'sub' }, L('Três perguntas, sem dica. Acertou as três? As missões do mundo e o mundo seguinte abrem.', 'Three questions, no hints. All three right? The world\'s missions and the next world open.')),
-      h('ul', { class: 'gaveta-mundos' }, C.mundos.map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: `mini-mundo mm-${m.numero % 4}`, href: `#/diagnostico/${m.numero}` },
-        h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: 'mm-nome' }, nomeMundo(m.numero)))); })));
+      h('ol', { class: 'como-funciona' },
+        h('li', {}, h('b', {}, '1'), L('Escolha um mundo', 'Pick a world')),
+        h('li', {}, h('b', {}, '2'), L('Três perguntas, sem dica', 'Three questions, no hints')),
+        h('li', {}, h('b', {}, '3'), L('Três certas: o mundo e o seguinte abrem', 'All three right: the world and the next one open'))),
+      // a gaveta de fichas, separada por ato: cada ato tem a sua fita e o seu papel, como no quadro do estúdio
+      h('div', { class: 'gaveta-atos' }, C.atos.map((a, k) => h('section', { class: `gaveta-ato ato-${k + 1}`, 'aria-labelledby': `ga-${k + 1}` },
+        h('h2', { class: 'fita-ato', id: `ga-${k + 1}` }, h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROM[k]}`), h('span', { class: 'fa-nome' }, tx(a.nome))),
+        h('ul', { class: 'gaveta-mundos' }, C.mundos.filter(m => m.ato === k + 1).map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: 'mini-mundo', href: `#/diagnostico/${m.numero}` },
+          h('span', { class: 'mm-tacha', 'aria-hidden': 'true' }), h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: 'mm-nome' }, nomeMundo(m.numero)))); }))))));
     dizer(L('Ninguém precisa recomeçar do zero. Escolha um mundo.', 'Nobody needs to start from scratch. Pick a world.'));
     limpar(F.botoes).append(h('a', { class: 'btn couro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();
@@ -32,7 +39,8 @@ export function telaDiagnostico(C, raiz, n) {
   function mostrar() {
     F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     const it = fila[i], x = montarExercicio(it.ex);
-    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el);
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el,
+      filaFichas(i, fila.map(f => tx(C.missoes[f.id].titulo)), L(`Pergunta ${i + 1} de ${fila.length} · uma de cada missão do mundo`, `Question ${i + 1} of ${fila.length} · one from each mission in the world`)));
     dizer(i === 0 ? L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.') : i === 1 ? L('Sem pressa. A próxima é de outra missão.', 'No rush. The next one is from another mission.') : L('Última do mundo.', 'Last one for this world.'));
     const bSeg = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();

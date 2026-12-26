@@ -49,7 +49,11 @@ function casasNumericas(ex) {
       c.ajuda ? h('p', { class: 'q-ajuda', id: `${id}-a` }, tx(c.ajuda)) : null, msg);
     return { c, inp, msg, linha };
   });
-  return { casas, el: h('div', { class: 'q-contas' }, h('p', { class: 'q-contas-tit' }, L('Suas contas', 'Your calculations')), casas.map(x => x.linha)) };
+  // um contador a lápis no canto do bloco: quantas contas já têm número
+  const feitas = h('span', { class: 'q-feitas' });
+  const contar = () => { const n = casas.filter(x => x.inp.value.trim()).length; feitas.textContent = L(`${n} de ${casas.length} feitas`, `${n} of ${casas.length} done`); feitas.classList.toggle('todas', n === casas.length); };
+  casas.forEach(x => x.inp.addEventListener('input', contar)); contar();
+  return { casas, el: h('div', { class: 'q-contas' }, h('p', { class: 'q-contas-tit' }, h('span', {}, L('Suas contas', 'Your calculations')), feitas), casas.map(x => x.linha)) };
 }
 
 function decisaoEl(dec) {
@@ -63,8 +67,11 @@ function decisaoEl(dec) {
     return h('label', { class: 'ficha ficha-radio', for: id, 'data-op': String(i) }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, 'ABCD'[i]), rico(o.texto, 'span', { class: 'ft' }),
       h('span', { class: 'ficha-lado', 'aria-hidden': 'true' }, h('span', { class: 'marc' }), h('span', { class: 'esc-tag' }, L('Escolhida', 'Chosen'))));
   }));
+  // o bilhete da decisão: muda com a opção marcada (o quadro responde à escolha)
+  const memo = h('p', { class: 'q-memo', 'aria-hidden': 'true' }, L('Decisão: ainda em branco', 'Decision: still blank'));
+  lista.addEventListener('change', () => { const k = inputs.findIndex(x => x.checked); if (k < 0) return; memo.textContent = `${L('Decisão', 'Decision')} ${'ABCD'[k]}: ${txt(dec.opcoes[k].texto)}`; memo.classList.add('anotado'); });
   return {
-    el: h('div', { class: 'q-decisao' }, rico(dec.pergunta, 'p', { class: 'q-dec-tit' }), lista),
+    el: h('div', { class: 'q-decisao' }, rico(dec.pergunta, 'p', { class: 'q-dec-tit' }), lista, memo),
     valor: () => inputs.findIndex(x => x.checked),
     travar() { inputs.forEach(x => { x.disabled = true; }); },
   };
