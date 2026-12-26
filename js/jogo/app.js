@@ -334,7 +334,7 @@ function telaDiario() {
       feitas.length ? h('div', { class: 'caderno-aberto' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa pagina-caderno ato-${m.ato}` },
         h('h2', {}, h('span', { class: 'placa-n' }, nn2(m.numero)), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
         // rodada 8: a Bia anota e carimba cada mundo do caderno (o carimbo dela na margem da página)
-        h('span', { class: 'pc-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/bichos/retrato-bia.webp', alt: '', width: 176, height: 176 }), h('span', {}, L('anotado', 'noted'))),
+        h('span', { class: 'pc-carimbo', 'aria-hidden': 'true' }, h('img', { src: 'img/arte/bia.webp', alt: '', width: 816, height: 438 }), h('span', {}, L('anotado', 'noted'))),
         h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span', { class: 'regra-tx' }),
           (C.missoes[id].termos || []).length ? h('details', { class: 'placa-termos' }, h('summary', {}, L(`${C.missoes[id].termos.length} palavras`, `${C.missoes[id].termos.length} words`)),
             h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null))))))

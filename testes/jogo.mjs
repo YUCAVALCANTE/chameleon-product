@@ -145,7 +145,9 @@ for (const id of C.mundos[0].missoes) {
   const ex = C.missoes[id].revisao[0];
   await q.locator('.foco-corpo h1').waitFor();
   await q.locator(`.foco-corpo .fichas label[data-op="${ex.opcoes.findIndex(o => o.certa)}"]`).click();
-  await q.locator('.piso-botoes .btn').click();
+  await q.locator('.piso-botoes .btn', { hasText: 'Verificar' }).click();
+  await q.locator('.piso-retorno .retorno.ok').waitFor();
+  await q.locator('.piso-botoes .btn', { hasText: 'Seguir' }).click();
 }
 await q.goto(BASE);
 await q.locator('.entrada h1').waitFor();

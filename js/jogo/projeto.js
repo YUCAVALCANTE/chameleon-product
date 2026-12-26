@@ -35,7 +35,7 @@ export function telaProjeto(C, raiz) {
   const passos = atual => F.progresso(atual / (N + 1), { atual, total: N });
   const fecharRetorno = () => { limpar(F.retorno); F.piso.classList.remove('com-retorno'); };
   const FALAS_PASSO = [
-    ['bia', ['Os números da pesquisa estão na folha. Use.', 'The research numbers are on the sheet. Use them.']],
+    ['bia', ['Use os números da pesquisa: estão na folha.', 'Use the research numbers: they are on the sheet.']],
     ['chameleon', ['Pense no que o Seu Joaquim vai perguntar: e se der errado?', 'Think about what Seu Joaquim will ask: and if it goes wrong?']],
     ['bia', ['Eu desconfiaria da opção mais bonita.', 'I\'d be wary of the prettiest option.']],
     ['chameleon', ['Decisão boa tem evidência e um plano para o erro.', 'A good decision has evidence and a plan for being wrong.']],

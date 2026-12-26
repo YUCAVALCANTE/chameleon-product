@@ -8,6 +8,7 @@ import { montarExercicio, contexto } from './exercicios.js';
 import { montarCena } from './cena.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
+import { etapaSelo } from './missao.js';
 
 export const INTERV = [1, 1, 3, 7, 16, 35];
 const POR_SESSAO = 5;
@@ -68,7 +69,7 @@ export function telaRevisao(C, raiz) {
     const ret = h('div', { class: 'retorno' });
     let tentou = false;
     limpar(F.corpo).append(
-      h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(C.missoes[it.mid].titulo)))),
+      h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(C.missoes[it.mid].titulo))), etapaSelo('testar')),
       rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el,
       filaFichas(i, fila.map(f => tx(C.missoes[f.mid].titulo)), L(`Ficha ${i + 1} de ${fila.length} · de onde vem cada uma`, `Card ${i + 1} of ${fila.length} · where each one comes from`)));
     dizer(i === 0 ? L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.') : L('Próxima ficha do caderno.', 'Next card from the notebook.'));
