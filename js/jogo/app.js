@@ -1,4 +1,4 @@
-// Chameleon.product: abertura do jogo, rotas e telas do Instituto (início, mural de investigação, mundo, diário, carimbos).
+// Chameleon.product: abertura do jogo, rotas e telas do Estúdio Furta-Cor (início, quadro do estúdio, mundo, diário, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, rico, anunciar, limpar, rodape } from './ui.js';
