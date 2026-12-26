@@ -6,6 +6,7 @@ import { h, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
 import { calcularConquistas, selo } from './conquistas.js';
+import { confete } from './turma.js';
 
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
 export const cursoCompleto = C => C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
@@ -88,19 +89,22 @@ export function telaCertificado(C, raiz) {
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
-  const blocoEmitir = usuario()
-    ? h('section', { class: 'cartao cert-emitir' },
-        h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
-        h('p', {}, L(`O banco confere no progresso salvo na sua conta se as ${total} missões${C.projeto ? ' e o projeto final' : ''} foram concluídos e gera um código único, com QR code.`, `The database checks the progress saved in your account for all ${total} missions${C.projeto ? ' and the final project' : ''} and generates a unique code, with a QR code.`)),
+  // a emissão (entrar, nome, código) é um passo depois da comemoração: abre num diálogo de papel, não na frente do certificado
+  const corpoEmitir = usuario()
+    ? h('div', {},
+        h('p', {}, L(`O banco confere na sua conta as ${total} missões${C.projeto ? ' e o projeto final' : ''} e gera um código único, com QR code.`, `The database checks your account for all ${total} missions${C.projeto ? ' and the final project' : ''} and generates a unique code, with a QR code.`)),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
-          h('small', {}, L('Pode ser diferente do nome da conta. Emitir de novo corrige o nome e mantém o código.', 'It can differ from the account name. Issuing again fixes the name and keeps the code.'))),
-        h('div', { class: 'acoes esq' }, emitir), status)
-    : h('section', { class: 'cartao cert-emitir' },
-        h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
+          h('small', {}, L('Emitir de novo corrige o nome e mantém o código.', 'Issuing again fixes the name and keeps the code.'))),
+        h('div', { class: 'dialogo-botoes' }, emitir), status)
+    : h('div', {},
         h('p', {}, MOTIVOS.precisa_entrar()),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo),
-        h('div', { class: 'acoes esq' }, h('button', { class: 'btn ouro', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in'))),
-        h('p', { class: 'small' }, L('Sem conta, o certificado abaixo pode ser impresso, mas não tem código: só o emitido pela conta pode ser validado.', 'Without an account, the certificate below can be printed but has no code: only one issued by the account can be verified.')));
+        h('div', { class: 'dialogo-botoes' }, h('button', { class: 'btn ouro', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in'))),
+        h('p', { class: 'small' }, L('Sem conta, dá para imprimir, mas sem código: só o emitido pela conta pode ser validado.', 'Without an account you can print it, but with no code: only one issued by the account can be verified.')));
+  const dlg = h('dialog', { class: 'dialogo-papel cert-dialogo', 'aria-labelledby': 'cert-dlg-t' },
+    h('h2', { id: 'cert-dlg-t' }, L('Emitir com código de validação', 'Issue with a verification code')), corpoEmitir,
+    h('button', { type: 'button', class: 'dialogo-fechar', 'aria-label': L('Fechar', 'Close'), onclick: () => dlg.close() }, h('span', { 'aria-hidden': 'true' }, '✕')));
+  const abrirEmitir = () => { dlg.showModal(); (usuario() ? campo : dlg.querySelector('.btn'))?.focus(); };
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
@@ -125,13 +129,19 @@ export function telaCertificado(C, raiz) {
     if (hrs) carga.textContent = L(`Carga horária: ${hrs} horas`, `Workload: ${hrs} hours`);
   }).catch(() => {});
 
-  limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
-    h('p', { class: 'sobre' }, 'Chameleon.product'), h('h1', { tabindex: '-1' }, titulo),
-    blocoEmitir,
-    // o certificado preso no quadro do estúdio, com a Bia e o Seu Joaquim de testemunhas na mesa
-    h('div', { class: 'cert-quadro' }, certificado,
-      h('div', { class: 'cert-testemunhas', 'aria-hidden': 'true' },
-        h('img', { class: 'ct-bia', src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }),
-        h('img', { class: 'ct-joaquim', src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 }))),
-    h('div', { class: 'acoes esq' }, h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))));
+  // a festa primeiro: o certificado ilustrado preso na parede, os três bichos comemorando e confete de papel
+  const turma = h('div', { class: 'cert-festa', 'aria-hidden': 'true' },
+    h('img', { class: 'cf-bia', src: 'img/arte/bia-feliz.webp', alt: '', width: 392, height: 210 }),
+    h('img', { class: 'cf-cam', src: 'img/arte/cam-festa-roxo.webp', alt: '', width: 760, height: 352 }),
+    h('img', { class: 'cf-joaquim', src: 'img/arte/joaquim-aprova.webp', alt: '', width: 300, height: 346 }));
+  const pagina = h('article', { class: 'pagina-cert' }, voltar,
+    h('header', { class: 'cert-cab' }, h('p', { class: 'kicker' }, L(`${total} missões · projeto aprovado`, `${total} missions · project approved`)), h('h1', { tabindex: '-1' }, L('Você fechou o estúdio!', 'You closed the studio!'))),
+    h('div', { class: 'cert-quadro' }, turma, certificado),
+    dlg,
+    h('div', { class: 'barra-cta' }, h('div', { class: 'barra-cta-dentro' },
+      h('button', { class: 'btn couro', type: 'button', onclick: () => print() }, L('Imprimir', 'Print')),
+      h('button', { class: 'btn ouro', type: 'button', onclick: abrirEmitir }, st.certificado?.codigo ? L('Ver o código', 'See the code') : L('Emitir certificado', 'Issue certificate')))));
+  limpar(raiz).append(pagina);
+  document.body.classList.add('com-barra-cta');
+  confete(pagina.querySelector('.cert-quadro'), 46);
 }

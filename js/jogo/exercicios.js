@@ -29,14 +29,20 @@ export function contexto(c) {
 }
 
 function tabela(colunas, linhas, legenda, marcar) {
+  // duas colunas (nome e valor) viram cartões soltos presos na parede, não planilha
+  if (colunas.length === 2 && !marcar) {
+    return h('figure', { class: 'cartoes-valor' }, legenda ? h('figcaption', {}, tx(legenda)) : h('figcaption', {}, tx(colunas[0])),
+      h('dl', {}, linhas.map((l, i) => h('div', { class: `cv cv-${i % 4}` }, h('dt', {}, tx(l[0])), h('dd', { class: typeof l[1] === 'number' ? 'num' : null }, l[1] === '' || l[1] == null ? '—' : typeof l[1] === 'number' ? numeroBR(l[1]) : tx(l[1]))))));
+  }
+  // mais colunas: no celular cada linha vira um cartão (o nome da coluna vai junto, em data-col)
   return h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': tx(legenda) || L('Tabela', 'Table') },
     h('table', { class: 'tab-papel' },
       legenda ? h('caption', {}, tx(legenda)) : null,
       h('thead', {}, h('tr', {}, colunas.map(c => h('th', { scope: 'col' }, tx(c))))),
       h('tbody', {}, linhas.map((l, i) => {
-        const tr = h('tr', {}, l.map(v => v === '' || v == null
-          ? h('td', { class: 'vazio' }, h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'visualmente-oculto' }, L('vazio', 'empty')))
-          : h('td', { class: typeof v === 'number' ? 'num' : null }, typeof v === 'number' ? numeroBR(v) : tx(v))));
+        const tr = h('tr', {}, l.map((v, j) => v === '' || v == null
+          ? h('td', { class: 'vazio', 'data-col': tx(colunas[j]) }, h('span', { 'aria-hidden': 'true' }, '—'), h('span', { class: 'visualmente-oculto' }, L('vazio', 'empty')))
+          : h('td', { class: typeof v === 'number' ? 'num' : null, 'data-col': tx(colunas[j]) }, typeof v === 'number' ? numeroBR(v) : tx(v))));
         if (marcar) marcar(tr, i);
         return tr;
       }))));

@@ -9,7 +9,8 @@ import { h, rico, fala, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { contexto, montarExercicio } from './exercicios.js';
-import { camaleaoVivo } from './mascote.js';
+import { montarCena } from './cena.js';
+import { etapaSelo } from './missao.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { totalFeitas, feita, proximaMissao } from './progresso.js';
@@ -22,60 +23,82 @@ export function telaProjeto(C, raiz) {
   const P = C.projeto;
   if (totalFeitas(C) < C.ordem.length) { envelopeFechado(C, raiz); return; }
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
-  const vivo = camaleaoVivo({ classe: 'no-palco' });
-  const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el),
-    // a banca: a Bia trouxe a pesquisa, o Seu Joaquim lê o memorando no fim
-    h('div', { class: 'turma turma-lado' },
-      h('figure', { class: 'turma-bia' }, h('img', { src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Bia'), h('p', { class: 'turma-tx' }, L('Os números da pesquisa estão na folha. Use.', 'The research numbers are on the sheet. Use them.')))),
-      h('figure', { class: 'turma-joaquim' }, h('img', { src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Seu Joaquim'), h('p', { class: 'turma-tx' }, L('No fim eu leio o memorando. Sem dica.', 'At the end I read the memo. No hints.'))))));
-  const dizer = txt => limpar(balao).append(rico(txt));
+  // a banca: o Seu Joaquim abre e fecha (é ele quem lê o memorando); a Bia e o Chameleon se revezam nos passos
+  const cena = montarCena(F, { estado: 'explorar', bia: 'le', joaquim: 'aponta' });
   const escolhas = [];
   const antes = idsGanhas(C, E.estado());
+  const N = P.decisoes.length;
   let i = -1;
   const maximo = d => (d.quadro ? d.pontos : Math.max(...d.opcoes.map(x => x.pontos)));
   // quadro: certo vale tudo; com um único engano ("quase"), metade; mais que isso, zero
   const pontos = (d, k) => (d.quadro ? (escolhas[k].ok ? d.pontos : escolhas[k].quase ? Math.floor(d.pontos / 2) : 0) : d.opcoes[escolhas[k]].pontos);
+  const passos = atual => F.progresso(atual / (N + 1), { atual, total: N });
+  const fecharRetorno = () => { limpar(F.retorno); F.piso.classList.remove('com-retorno'); };
+  const FALAS_PASSO = [
+    ['bia', ['Os números da pesquisa estão na folha. Use.', 'The research numbers are on the sheet. Use them.']],
+    ['chameleon', ['Pense no que o Seu Joaquim vai perguntar: e se der errado?', 'Think about what Seu Joaquim will ask: and if it goes wrong?']],
+    ['bia', ['Eu desconfiaria da opção mais bonita.', 'I\'d be wary of the prettiest option.']],
+    ['chameleon', ['Decisão boa tem evidência e um plano para o erro.', 'A good decision has evidence and a plan for being wrong.']],
+  ];
 
   function abertura() {
-    F.progresso(0);
-    vivo.estado('explorar');
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, tx(P.titulo)),
-      fala('joaquim', rico(P.cenario)), h('section', { class: 'ideia' }, h('h2', {}, L('Como funciona', 'How it works')), rico(P.como)),
-      h('ul', { class: 'rubrica' }, DIMS.map(([id, nome]) => h('li', {}, h('b', {}, String(P.decisoes.filter(d => d.dimensao === id).reduce((s, d) => s + maximo(d), 0))), tx(nome)))));
-    dizer(L('Onze passos e nenhuma dica: agora quem decide é você. Eu só pergunto: como vamos saber que deu certo?', 'Eleven steps and no hints: now you decide. I only ask: how will we know it worked?'));
+    F.progresso(0, { atual: 0, total: N });
+    fecharRetorno();
+    cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: 'aponta' });
+    // a abertura do clímax: o envelope aberto na mesa, a rubrica em quatro cartões e o pedido do Seu Joaquim
+    limpar(F.corpo).append(
+      h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, `${t('projeto')} · ${L('o clímax', 'the climax')}`)),
+      h('h1', { tabindex: '-1', class: 'tit-licao' }, tx(P.titulo)),
+      h('div', { class: 'envelope-aberto' }, h('span', { class: 'ea-aba', 'aria-hidden': 'true' }), rico(P.cenario, 'div', { class: 'ea-carta' })),
+      h('section', { class: 'rubrica-sec' }, h('h2', {}, L('Como o parecer conta', 'How the review scores')),
+        h('ul', { class: 'rubrica' }, DIMS.map(([id, nome], k) => h('li', { class: `rb rb-${k}` }, h('b', {}, String(P.decisoes.filter(d => d.dimensao === id).reduce((s, d) => s + maximo(d), 0))), h('span', {}, tx(nome))))),
+        // as regras do parecer em quatro bilhetes curtos (o texto longo de "Como funciona" fica no envelope fechado)
+        h('ul', { class: 'regras-projeto' },
+          h('li', {}, L(`${N} passos, nenhuma dica`, `${N} steps, no hints`)),
+          h('li', {}, L(`Aprova com ${P.minimo} e os 3 quadros de conta certos`, `Passes with ${P.minimo} and the 3 calculation boards right`)),
+          h('li', {}, L('Enganar o cliente reprova sozinho', 'Deceiving the customer fails on its own')),
+          h('li', {}, L('Dá para refazer: vale a melhor nota', 'You can redo it: your best score counts')))));
+    cena.falar('joaquim', L(`${N} passos e nenhuma dica: agora quem decide é você. Eu só pergunto uma coisa: como vamos saber que deu certo?`, `${N} steps and no hints: now you decide. I only ask one thing: how will we know it worked?`));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i = 0; decisao(); } }, L('Começar a decisão', 'Start the decision')));
     F.corpo.querySelector('h1').focus();
   }
 
   function decisao() {
-    F.progresso((i + 1) / (P.decisoes.length + 1));
+    passos(i + 1);
+    fecharRetorno();
+    F.pedirConfirmacao(true);
     const d = P.decisoes[i];
-    vivo.estado(d.quadro ? 'testar' : 'decidir');
+    const etapa = d.quadro ? 'testar' : 'decidir';
+    cena.poses({ etapa, cam: null, bia: 'neutra', joaquim: 'neutro' });
     const ex = d.quadro || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes };
     const x = montarExercicio(ex);
-    const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${L('passo', 'step')} ${i + 1}/${P.decisoes.length} · ${tx(d.tema)}`),
-      rico(d.quadro ? d.quadro.enunciado : d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || ex.contexto || []).map(contexto), x.el, aviso);
-    dizer(d.quadro ? L('Faça as contas com calma. Este quadro só é conferido no parecer final.', 'Take your time with the maths. This board is only checked in the final review.')
-      : L('Pense no que o Seu Joaquim vai perguntar: e se der errado?', 'Think about what Seu Joaquim will ask: and if it goes wrong?'));
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => {
+    limpar(F.corpo).append(
+      h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, t('projeto')), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(d.tema))), etapaSelo(etapa)),
+      rico(d.quadro ? d.quadro.enunciado : d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || ex.contexto || []).map(contexto), x.el);
+    if (d.quadro) cena.falar('chameleon', L('Faça as contas com calma. Este quadro só é conferido no parecer final.', 'Take your time with the maths. This board is only checked in the final review.'));
+    else { const [quem, fl] = FALAS_PASSO[i % FALAS_PASSO.length]; cena.falar(quem, L(...fl)); }
+    const registrar = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       if (d.quadro) {
         const r = x.conferir();
-        if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; return; }
+        if (r.vazio) { limpar(F.retorno).append(h('div', { class: 'retorno aviso', role: 'status' }, h('p', { class: 'retorno-tit' }, r.vazio))); F.piso.classList.add('com-retorno'); return; }
         escolhas[i] = { ok: !!r.ok, quase: !!r.quase };
       } else {
-        const marcada = [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(r => r.checked);
-        if (marcada < 0) { aviso.hidden = false; aviso.textContent = t('escolhaUma'); return; }
-        escolhas[i] = marcada;
+        escolhas[i] = [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(r => r.checked);
       }
-      i++; i < P.decisoes.length ? decisao() : parecer();
-    } }, d.quadro ? L('Registrar o quadro', 'Record the board') : L('Registrar a decisão', 'Record the decision')));
+      i++; i < N ? decisao() : parecer();
+    } }, d.quadro ? L('Registrar o quadro', 'Record the board') : L('Registrar a decisão', 'Record the decision'));
+    // decisão de escolher: o botão só acende com uma opção marcada
+    if (!d.quadro) {
+      registrar.disabled = true;
+      x.el.addEventListener('change', () => { registrar.disabled = !x.el.querySelector('input:checked'); });
+    } else x.el.addEventListener('input', fecharRetorno);
+    limpar(F.botoes).append(registrar);
     F.corpo.querySelector('h1').focus();
   }
 
   function parecer() {
-    F.progresso(1);
+    F.progresso(1, { atual: N, total: N, fim: true });
+    F.pedirConfirmacao(false);
     const nota = P.decisoes.reduce((s, d, k) => s + pontos(d, k), 0);
     const essenciais = P.decisoes.every((d, k) => !d.essencial || pontos(d, k) === maximo(d));
     const criticos = P.decisoes.filter((d, k) => !d.quadro && d.opcoes[escolhas[k]].critico);
@@ -86,28 +109,33 @@ export function telaProjeto(C, raiz) {
       m.nota = Math.max(m.nota || 0, nota);
       E.concluirMissao('projeto-final');
       E.registrarAtividade(); E.salvar();
-      som.fim(); vivo.reagir('festa');
-    } else vivo.reagir('pensa');
+      som.fim();
+      cena.poses({ etapa: 'decidir', cam: 'festa', bia: 'feliz', joaquim: 'aprova' });
+      cena.festa(40);
+    } else cena.poses({ etapa: 'decidir', cam: 'erro', bia: 'ops', joaquim: 'pensa' });
     const novas = novasDesde(C, E.estado(), antes);
-    const porDim = DIMS.map(([id, nome]) => {
-      const ds = P.decisoes.map((d, k) => [d, k]).filter(([d]) => d.dimensao === id);
-      return h('li', {}, h('small', {}, tx(nome)), `${ds.reduce((s, [d, k]) => s + pontos(d, k), 0)}/${ds.reduce((s, [d]) => s + maximo(d), 0)}`);
+    const porDim = DIMS.map(([id, nome], k) => {
+      const ds = P.decisoes.map((d, j) => [d, j]).filter(([d]) => d.dimensao === id);
+      return h('li', { class: `rb rb-${k}` }, h('b', {}, `${ds.reduce((s, [d, j]) => s + pontos(d, j), 0)}/${ds.reduce((s, [d]) => s + maximo(d), 0)}`), h('span', {}, tx(nome)));
     });
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')),
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('projeto'))),
       h('h1', { tabindex: '-1' }, aprovado ? L('Decisão aprovada pelo Seu Joaquim', 'Decision approved by Seu Joaquim') : L('O Seu Joaquim pediu ajustes', 'Seu Joaquim asked for changes')),
-      h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100 (mínimo ${P.minimo})`, `Score: ${nota} out of 100 (minimum ${P.minimo})`)),
-      h('ul', { class: 'notas-dim' }, porDim),
+      h('div', { class: `memorando${aprovado ? ' aprovado' : ''}` },
+        h('p', { class: 'fim-xp' }, L(`Nota: ${nota} de 100`, `Score: ${nota} out of 100`), h('small', {}, L(` (mínimo ${P.minimo})`, ` (minimum ${P.minimo})`))),
+        aprovado ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('aprovado', 'approved')) : null,
+        h('ul', { class: 'rubrica notas-dim' }, porDim)),
       essenciais ? null : h('p', { class: 'retorno aviso' }, L('Os três quadros de conta (RICE, tamanho da amostra e economia da unidade) são essenciais e ainda não estão todos certos: sem eles, a decisão não é aprovada.', 'The three calculation boards (RICE, sample size and unit economics) are essential and aren\'t all right yet: without them, the decision isn\'t approved.')),
       criticos.length ? h('p', { class: 'retorno aviso' }, L('Uma escolha engana o cliente, usa um padrão obscuro ou esconde a incerteza. Esse é um erro crítico: ele reprova sozinho, qualquer que seja a nota.', 'One choice deceives the customer, uses a dark pattern or hides uncertainty. That\'s a critical error: it fails on its own, whatever the score.')) : null,
       avisoNovas(novas),
-      h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => {
-        const p = pontos(d, k), m = maximo(d), crit = !d.quadro && d.opcoes[escolhas[k]].critico;
-        return h('li', { class: crit ? 'critico' : p === m ? 'cheio' : 'parcial' },
-          h('p', { class: 'par-tit' }, `${tx(d.tema)} · ${p}/${m}${crit ? L(' · erro crítico', ' · critical error') : ''}`),
-          rico(d.quadro ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque));
-      })));
-    dizer(aprovado ? L('Problema claro, conta feita, teste honesto e risco escrito. Isso é decidir como quem gere produto.', 'A clear problem, the maths done, an honest test and written risk. That\'s deciding like a product manager.')
-      : L('Leia o parecer de cada passo e tente de novo. A nota que vale é a melhor.', 'Read the feedback on each step and try again. Your best score is the one that counts.'));
+      h('section', { class: 'parecer-det' }, h('h2', {}, L('O comentário de cada passo', 'The comment on each step')),
+        h('ol', { class: 'parecer' }, P.decisoes.map((d, k) => {
+          const p = pontos(d, k), m = maximo(d), crit = !d.quadro && d.opcoes[escolhas[k]].critico;
+          return h('li', { class: crit ? 'critico' : p === m ? 'cheio' : 'parcial' },
+            h('p', { class: 'par-tit' }, `${tx(d.tema)} · ${p}/${m}${crit ? L(' · erro crítico', ' · critical error') : ''}`),
+            rico(d.quadro ? (p === m ? d.porque_ok : d.porque_nao) : d.opcoes[escolhas[k]].porque));
+        }))));
+    cena.falar('joaquim', aprovado ? L('Problema claro, conta feita, teste honesto e risco escrito. Isso é decidir como quem gere produto.', 'A clear problem, the maths done, an honest test and written risk. That\'s deciding like a product manager.')
+      : L('Leia o comentário de cada passo e tente de novo. A nota que vale é a melhor.', 'Read the comment on each step and try again. Your best score is the one that counts.'));
     limpar(F.botoes).append(h('button', { type: 'button', class: 'btn couro', onclick: () => { escolhas.length = 0; abertura(); } }, L('Refazer a decisão', 'Redo the decision')),
       aprovado ? h('a', { class: 'btn ouro', href: '#/certificado' }, t('certificado')) : null);
     F.corpo.querySelector('h1').focus();

@@ -76,6 +76,21 @@ for (const [nome, opc] of telas) {
   await comEstado(estadoAte(null, true));
   await p.goto(`${BASE}#/certificado`); await p.locator('h1').first().waitFor(); await p.evaluate(() => scrollTo(0, 0));
   await foto('12-certificado');
+  // os lugares de fora da lista principal: caderno, selos, revisão, "Já sei um pouco" e ajustes
+  await p.goto(`${BASE}#/diario`); await p.locator('.diario h1').waitFor(); await p.evaluate(() => scrollTo(0, 0));
+  await foto('13-caderno');
+  await p.goto(`${BASE}#/conquistas`); await p.locator('.selos-pag h1').waitFor(); await p.evaluate(() => scrollTo(0, 0));
+  await foto('14-selos');
+  await comEstado(estadoAte('m05c'));
+  await p.goto(`${BASE}#/revisao`); await p.locator('.foco-corpo h1').waitFor();
+  await foto('15-revisao');
+  await p.goto(`${BASE}#/diagnostico`); await p.locator('.foco-corpo h1').waitFor();
+  await foto('16-diagnostico');
+  await p.goto(`${BASE}#/diagnostico/6`); await p.locator('.foco-corpo h1').waitFor();
+  await foto('16b-diagnostico-pergunta');
+  await p.goto(`${BASE}#/`); await p.locator('.entrada h1').waitFor();
+  await p.locator('.topo-acoes .botao-icone[aria-label="Ajustes"]').click(); await p.locator('dialog.ajustes').waitFor();
+  await foto('17-ajustes');
   if (erros.length) console.log(nome, 'erros:', erros);
   await ctx.close();
 }

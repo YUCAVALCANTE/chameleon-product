@@ -3,10 +3,10 @@
 // → transferir (caso novo) → a regra para o caderno → resultado. O camaleão muda de pele com a etapa da decisão.
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar } from './ui.js';
+import { montarCena, linha } from './cena.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { camaleaoVivo } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
@@ -34,27 +34,44 @@ const FALA_QUADRO = {
 };
 const falaQuadro = ex => L(...(FALA_QUADRO[ex.ferramenta] || FALA_QUADRO.conta));
 
-// Bia (aprendiz) e Seu Joaquim (mentor) acompanham a folha: falas curtas que reagem ao momento e nunca entregam a resposta
-const TURMA = {
-  abertura: [['Esse caso parece um que eu vi semana passada.', 'This case looks like one I saw last week.'], ['Antes da solução, o problema. Leia com calma.', 'Before the solution, the problem. Read calmly.']],
-  ler: [['Eu leio o enunciado duas vezes antes de escolher.', 'I read the question twice before choosing.'], ['O que faria você mudar de ideia?', 'What would make you change your mind?']],
-  dica: [['A dica mostra por onde começar, não a resposta.', 'The hint shows where to start, not the answer.'], ['Com a dica ou sem ela, quem decide é você.', 'With or without the hint, you decide.']],
-  certo: [['Anotei no meu caderno de casos!', 'Into my casebook it goes!'], ['Bom. Agora diga em voz alta por quê.', 'Good. Now say out loud why.']],
-  erro: [['Eu também caí nessa da primeira vez.', 'I fell for that one the first time too.'], ['Errar aqui sai barato. Leia o retorno.', 'Mistakes are cheap here. Read the feedback.']],
-  regra: [['Vou copiar essa regra no meu caderno.', 'I\'m copying this rule into my notebook.'], ['Essa regra vale em qualquer estúdio.', 'This rule holds in any studio.']],
+// Bia (aprendiz) e Seu Joaquim (mentor): um balão só por estado. Quem fala muda com o momento; os outros dois
+// reagem só com a pose. As falas giram em listas (linha()), para a mesma frase não voltar na tela seguinte.
+const FALAS = {
+  erro: [['Eu também caí nessa da primeira vez.', 'I fell for that one the first time too.'], ['Ops. Essa me pegou semana passada.', 'Oops. That one got me last week.'], ['Errar aqui sai barato. Bora de novo?', 'Mistakes are cheap here. Again?']],
+  certo: [['Bom. Agora diga em voz alta por quê.', 'Good. Now say out loud why.'], ['Isso. Evidência antes de opinião.', 'Yes. Evidence before opinion.'], ['Certo. E o que faria você mudar de ideia?', 'Right. And what would change your mind?'], ['Exato. Guarde o porquê, não só a resposta.', 'Exactly. Keep the why, not just the answer.']],
+  regra: [['Vou copiar essa regra no meu caderno de casos.', 'I\'m copying this rule into my casebook.'], ['Anotada! Essa vale em qualquer estúdio.', 'Noted! This one holds in any studio.']],
 };
-function turma(classe) {
-  const fb = h('p', { class: 'turma-tx' }), fj = h('p', { class: 'turma-tx' });
-  const el = h('div', { class: `turma ${classe}` },
-    h('figure', { class: 'turma-bia' }, h('img', { src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Bia'), fb)),
-    h('figure', { class: 'turma-joaquim' }, h('img', { src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 }), h('figcaption', { class: 'turma-nota' }, h('span', { class: 'turma-quem' }, 'Seu Joaquim'), fj)));
-  return { el, dizer(k) { const [b, j] = TURMA[k] || TURMA.ler; fb.textContent = L(...b); fj.textContent = L(...j); el.dataset.momento = k; } };
-}
 // selo da etapa do método (a cor da etapa nunca muda por causa da resposta): explorar, testar, decidir
 const NOME_ETAPA = { explorar: ['explorar', 'explore'], testar: ['testar', 'test'], decidir: ['decidir', 'decide'] };
-const etapaSelo = e => h('p', { class: `etapa-selo etapa-${e}` },
+export const etapaSelo = e => h('p', { class: `etapa-selo etapa-${e}` },
   h('span', { class: 'es-ic', 'aria-hidden': 'true' }, e === 'testar' ? [h('i', {}, 'A'), h('i', {}, 'B')] : h('i', {}, e === 'explorar' ? '?' : '✓')),
   h('span', {}, `${L('Etapa', 'Stage')}: ${L(...NOME_ETAPA[e])}`));
+
+// a ideia da lição em blocos curtos: até três cartões numerados (frases agrupadas; as listas viram um cartão próprio)
+export function blocosIdeia(o) {
+  const linhas = String(tx(o)).split('\n').map(x => x.trim()).filter(Boolean);
+  const blocos = [];
+  let lista = null;
+  for (const ln of linhas) {
+    if (/^- /.test(ln)) { if (!lista) blocos.push(lista = { lista: [] }); lista.lista.push(ln.slice(2)); continue; }
+    lista = null;
+    const frases = ln.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [ln];
+    for (const f of frases) blocos.push({ texto: f.trim() });
+  }
+  // junta frases soltas em no máximo três cartões de texto
+  const nTextos = blocos.filter(b => b.texto).length;
+  const porGrupo = Math.ceil(nTextos / Math.min(3, nTextos || 1));
+  const grupos = [];
+  let g = null, n = 0;
+  for (const b of blocos) {
+    if (b.lista) { grupos.push(b); g = null; n = 0; continue; }
+    if (!g || n >= porGrupo) { grupos.push(g = { texto: '' }); n = 0; }
+    g.texto += (g.texto ? ' ' : '') + b.texto; n++;
+  }
+  return h('ol', { class: 'ideia-blocos' }, grupos.slice(0, 5).map((b, i) => h('li', { class: `ideia-bloco ib-${i % 3}` },
+    h('span', { class: 'ib-n', 'aria-hidden': 'true' }, String(i + 1)),
+    b.lista ? h('ul', { class: 'lista-ideia' }, b.lista.map(x => rico(x, 'li'))) : rico(b.texto, 'p'))));
+}
 
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
@@ -70,20 +87,12 @@ export function telaMissao(C, raiz, id) {
   let xpGanho = 0;
   const F = abrirFoco(raiz, { mundo: mi.mundo });
   const largo = matchMedia('(min-width: 1021px)');
-  // no computador ele olha para a folha (galho preso na borda direita do quadro); no celular, galho na borda esquerda
-  const vivo = camaleaoVivo({ classe: 'no-palco', espelho: largo.matches });
-  largo.addEventListener?.('change', e => vivo.orientar(e.matches));
-  const tA = turma('turma-lado'), tB = turma('turma-pe');
-  const conversa = k => { tA.dizer(k); tB.dizer(k); };
+  const cena = montarCena(F, { estado: 'explorar', bia: 'le', joaquim: mi.desafio ? 'aponta' : 'neutro' });
+  const { vivo, etiquetas } = cena;
   const reagir = tipo => vivo.reagir(tipo);
-  const balao = h('div', { class: 'balao', role: 'status' });
-  // ao lado: as palavras do caso (post-its) e, embaixo delas, o Chameleon no galho com o balão.
-  // Bia e Seu Joaquim falam dentro da folha, com o retrato ao lado da fala, quando o caso é deles.
-  const etiquetas = h('div', { class: 'etiquetas', role: 'region', tabindex: '0', 'aria-label': L('Palavras do caso', 'Words in this case') });
-  // só as palavras da etapa atual (as que aparecem no enunciado, nas opções ou na ficha); duas à vista e o resto num "+N".
-  // No celular a lista vira uma barra recolhida "Palavras do caso · N", que abre ao toque.
+  // as palavras do caso: só as da etapa atual (as que aparecem no enunciado, nas opções ou na ficha). A primeira
+  // fica inteira à vista; as outras, num "+N palavras" que abre por cima, sem empurrar nem cortar nada.
   const textoDe = ex => { try { return JSON.stringify(ex).toLowerCase(); } catch { return ''; } };
-  // raízes de 5 letras das palavras de um termo; palavras genéricas (teste, código, baseado) não ligam um termo a uma etapa
   const GENERICAS = new Set(['produ', 'clien', 'custo', 'usuar', 'users']);
   const raiz4 = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(p => p.length > 3).map(p => p.slice(0, 5)).filter(p => !GENERICAS.has(p));
   const notaTermos = (mostrar, ex) => {
@@ -94,71 +103,45 @@ export function telaMissao(C, raiz, id) {
     if (ex) {
       const alvo = textoDe(ex).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       lista = todos.filter(tm => { const r = raiz4(tx(tm.t)); return r.length && r.every(p => alvo.includes(p)); });
-      // nenhum termo inteiro na etapa: vale o que tem ao menos uma palavra dela ("valor-limite" numa pergunta sobre fronteiras e valores)
       if (!lista.length) lista = todos.filter(tm => raiz4(tx(tm.t)).some(p => alvo.includes(p)));
-      if (!lista.length && ex.tipo === 'quadro') lista = todos; // no quadro as palavras do caso servem à mesa inteira
+      if (!lista.length && ex.tipo === 'quadro') lista = todos;
       if (!lista.length) return;
     }
     const ficha = tm => h('div', { class: 'etiqueta' }, h('dt', {}, tx(tm.t)), h('dd', {}, rico(tm.d, 'span')));
-    const vistas = lista.slice(0, 2), resto = lista.slice(2);
-    const corpo = h('div', { class: 'nota-corpo' }, h('dl', { class: 'nota-termos' }, vistas.map(ficha)),
-      resto.length ? h('details', { class: 'nota-mais' }, h('summary', {}, `+${resto.length} ${L(resto.length > 1 ? 'palavras' : 'palavra', resto.length > 1 ? 'words' : 'word')}`), h('dl', { class: 'nota-termos' }, resto.map(ficha))) : null);
-    const caixa = h('details', { class: 'nota-pal' }, h('summary', { class: 'nota-tit aba-papel' }, L('Palavras do caso', 'Words in this case'), h('span', { class: 'nota-n' }, ` · ${lista.length}`)), corpo);
-    if (!matchMedia('(max-width: 1020px)').matches) { caixa.open = true; etiquetas.append(caixa); return; }
-    // no celular a barra recolhida fica no pé da folha, como na arte aprovada (a folha é montada logo depois desta chamada)
-    caixa.classList.add('no-pe');
-    queueMicrotask(() => { if (F.corpo.isConnected) F.corpo.append(caixa); });
+    const resto = lista.slice(1);
+    etiquetas.append(h('section', { class: 'nota-pal', 'aria-label': L('Palavras do caso', 'Words in this case') },
+      h('p', { class: 'nota-tit' }, L('Palavras do caso', 'Words in this case')),
+      h('dl', { class: 'nota-termos' }, ficha(lista[0])),
+      resto.length ? h('details', { class: 'nota-mais' }, h('summary', {}, `+${resto.length} ${L(resto.length > 1 ? 'palavras' : 'palavra', resto.length > 1 ? 'words' : 'word')}`), h('dl', { class: 'nota-termos' }, resto.map(ficha))) : null));
   };
-  const base = h('div', { class: 'lado-base' }, balao, vivo.el);
-  const bocaNoBalao = () => { const b = vivo.boca(); if (b) { base.style.setProperty('--boca-x', `${b[0]}%`); base.style.setProperty('--boca-y', `${b[1]}%`); } };
-  vivo.el.addEventListener('pose', bocaNoBalao); bocaNoBalao();
-  F.lado.append(etiquetas, base, tA.el);
-  let conferirAtual = null;
   ev('licao_inicio', { licao: id });
 
-  // a mesma trilha em todas as telas da missão: mundo, missão e, nos desafios, a marca de desafio
-  // fora da abertura (onde o título da missão já é o h1), a trilha leva o nome da missão: é o mesmo das aulas e da tela do mundo
-  // linha de contexto em pedaços que não quebram por dentro: no celular o nome da missão desce para uma linha só dele
+  // a trilha do lugar: mundo e missão (no computador, também o nome da missão; no celular fica curta, numa linha)
   const nb = x => x.replace(/ /g, '\u00a0');
   const kicker = (comTitulo = true) => h('p', { class: 'kicker kicker-missao' },
-    h('span', { class: 'kk' }, nb(t('mundo', { n: String(mundo.numero).padStart(2, '0') })), h('span', { class: 'kk-nome' }, nb(` · ${nomeMundo(mundo.numero)}`))), ' ',
-    h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, '· '), h('span', { class: 'kk' }, nb(`${L('missão', 'mission')} ${posNoMundo}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`)),
-    comTitulo ? h('span', { class: 'kk-tit' }, h('span', { class: 'kk-sep', 'aria-hidden': 'true' }, ' · '), tx(mi.titulo)) : null);
-  // o balão sai da boca do Chameleon; a dica é outro objeto: um bilhete de papel salmão que ele estende, com o rótulo "Dica"
-  const dizer = (txt, { dica = false, titulo = null } = {}) => {
-    base.classList.remove('sem-fala'); balao.classList.toggle('dica', dica);
-    limpar(balao).append(dica ? h('p', { class: 'balao-tit' }, titulo || L('Dica do Chameleon', 'Chameleon\'s hint')) : null, typeof txt === 'string' ? h('p', {}, txt) : rico(txt));
-    mostrarBalao();
-  };
-  const calar = () => { limpar(balao); base.classList.add('sem-fala'); };
-  // no celular o Chameleon fica preso embaixo; ao rolar a página o balão recolhe para não cobrir o texto,
-  // e volta quando ele tem algo novo a dizer (ou quando você toca nele)
-  let rolagem = scrollY, rolandoSozinho = 0;
-  // no celular o balão fica por cima da página: fala o tempo de ler e recolhe sozinho (tocar no Chameleon mostra de novo)
-  const celular = matchMedia('(max-width: 760px)');
-  let recolher = null;
-  function mostrarBalao() {
-    base.classList.remove('recolhido'); rolagem = scrollY;
-    clearTimeout(recolher);
-    if (!celular.matches) return;
-    const letras = balao.textContent.length;
-    recolher = setTimeout(() => base.classList.add('recolhido'), Math.min(14000, Math.max(4500, 1500 + letras * 55)));
-  }
-  balao.addEventListener('pointerdown', () => clearTimeout(recolher));
-  const aoRolar = () => {
-    if (!base.isConnected) { removeEventListener('scroll', aoRolar); return; }
-    if (Date.now() < rolandoSozinho) { rolagem = scrollY; return; }   // a rolagem foi do próprio jogo, não sua
-    if (Math.abs(scrollY - rolagem) > 60) base.classList.add('recolhido');
-  };
-  addEventListener('scroll', aoRolar, { passive: true });
-  vivo.el.addEventListener('click', mostrarBalao);
+    h('span', { class: 'kk' }, nb(t('mundo', { n: String(mundo.numero).padStart(2, '0') }))),
+    h('span', { class: 'kk-nome' }, `\u00a0·\u00a0${nb(nomeMundo(mundo.numero))}`),
+    h('span', { class: 'kk' }, `\u00a0·\u00a0${nb(`${L('missão', 'mission')} ${posNoMundo}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`)}`),
+    comTitulo ? h('span', { class: 'kk-tit' }, `\u00a0·\u00a0${tx(mi.titulo)}`) : null);
+  const dizer = (txt, op) => cena.falar('chameleon', txt, op);
   const botao = (rot, cls, fn, attrs = {}) => h('button', { type: 'button', class: `btn ${cls || ''}`, onclick: fn, ...attrs }, rot);
+  const fecharRetorno = () => { limpar(F.retorno); F.piso.classList.remove('com-retorno'); };
+  // o bilhete de retorno sobe da mesa; a opção escolhida rola para ficar à vista logo acima dele
+  const abrirRetorno = (el, alvo) => {
+    limpar(F.retorno).append(el); F.piso.classList.add('com-retorno');
+    if (alvo) requestAnimationFrame(() => requestAnimationFrame(() => {
+      const r = alvo.getBoundingClientRect(), topoMesa = F.piso.getBoundingClientRect().top;
+      const topoTela = (document.querySelector('.foco-topo')?.getBoundingClientRect().bottom || 0) + 8;
+      if (r.bottom > topoMesa - 12) scrollBy({ top: Math.min(r.bottom - topoMesa + 20, r.top - topoTela), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+  };
 
   function ir(n) {
     passo = n;
     E.salvarPasso(id, Math.min(passo, total - 1));
     F.progresso(passo / total, { atual: passo + 1, total });
     som.pagina();
+    fecharRetorno();
     const p = passos[passo];
     F.pedirConfirmacao(p !== 'abertura');
     if (p === 'abertura') return abertura();
@@ -169,117 +152,157 @@ export function telaMissao(C, raiz, id) {
   function focarTitulo() { const t1 = F.corpo.querySelector('h1'); if (t1) { t1.focus({ preventScroll: true }); scrollTo({ top: 0 }); } }
 
   function abertura() {
-    limpar(F.corpo).append(
-      h('div', { class: 'cab-folha' }, kicker(false), etapaSelo('explorar')),
-      h('h1', { tabindex: '-1' }, tx(mi.titulo)),
+    // no celular, o caso, a ideia e as palavras viram abas: cada uma cabe na tela sem rolar
+    const abas = [['caso', L('O caso', 'The case')], ['ideia', t('ideia')], ...(mi.termos?.length ? [['termos', L('Palavras', 'Words')]] : [])];
+    const paineis = {};
+    const lista = h('div', { class: 'abas', role: 'tablist', 'aria-label': L('Partes da lição', 'Lesson parts') });
+    const mostrar = k => {
+      for (const [id2] of abas) {
+        const ativo = id2 === k;
+        lista.querySelector(`[data-aba="${id2}"]`).setAttribute('aria-selected', String(ativo));
+        lista.querySelector(`[data-aba="${id2}"]`).tabIndex = ativo ? 0 : -1;
+        paineis[id2].classList.toggle('aba-ativa', ativo);
+      }
+    };
+    abas.forEach(([k, rot], i) => lista.append(h('button', { type: 'button', role: 'tab', id: `aba-${k}`, 'data-aba': k, 'aria-controls': `painel-${k}`, onclick: () => mostrar(k),
+      onkeydown: e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const j = (i + (e.key === 'ArrowRight' ? 1 : abas.length - 1)) % abas.length; mostrar(abas[j][0]); lista.children[j].focus(); } } }, rot)));
+    paineis.caso = h('section', { class: 'painel painel-caso', role: 'tabpanel', id: 'painel-caso', 'aria-labelledby': 'aba-caso' },
       fala(mi.quem || 'chameleon', rico(mi.abertura)),
       mi.desafio && mi.quem !== 'joaquim' ? fala('joaquim', L('Desafio do ato. Antes de começar, uma pergunta minha: como você vai saber que deu certo? Daqui eu só observo e questiono o resultado.', 'Act challenge. Before you start, one question from me: how will you know it worked? From here I only watch and question the result.')) : null,
-      mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
-      h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)),
-      // no celular a coluna do lado fica embaixo: lá as palavras do caso também aparecem dentro da folha
-      mi.termos?.length ? h('section', { class: 'termos so-cel' }, h('h2', {}, t('termos')),
-        h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null, tB.el);
-    // no computador as palavras do caso ficam na coluna do lado, como nas perguntas, e o Chameleon aponta para elas
+      mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null);
+    paineis.ideia = h('section', { class: 'painel painel-ideia ideia', role: 'tabpanel', id: 'painel-ideia', 'aria-labelledby': 'aba-ideia' }, h('h2', {}, t('ideia')), blocosIdeia(mi.ideia));
+    if (mi.termos?.length) paineis.termos = h('section', { class: 'painel painel-termos termos', role: 'tabpanel', id: 'painel-termos', 'aria-labelledby': 'aba-termos' }, h('h2', {}, t('termos')),
+      h('dl', {}, mi.termos.map(x => h('div', { class: 'termo' }, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span'))))));
+    limpar(F.corpo).append(
+      h('div', { class: 'cab-folha' }, kicker(false), etapaSelo('explorar')),
+      h('h1', { tabindex: '-1', class: 'tit-licao' }, tx(mi.titulo)),
+      lista, h('div', { class: 'paineis' }, Object.values(paineis)));
+    mostrar('caso');
     notaTermos(largo.matches);
-    vivo.estado('explorar'); vivo.reagir(null); conversa('abertura');
-    dizer(retomou && passo === 0 ? t('retomando') : largo.matches && mi.termos?.length ? L('As palavras novas do caso estão aqui em cima. Quando terminar de ler, comece.', 'The case\'s new words are up here. When you finish reading, start.') : L('Quando terminar de ler, comece.', 'When you finish reading, start.'));
+    cena.poses({ etapa: 'explorar', cam: null, bia: 'le', joaquim: mi.desafio ? 'aponta' : 'neutro' });
+    dizer(retomou && passo === 0 ? t('retomando') : L('Leia o caso com calma. Quando terminar, comece.', 'Read the case calmly. When you finish, start.'));
     limpar(F.botoes).append(botao(t('comecarMissao'), 'ouro', () => ir(1)));
     focarTitulo();
   }
 
   function exercicio(ex, transf, indice) {
     notaTermos(true, ex);
-    reagir(null);
-    vivo.estado('testar'); conversa('ler');
+    cena.poses({ etapa: 'testar', cam: null, bia: 'neutra', joaquim: 'neutro' });
     const x = montarExercicio(ex);
-    const retorno = h('div', { class: 'retorno', hidden: true });
-    let pista = 0, demo = false, resolvido = false, certeza = null;
+    let pista = 0, demo = false, resolvido = false, certeza = null, errou = false;
     const npistas = (ex.pistas || []).length;
-    // a pergunta de certeza vale para todo exercício, inclusive os quadros: prever antes de conferir é parte do ciclo
-    const certezaEl = true ? h('fieldset', { class: 'certeza' }, h('legend', {}, t('certeza')),
-      ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', {}, t(`certeza${n}`))); })) : null;
+    const escolhaSimples = ex.tipo === 'escolha' || ex.tipo === 'multipla';
+    // prever antes de conferir: a certeza vale para todo exercício, inclusive os quadros
+    const certezaEl = h('fieldset', { class: 'certeza' }, h('legend', {}, L('Quanta certeza você tem?', 'How sure are you?')),
+      ...[1, 2, 3].map(n => { const idc = `cz-${n}`; const r = h('input', { type: 'radio', name: 'certeza', id: idc, value: String(n), class: 'visualmente-oculto', onchange: () => { certeza = n; } }); return h('label', { for: idc, class: 'cz' }, r, h('span', { class: 'cz-marca', 'aria-hidden': 'true' }), h('span', {}, t(`certeza${n}`))); }));
     limpar(F.corpo).append(
       h('div', { class: 'cab-folha' }, transf ? h('p', { class: 'kicker kicker-missao' }, t('casoNovo')) : kicker(), etapaSelo('testar')),
       rico(ex.enunciado, 'h1', { tabindex: '-1' }),
       transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null,
       (ex.contexto || []).map(contexto),
-      x.el, certezaEl, retorno, tB.el);
+      x.el, certezaEl);
     dizer(ex.fala || (transf ? L('Caso novo. Mesma ideia, outro lugar.', 'New case. Same idea, different place.') : ex.tipo === 'quadro' ? falaQuadro(ex) : (ex.tipo === 'numero' ? L('Faça a conta no papel antes de digitar. Vírgula ou ponto, tanto faz.', 'Work it out on paper before typing. Comma or point, either works.') : ex.tipo === 'ordenar' ? L('Pense na ordem em que as coisas acontecem de verdade.', 'Think about the order things really happen in.') : ex.tipo === 'classificar' ? L('Um item de cada vez: em que gaveta ele cabe?', 'One item at a time: which drawer does it fit?') : L('Escolha com calma; dá para tentar de novo.', 'Take your time; you can try again.'))));
 
-    const bDica = botao(t('pedirDica'), 'couro dica-btn', () => {
+    const rotDica = () => (pista < npistas ? (npistas > 1 ? `${t('pedirDica')} ${pista + 1}/${npistas}` : t('pedirDica')) : t('exemplo'));
+    const darDica = (auto = false) => {
       if (pista < npistas) {
         pista++;
         dizer(ex.pistas[pista - 1], { dica: true, titulo: npistas > 1 ? `${L('Dica', 'Hint')} ${pista}/${npistas}` : null });
-        bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
         bDica.setAttribute('aria-expanded', 'true');
-        reagir('fala'); conversa('dica');
+        if (!auto) cena.poses({ cam: 'dica', joaquim: 'pensa' });
       } else {
         demo = true;
         dizer(ex.explica, { dica: true, titulo: t('exemplo') });
         bDica.disabled = true;
+        cena.poses({ cam: 'dica' });
       }
-      anunciar(balao.textContent);
-    }, { 'aria-expanded': 'false' });
-    const bVer = botao(t('verificar'), 'ouro', conferir);
-    limpar(F.botoes).append(bDica, bVer);
+      bDica.textContent = rotDica();
+      anunciar(cena.balao.textContent);
+    };
+    const bDica = botao(rotDica(), 'couro dica-btn', () => darDica(), { 'aria-expanded': 'false' });
+    const bVer = botao(t('verificar'), 'ouro', () => (errou && escolhaSimples ? tentarDeNovo() : conferir()));
+    // "Verificar" só acende depois de escolher (nas perguntas de escolher); nos quadros, o aviso diz o que falta
+    const pronto = () => !escolhaSimples || !!x.el.querySelector('input:checked');
+    const atualizar = () => { if (!errou) bVer.disabled = !pronto(); };
+    // mexer na resposta depois de um erro volta ao "Verificar" (e recolhe o bilhete de retorno)
+    const mexeu = () => {
+      if (resolvido) return;
+      if (errou || F.piso.classList.contains('com-retorno')) { errou = false; bVer.textContent = t('verificar'); fecharRetorno(); certezaEl.hidden = false; cena.poses({ cam: null, bia: 'neutra' }); }
+      atualizar();
+    };
+    x.el.addEventListener('change', mexeu); x.el.addEventListener('input', mexeu);
+    limpar(F.botoes).append(npistas ? bDica : null, bVer);
+    atualizar();
     focarTitulo();
+
+    function tentarDeNovo() {
+      errou = false;
+      x.el.querySelectorAll('input:checked').forEach(i => { i.checked = false; });
+      x.el.querySelectorAll('.ficha').forEach(lb => { lb.dataset.res = ''; const sr = lb.querySelector('.selo-res'); if (sr) sr.textContent = ''; });
+      fecharRetorno();
+      certezaEl.hidden = false;
+      bVer.textContent = t('verificar');
+      atualizar();
+      cena.poses({ cam: null, bia: 'neutra', joaquim: 'neutro' });
+      x.el.querySelector('input')?.focus();
+    }
 
     function conferir() {
       if (resolvido) return;
       const r = x.conferir();
-      retorno.hidden = false;
-      if (r.vazio) { limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.vazio)); retorno.className = 'retorno aviso'; retorno.setAttribute('role', 'status'); anunciar(r.vazio); return; }
+      const retorno = h('div', { class: 'retorno' });
+      if (r.vazio) { retorno.className = 'retorno aviso'; retorno.setAttribute('role', 'status'); retorno.append(h('p', { class: 'retorno-tit' }, r.vazio)); abrirRetorno(retorno); anunciar(r.vazio); return; }
       const chave = `${id}.${transf ? 'T' : indice + 1}`;
       ev('resposta', { licao: id, exercicio: chave, acertou: !!r.ok, detalhe: r.detalhe });
       if (certeza) E.registrarPrevisao(id, transf ? 'transf' : indice, { certeza, acertou: !!r.ok });
+      certezaEl.hidden = true; // depois de verificar, o seletor sai; o bilhete mostra só o valor escolhido
+      const suaCerteza = certeza ? h('p', { class: 'sua-certeza' }, `${L('Sua certeza', 'Your confidence')}: ${t(`certeza${certeza}`)}`) : null;
       if (r.ok) {
         resolvido = true;
         x.travar();
-        // depois de acertar, a certeza fica marcada e travada; se a pessoa não escolheu, o bloco sai
-        if (certezaEl) { if (certeza) certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
         E.registrarEtapa(id, indice, { pista, demo, transf });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok'; retorno.setAttribute('role', 'status');
-        limpar(retorno).append(camRetorno('feliz'),
+        retorno.append(...[
           h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓'), t('certo')),
-          certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
-          r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica, { class: 'explica' }));
-        dizer(ex.falaOk || (ex.tipo === 'quadro' ? L('As contas fecham. Com elas na mesa, dá para decidir.', 'The numbers add up. With them on the desk, we can decide.') : L('Isso. Com essa evidência, dá para decidir.', 'Yes. With that evidence, we can decide.')));
-        reagir('feliz'); som.certo(); conversa('certo');
+          suaCerteza, certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null,
+          h('div', { class: 'retorno-tx' }, r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica, { class: 'explica' }))].filter(Boolean));
+        abrirRetorno(retorno, x.el.querySelector('input:checked')?.closest('label') || x.el);
+        // a comemoração: o Chameleon pula, a Bia ergue as mãos, o Seu Joaquim abre a asa e diz uma frase só dele
+        cena.poses({ cam: 'acerto', bia: 'feliz', joaquim: 'aprova' });
+        cena.falar('joaquim', linha(FALAS.certo, 'certo'));
+        cena.festa(18);
+        som.certo();
         limpar(F.botoes).append(botao(t('seguir'), 'ouro', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus();
-        mostrarRetorno(retorno);
         anunciar(`${t('certo')} ${retorno.textContent}`);
       } else {
         if (r.porque || r.msg) E.registrarErro(id, r.detalhe || '');
+        errou = true;
         retorno.className = 'retorno nao'; retorno.setAttribute('role', 'alert');
-        limpar(retorno).append(camRetorno('pensa'), h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '?'), r.quase ? t('quase') : t('ainda')),
-          certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
-          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null,
-          h('p', { class: 'small' }, L('Ajuste e verifique de novo, ou peça uma dica.', 'Adjust and check again, or get a hint.')));
-        reagir('pensa'); som.erro(); conversa('erro');
-        mostrarRetorno(retorno);
-        if (!(pista === 0 && npistas)) dizer(L('Hum, ainda não fecha. Releia o retorno e tente de novo.', 'Hmm, it doesn\'t add up yet. Read the feedback and try again.'));
-        if (pista === 0 && npistas) dizer(ex.pistas[0], { dica: true }), pista = 1, bDica.setAttribute('aria-expanded', 'true'), bDica.textContent = pista < npistas ? `${t('pedirDica')} (${pista + 1}/${npistas + 1})` : t('exemplo');
+        retorno.append(...[h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '?'), r.quase ? t('quase') : t('ainda')),
+          suaCerteza, certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
+          h('div', { class: 'retorno-tx' }, r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null),
+          h('p', { class: 'small' }, escolhaSimples ? L('Toque em “Tentar de novo” ou escolha outra opção.', 'Tap “Try again” or pick another option.') : L('Ajuste a casa marcada e verifique de novo, ou peça uma dica.', 'Fix the marked box and check again, or get a hint.'))].filter(Boolean));
+        abrirRetorno(retorno, x.el.querySelector('input:checked')?.closest('label') || x.el.querySelector('.q-errado') || x.el);
+        cena.poses({ cam: 'erro', bia: 'ops', joaquim: 'pensa' });
+        som.erro();
+        // um balão só: com dica disponível, o Chameleon dá a primeira sozinho; sem dica, quem fala é a Bia
+        if (pista === 0 && npistas) darDica(true);
+        else cena.falar('bia', linha(FALAS.erro, 'erro'));
+        if (escolhaSimples) { bVer.textContent = L('Tentar de novo', 'Try again'); bVer.disabled = false; }
       }
     }
   }
 
-  // no celular o retorno fica longe do Chameleon do alto da folha: ele aparece de novo, pequeno, no galho preso ao bilhete
-  const camRetorno = pose => h('img', { class: 'retorno-cam', src: `img/arte/cam-${pose}-turquesa-e.webp`, alt: '', width: 760, height: 352, 'aria-hidden': 'true' });
-  // no celular, o retorno e o Chameleon ficam abaixo da pergunta: rola até eles, acima do piso de botões
-  function mostrarRetorno(el) {
-    rolandoSozinho = Date.now() + 900;
-    el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
   function regra() {
     limpar(F.corpo).append(h('div', { class: 'cab-folha' }, kicker(), etapaSelo('decidir')), h('h1', { tabindex: '-1' }, t('regraDiario')),
-      h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })), tB.el);
-    dizer(L('Essa vai para o caderno de conceitos. Você vai precisar dela.', 'This one goes in the concept notebook. You\'ll need it.'));
-    vivo.estado('decidir'); reagir('feliz'); conversa('regra');
+      h('div', { class: 'lamina-regra' }, h('p', { class: 'lr-tit' }, tx(mi.titulo)), rico(mi.regra, 'p', { class: 'lr-regra' })));
+    notaTermos(false);
+    cena.poses({ etapa: 'decidir', cam: null, bia: 'le', joaquim: 'neutro' });
+    cena.falar('bia', linha(FALAS.regra, 'regra'));
     limpar(F.botoes).append(botao(L('Anotar e concluir', 'Write it down and finish'), 'ouro', concluir));
     focarTitulo();
   }
@@ -288,6 +311,7 @@ export function telaMissao(C, raiz, id) {
     const primeira = !E.estado().missoes[id]?.concluida;
     E.concluirMissao(id);
     F.pedirConfirmacao(false);
+    fecharRetorno();
     if (primeira) { xpGanho += XP_MISSAO; E.ganharXp(XP_MISSAO); }
     ev('licao_fim', { licao: id });
     F.progresso(1, { atual: total, total, fim: true });
@@ -297,38 +321,42 @@ export function telaMissao(C, raiz, id) {
     const idx = C.ordem.indexOf(id);
     const prox = C.ordem[idx + 1];
     const projetoAberto = !prox && C.projeto;
-    // o cartão do mundo no quadro: carimbado quando as três missões estão feitas (a Bia comemora na turma); senão "n/3"
     const feitasMundo = mundo.missoes.filter(m => E.estado().missoes[m]?.concluida).length;
     const mundoFeito = feitasMundo === mundo.missoes.length;
     const nn = String(mundo.numero).padStart(2, '0');
-    const fichaDoMundo = () => h('div', { class: `vitoria${mundoFeito ? '' : ' meio'}` },
-      h('div', { class: `cartao-mundo ganho${mundoFeito ? ' carimbado' : ''}` },
-        h('span', { class: 'cm-n' }, nn), h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }), h('span', { class: 'cm-nome' }, nomeMundo(mundo.numero)),
-        h('span', { class: 'cm-cont' }, mundoFeito ? L('completo', 'complete') : `${feitasMundo}/${mundo.missoes.length}`),
-        mundoFeito ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('decidido', 'decided')) : null),
-      h('p', { class: 'vitoria-tx' }, mundoFeito ? L(`Mundo ${nn} completo: as três missões estão no caderno.`, `World ${nn} complete: all three missions are in the notebook.`) : L(`Mundo ${nn}: ${feitasMundo} de ${mundo.missoes.length} missões. Faltam ${mundo.missoes.length - feitasMundo} para o carimbo.`, `World ${nn}: ${feitasMundo} of ${mundo.missoes.length} missions. ${mundo.missoes.length - feitasMundo} more for the stamp.`)));
-    limpar(etiquetas); // no fim da missão as palavras do caso já não servem: sobra o Chameleon comemorando
-    limpar(F.corpo).append(h('div', { class: 'fim' },
-      h('p', { class: 'kicker' }, tx(mi.titulo)),
-      h('h1', { tabindex: '-1' }, t('fimTitulo')),
-      h('div', { class: 'fim-mesa' },
-        fichaDoMundo(),
-        // o recibo da missão: um canhoto de papel com o XP, a marca e o que ela quer dizer
-        h('div', { class: 'fim-recibo' },
-          h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')),
-          h('p', { class: 'fim-nivel' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), ' ', t('fimNivel', { n: t(`nivel${d}`) })),
-          h('p', { class: 'small' }, t(`nivelExp${d}`)))),
+    const mp = prox ? C.mundos.find(w => w.missoes.includes(prox)) : null;
+    // o canhoto: XP e marca primeiro (no celular é o que aparece de cara)
+    const recibo = h('div', { class: 'fim-recibo' },
+      h('p', { class: 'fim-recibo-tit' }, L('Canhoto da missão', 'Mission stub')),
+      h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo', 'No new XP')),
+      h('p', { class: 'fim-estrelas-linha' }, h('span', { class: 'fim-estrelas', 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, L(`marca ${d} de 3`, `mark ${d} of 3`))),
+      h('p', { class: 'fim-nivel' }, t('fimNivel', { n: t(`nivel${d}`) })));
+    const cartao = h('div', { class: `cartao-mundo ganho${mundoFeito ? ' carimbado' : ''}` },
+      h('span', { class: 'cm-n' }, nn), h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }), h('span', { class: 'cm-nome' }, nomeMundo(mundo.numero)),
+      h('span', { class: 'cm-cont' }, L(`${feitasMundo} de ${mundo.missoes.length} missões`, `${feitasMundo} of ${mundo.missoes.length} missions`)),
+      h('span', { class: 'cm-pontos', 'aria-hidden': 'true' }, mundo.missoes.map(m => h('i', { class: E.estado().missoes[m]?.concluida ? 'feito' : '' }))),
+      mundoFeito ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('decidido', 'decided')) : null);
+    limpar(etiquetas);
+    const titulo = mundoFeito ? L(`Mundo ${nn} concluído`, `World ${nn} complete`) : t('fimTitulo');
+    limpar(F.corpo).append(h('div', { class: `fim${mundoFeito ? ' fim-mundo' : ''}` },
+      h('p', { class: 'kicker' }, mundoFeito ? `${nomeMundo(mundo.numero)} · ${L('três missões no caderno', 'three missions in the notebook')}` : tx(mi.titulo)),
+      h('h1', { tabindex: '-1' }, titulo),
+      h('div', { class: 'fim-mesa' }, recibo, cartao),
+      // o balão já diz para onde ir; aqui fica o que o mundo deixou: as regras no caderno
+      mundoFeito ? h('p', { class: 'fim-prox' }, h('a', { href: '#/diario' }, L(`As ${mundo.missoes.length} regras de ${nomeMundo(mundo.numero)} estão no caderno`, `The ${mundo.missoes.length} rules from ${nomeMundo(mundo.numero)} are in the notebook`), h('span', { 'aria-hidden': 'true' }, ' →'))) : null,
       avisoNovas(novas)));
-    const falaFim = mundoFeito ? (prox ? (() => { const mp = C.mundos.find(w => w.missoes.includes(prox)); const np = String(mp.numero).padStart(2, '0'); return L(`Mundo ${nn} fechado. A próxima pista está no Mundo ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `World ${nn} closed. The next clue is in World ${np}, ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`); })() : L('Os 12 mundos estão carimbados. O projeto final está aberto: a decisão do Estúdio Furta-Cor.', 'All 12 worlds are stamped. The final project is open: the Studio Furta-Cor decision.')) : L('Ainda há missão neste mundo antes do carimbo do cartão.', 'There\'s still a mission in this world before the card gets its stamp.');
+    const falaFim = mundoFeito ? (prox ? L(`Carimbado! A próxima pista está em ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`, `Stamped! The next clue is in ${nomeMundo(mp.numero)}: “${tx(C.missoes[prox].titulo)}”.`)
+      : L('Os 12 mundos estão carimbados. O projeto final está aberto.', 'All 12 worlds are stamped. The final project is open.'))
+      : L(`Mais uma no caderno. Falta${mundo.missoes.length - feitasMundo > 1 ? 'm' : ''} ${mundo.missoes.length - feitasMundo} para o carimbo.`, `One more in the notebook. ${mundo.missoes.length - feitasMundo} to go for the stamp.`);
+    // a festa: os três bichos comemoram (no fim do mundo, com mais confete)
+    cena.poses({ etapa: 'decidir', cam: 'festa', bia: 'feliz', joaquim: 'aprova' });
     dizer(falaFim);
-    // no celular o camaleão não aparece no fim (a tela cabe inteira): a fala dele vira uma linha da própria folha
-    F.corpo.querySelector('.fim').append(h('p', { class: 'fim-prox' }, h('b', {}, 'Chameleon: '), falaFim));
-    vivo.estado('decidir'); reagir('festa'); conversa('certo');
+    cena.festa(mundoFeito ? 40 : 20);
     limpar(F.botoes).append(
       botao(t('paraEstante'), 'couro', () => { location.hash = '#/'; }),
-      prox ? botao(t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
+      prox ? botao(mundoFeito ? L('Próximo mundo', 'Next world') : t('proxima'), 'ouro', () => { location.hash = `#/missao/${prox}`; }) : projetoAberto ? botao(t('projeto'), 'ouro', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo();
-    anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
+    anunciar(`${titulo}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
   }
 
   ir(passo);

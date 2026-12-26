@@ -1,7 +1,7 @@
 // Chameleon.product: abertura do jogo, rotas e telas do Estúdio Furta-Cor (início, quadro do estúdio, mundo, diário, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
-import { h, rico, anunciar, limpar, rodape } from './ui.js';
+import { h, s as svgEl, rico, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { camaleaoVivo, botaoPausa } from './mascote.js';
 import { icone } from './icones.js';
@@ -45,7 +45,7 @@ function abrirAjustes() {
     E.limparProgresso(); anunciar(t('apagado')); fechar(); rota();
   } }, t('apagar'));
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
-    h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
+    h('div', { class: 'aj-cab' }, h('img', { class: 'aj-retrato', src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 56, height: 56 }), h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
     alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
@@ -63,53 +63,57 @@ function trocarIdioma(l) {
 }
 
 // ---------- topo ----------
+// No celular: [‹ Code Fauna] [PT|EN] [⚙] [Entrar] (a marca sai para caber); no computador a marca fica no meio.
 function montarTopo() {
   limpar(topo).append(h('div', { class: 'topo-in' },
-    h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': t('voltarCf') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna')),
+    h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': t('voltarCf') }, h('span', { class: 'vt-seta', 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, 'Code Fauna')),
     h('a', { class: 'marca', href: '#/' }, 'Chameleon', h('b', {}, '.product')),
     h('nav', { class: 'topo-acoes', 'aria-label': L('Atalhos', 'Shortcuts') },
       h('div', { class: 'lang', role: 'group', 'aria-label': L('Idioma', 'Language') }, ['pt', 'en'].map(l => h('button', { type: 'button', lang: l, 'aria-pressed': String(getLang() === l), 'aria-label': l === 'pt' ? 'PT, Português' : 'EN, English', onclick: () => { if (getLang() !== l) trocarIdioma(l); } }, l.toUpperCase()))),
-      (() => { const o = getLang() === 'pt' ? 'en' : 'pt'; return h('button', { type: 'button', class: 'lang-troca', lang: o, 'aria-label': o === 'pt' ? 'PT, Português' : 'EN, English', onclick: () => trocarIdioma(o) }, o.toUpperCase()); })(),
       botaoPausa('no-topo'),
       h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: abrirAjustes }, icone('engrenagem')),
       botaoConta())));
 }
 
-// ---------- início: o cartão de entrada com o camaleão vivo, o quadro do estúdio, o placar e as gavetas ----------
+const nn2 = n => String(n).padStart(2, '0');
+const estreito = () => matchMedia('(max-width: 760px)').matches;
+
+// ---------- início: a capa (a cena do estúdio é o lugar), o quadro do estúdio, o placar e as gavetas ----------
 function telaInicio() {
   const st = E.estado();
   const prox = proximaMissao(C);
   const nv = E.nivel();
   const novo = !Object.keys(st.missoes).length;
   const proxDef = prox && C.missoes[prox];
+  const mProx = proxDef ? C.mundos[proxDef.mundo - 1] : null;
   // o camaleão vivo da capa é um recorte da própria cena, por cima do desenho: passa pelas três etapas devagar
   // (explorar, testar, decidir); parado com "reduzir movimento" ou com o botão de pausa
   const vivo = camaleaoVivo({ classe: 'na-entrada', cena: 'pc' });
   const vivoCel = camaleaoVivo({ classe: 'na-entrada-cel', cena: 'cel' });
   vivo.ciclar(); vivoCel.ciclar();
-  const acao = proxDef ? h('a', { class: 'btn ouro grande', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'))
-    : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande', href: '#/projeto' }, t('projeto'))
-      : h('a', { class: 'btn ouro grande', href: '#/certificado' }, t('certificado'));
+  // o botão principal: no celular vira a barra fixa embaixo, larga ("Continuar · Mundo 05"), e vale também no mapa
+  const acao = proxDef ? h('a', { class: 'btn ouro grande acao-capa', href: `#/missao/${prox}` }, novo ? t('comecar') : t('continuar'), novo ? null : h('span', { class: 'acao-mundo' }, ` · ${t('mundo', { n: nn2(mProx.numero) })}`))
+    : C.projeto && !st.missoes[C.projeto.id]?.concluida ? h('a', { class: 'btn ouro grande acao-capa', href: '#/projeto' }, t('projeto'))
+      : h('a', { class: 'btn ouro grande acao-capa', href: '#/certificado' }, t('certificado'));
   const entrada = h('section', { class: 'entrada', 'aria-labelledby': 'titulo' },
-    h('div', { class: 'entrada-cartao papel fita-2' },
-      h('p', { class: 'kicker' }, L('Gestão de produtos digitais · curso grátis', 'Digital product management · free course')),
-      h('h1', { id: 'titulo', tabindex: '-1' }, 'Chameleon', h('span', {}, '.product')),
-      h('p', { class: 'slogan' }, L('Descubra. Construa. Adapte.', 'Discover. Build. Adapt.')),
-      h('p', { class: 'lead' }, t('lead')),
-      h('p', { class: 'lead-curto' }, t('leadCurto')),
-      proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', {}, t('proximaMissao')), ' ', tx(proxDef.titulo)) : null,
-      novo ? h('p', { class: 'small primeira' }, t('primeiraVez')) : null,
-      acao),
     h('div', { class: 'entrada-cena' }, h('div', { class: 'cena-dentro' },
-      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/arte/cena-celular.webp', width: 780, height: 1688 }),
+      h('picture', {}, h('source', { media: '(max-width: 760px)', srcset: 'img/arte/cena-celular.webp', width: 780, height: 1108 }),
         h('img', { class: 'cena-img', src: 'img/arte/cena.webp', width: 1600, height: 1000, alt: L('O Estúdio Furta-Cor em papel recortado: na parede de papelão, o quadro de hipóteses com post-its e um funil de 1.000 visitas; o camaleão Chameleon num galho, a sapinha Bia na mesa e o tucano Seu Joaquim sobre uma pilha de livros.', 'Studio Furta-Cor in cut paper: on the cardboard wall, the hypothesis board with post-its and a funnel of 1,000 visits; Chameleon the chameleon on a branch, Bia the frog on the desk and Seu Joaquim the toucan on a pile of books.') })),
-      vivo.el, vivoCel.el), botaoPausa('na-cena')));
+      vivo.el, vivoCel.el), botaoPausa('na-cena')),
+    h('div', { class: 'entrada-cartao' },
+      h('p', { class: 'kicker' }, L('Gestão de produto · curso grátis', 'Product management · free course')),
+      h('h1', { id: 'titulo', tabindex: '-1' }, 'Chameleon', h('span', {}, '.product')),
+      h('p', { class: 'lead' }, t('leadCurto')),
+      proxDef && !novo ? h('p', { class: 'proxima-missao' }, h('span', { class: 'pm-rot' }, t('proximaMissao')), ' ',
+        h('b', {}, `${t('mundo', { n: nn2(mProx.numero) })} · ${nomeMundo(mProx.numero)}`), h('span', { class: 'pm-tit' }, ` — ${tx(proxDef.titulo)}`)) : null,
+      novo ? h('p', { class: 'small primeira' }, t('primeiraVez')) : null,
+      acao));
   const meta = st.meta?.porSemana || 0;
   const nivelFrac = nv.prox ? Math.max(0, Math.min(1, ((st.xp || 0) - nv.atual) / (nv.prox - nv.atual))) : 1;
   const nivelBarra = h('i');
   nivelBarra.style.width = `${(nivelFrac * 100).toFixed(0)}%`;
   if (nivelFrac <= 0) nivelBarra.classList.add('vazia');
-  const placar = h('section', { class: 'placar papel', 'aria-label': L('Seu placar', 'Your score') },
+  const placar = h('section', { class: 'placar', 'aria-label': L('Seu placar', 'Your score') },
     h('dl', {},
       h('div', {}, h('dt', {}, t('xp')), h('dd', {}, String(st.xp || 0))),
       h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n}`, h('small', {}, t(`nivelNome${nv.n}`)))),
@@ -117,9 +121,9 @@ function telaInicio() {
     h('div', { class: 'regua-bloco' },
       h('p', { class: 'regua-rot', id: 'regua-rot' }, nv.prox ? L(`${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · faltam ${nv.prox - (st.xp || 0)} para o nível ${nv.n + 1}`, `${(st.xp || 0) - nv.atual}/${nv.prox - nv.atual} XP · ${nv.prox - (st.xp || 0)} to level ${nv.n + 1}`) : L('Nível máximo', 'Top level')),
       h('div', { class: 'regua-nivel', role: 'progressbar', 'aria-labelledby': 'regua-rot', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(nivelFrac * 100)) }, nivelBarra)),
-    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, L('Meta da semana: em quantos dias você quer estudar?', 'Weekly goal: how many days do you want to study?')),
+    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, L('Meta da semana: quantos dias de estudo?', 'Weekly goal: how many study days?')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`)))),
-      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('Nenhuma meta escolhida. A sequência nunca pune: um dia sem estudar não apaga nada.', 'No goal chosen. The streak never punishes: a day off erases nothing.'))));
+      h('p', { class: 'small' }, meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('A sequência nunca pune: um dia sem estudar não apaga nada.', 'The streak never punishes: a day off erases nothing.'))));
   const dev = itensDevidos(C).length;
   const conq = calcularConquistas(C, st);
   const gaveta = (href, ic, rot, sub) => h('li', {}, h('a', { class: 'gaveta', href }, icone(ic), h('span', { class: 'gaveta-tx' }, h('b', {}, rot), h('small', {}, sub))));
@@ -130,52 +134,100 @@ function telaInicio() {
     gaveta('#/diagnostico', 'alvo', t('jaSei'), t('jaSeiTx')),
     gaveta('#/certificado', 'folha', t('certificado'), t('certificadoTx', { a: totalFeitas(C), b: C.ordem.length }))));
   limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapa(), h('div', { class: 'casa-baixo' }, placar, gavetas), rodape()));
+  document.body.classList.add('com-barra-cta');
+  ligarBarbante();
 }
 
-// ---------- o quadro do estúdio: cada mundo é um cartão de papel preso com fita no papelão, em quatro faixas (os atos) ----------
+// ---------- o quadro do estúdio: um painel de cortiça com os 12 cartões ligados por um barbante, na ordem ----------
+// Cada ato tem o seu papel (amarelo, azul-claro, pêssego, kraft); o mundo atual é maior e tem o Chameleon em cima;
+// os fechados ficam virados (o verso kraft, com um cadeado). No celular: linhas compactas, e os atos já feitos
+// viram uma faixa de uma linha que abre ao tocar.
 const ROMANO = ['I', 'II', 'III', 'IV'];
 function mapa() {
   const projetoFeito = C.projeto && E.estado().missoes[C.projeto.id]?.concluida;
   const tudo = totalFeitas(C) >= C.ordem.length;
   const atual = C.mundos.find(m => mundoLiberado(C, m) && feitasNoMundo(m) < m.missoes.length);
+  const vivo = camaleaoVivo({ classe: 'no-mapa', estado: 'explorar' });
   const cartao = m => {
     const lib = mundoLiberado(C, m);
     const f = feitasNoMundo(m), n = m.missoes.length;
     const estado = !lib ? 'fechado' : f === n ? 'carimbado' : f ? 'andamento' : 'aberto';
-    const nn = String(m.numero).padStart(2, '0');
+    const nn = nn2(m.numero);
     const corpo = [
       h('span', { class: 'cm-n', 'aria-hidden': 'true' }, nn),
-      h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
+      lib ? h('img', { class: 'cm-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }) : h('span', { class: 'cm-cadeado', 'aria-hidden': 'true' }, icone('cadeado')),
       h('span', { class: 'cm-nome' }, nomeMundo(m.numero)),
-      h('span', { class: 'cm-tema' }, tx(m.tema)),
-      h('span', { class: 'cm-pontos', 'aria-hidden': 'true' }, m.missoes.map(id => h('i', { class: E.estado().missoes[id]?.concluida ? 'feito' : '' }))),
+      lib ? h('span', { class: 'cm-tema' }, tx(m.tema)) : null,
+      lib ? h('span', { class: 'cm-pontos', 'aria-hidden': 'true' }, m.missoes.map(id => h('i', { class: E.estado().missoes[id]?.concluida ? 'feito' : '' }))) : null,
       estado === 'carimbado' ? h('span', { class: 'cm-carimbo', 'aria-hidden': 'true' }, L('decidido', 'decided')) : null,
-      estado === 'fechado' ? h('span', { class: 'cm-fita', 'aria-hidden': 'true' }) : null,
-      m === atual ? h('span', { class: 'cm-aqui', 'aria-hidden': 'true' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 176, height: 176 }), h('span', {}, L('Você está aqui', 'You are here'))) : null,
-      h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') })}`)];
-    const li = h('li', { class: `cartao-mundo ${estado}${m === atual ? ' atual' : ''}`, 'data-mundo': m.numero });
-    li.append(lib ? h('a', { href: `#/mundo/${m.numero}`, 'aria-label': null }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), corpo)
+      m === atual ? h('span', { class: 'cm-aqui', 'aria-hidden': 'true' }, L('Você está aqui', 'You are here')) : null,
+      m === atual ? h('span', { class: 'cm-tx-ir', 'aria-hidden': 'true' }, L('Abrir o mundo →', 'Open the world →')) : null,
+      h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: nn2(m.numero - 1) })}`)];
+    const li = h('li', { class: `cartao-mundo ${estado}${m === atual ? ' atual' : ''}`, 'data-mundo': m.numero },
+      h('span', { class: 'cm-tacha', 'aria-hidden': 'true' }));
+    li.append(lib ? h('a', { href: `#/mundo/${m.numero}` }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), corpo)
       : h('span', { class: 'cm-in', 'aria-disabled': 'true' }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), corpo));
+    if (m === atual) li.append(vivo.el);
     return li;
   };
-  const faixas = C.atos.map((a, i) => h('section', { class: `faixa-ato ato-${i + 1}`, 'aria-labelledby': `ato-${i + 1}` },
-    h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, `${L('Ato', 'Act')} ${ROMANO[i]} · ${tx(a.nome)}`),
-    h('ol', { class: 'cartoes' }, C.mundos.filter(m => m.ato === i + 1).map(cartao))));
+  const faixas = C.atos.map((a, i) => {
+    const ms = C.mundos.filter(m => m.ato === i + 1);
+    const feito = ms.every(m => feitasNoMundo(m) === m.missoes.length);
+    const titulo = [h('span', { class: 'fa-rom' }, `${L('Ato', 'Act')} ${ROMANO[i]}`), h('span', { class: 'fa-nome' }, tx(a.nome)),
+      feito ? h('span', { class: 'fa-feito' }, h('span', { 'aria-hidden': 'true' }, '✓ '), L('3 de 3 mundos', '3 of 3 worlds')) : null];
+    const lista = h('ol', { class: 'cartoes' }, ms.map(cartao));
+    // ato feito, no celular: recolhido numa faixa de uma linha (o mundo atual aparece logo ao chegar no quadro)
+    if (feito) {
+      const d = h('details', { class: `faixa-ato ato-${i + 1} ato-feito` }, h('summary', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
+      if (!estreito()) d.open = true;
+      return d;
+    }
+    return h('section', { class: `faixa-ato ato-${i + 1}`, 'aria-labelledby': `ato-${i + 1}` }, h('h3', { class: 'fita-ato', id: `ato-${i + 1}` }, titulo), lista);
+  });
   const faltam = C.ordem.length - totalFeitas(C);
   const projeto = C.projeto ? h('div', { class: `envelope-projeto${tudo ? '' : ' travado'}${projetoFeito ? ' completo' : ''}` },
     h('div', { class: 'ep-tx' },
       h('p', { class: 'kicker' }, t('projeto')), h('p', { class: 'ep-tit' }, tx(C.projeto.titulo)),
       h('p', { class: 'small' }, tudo ? L('Os 12 mundos estão completos: o envelope está aberto.', 'All 12 worlds are complete: the envelope is open.')
-        : L(`Abre quando as ${C.ordem.length} missões estiverem concluídas. Faltam ${faltam}.`, `Opens when all ${C.ordem.length} missions are complete. ${faltam} to go.`))),
+        : L(`Abre com as ${C.ordem.length} missões concluídas. Faltam ${faltam}.`, `Opens with all ${C.ordem.length} missions complete. ${faltam} to go.`))),
     tudo ? h('a', { class: 'btn ouro', href: '#/projeto' }, projetoFeito ? t('jogarDeNovo') : t('comecarMissao'))
       : h('a', { class: 'link-seta', href: '#/projeto' }, L('Ver o que vem', 'See what\'s coming'), h('span', { 'aria-hidden': 'true' }, ' →'))) : null;
-  // o roadmap do estúdio na parede: o Chameleon anda no galho preso no alto do quadro; o Seu Joaquim guarda o envelope
-  const vivo = camaleaoVivo({ classe: 'no-mapa', estado: 'explorar' });
   return h('section', { class: 'mapa-sec', 'aria-labelledby': 'mapa-t' },
-    h('div', { class: 'mapa-topo' },
-      h('div', { class: 'mapa-cab' }, h('p', { class: 'kicker' }, L('Roadmap do estúdio', 'Studio roadmap')), h('h2', { id: 'mapa-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteTx')), h('p', { class: 'sub-curto' }, t('estanteCurto'))),
-      vivo.el),
-    h('div', { class: 'quadro-estudio' }, faixas, projeto ? h('div', { class: 'projeto-linha' }, projeto, h('img', { class: 'joaquim-envelope', src: 'img/arte/joaquim.webp', alt: '', width: 300, height: 369 })) : null));
+    h('div', { class: 'mapa-cab' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', { class: 'sub' }, t('estanteCurto'))),
+    h('div', { class: 'quadro-estudio' }, svgEl('svg', { class: 'barbante', 'aria-hidden': 'true', focusable: 'false' }), faixas,
+      projeto ? h('div', { class: 'projeto-linha' }, projeto, h('img', { class: 'joaquim-envelope', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 })) : null));
+}
+
+// o barbante: passa pela tacha de cada cartão aberto, na ordem dos mundos (desenhado depois do layout, e de novo ao redimensionar)
+let obsBarbante = null;
+function ligarBarbante() {
+  const q = raiz.querySelector('.quadro-estudio');
+  const svg = q?.querySelector('.barbante');
+  if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const desenhar = () => {
+    const base = q.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${Math.round(base.width)} ${Math.round(base.height)}`);
+    const cartoes = [...q.querySelectorAll('.cartao-mundo')];
+    const ate = cartoes.findIndex(c => c.classList.contains('fechado'));
+    const pts = cartoes.slice(0, ate < 0 ? cartoes.length : ate + 1).map(c => c.querySelector('.cm-tacha'))
+      .filter(el => el && el.offsetParent).map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - base.left, r.top + r.height / 2 - base.top]; });
+    svg.replaceChildren();
+    if (pts.length < 2) return;
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let k = 1; k < pts.length; k++) {
+      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+      const cai = Math.min(60, Math.hypot(x1 - x0, y1 - y0) * 0.18); // o barbante cede um pouco entre as tachas
+      d += ` Q${((x0 + x1) / 2).toFixed(1)} ${(Math.max(y0, y1) + cai).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    const sombra = document.createElementNS(NS, 'path'); sombra.setAttribute('d', d); sombra.setAttribute('class', 'bb-sombra');
+    const fio = document.createElementNS(NS, 'path'); fio.setAttribute('d', d); fio.setAttribute('class', 'bb-fio');
+    svg.append(sombra, fio);
+  };
+  obsBarbante?.disconnect();
+  if (window.ResizeObserver) { obsBarbante = new ResizeObserver(() => requestAnimationFrame(desenhar)); obsBarbante.observe(q); }
+  q.addEventListener('toggle', () => requestAnimationFrame(desenhar), true);
+  requestAnimationFrame(desenhar);
 }
 
 // ---------- um mundo: o cartão aberto na mesa, com as três missões em tiras ----------
@@ -183,17 +235,19 @@ function telaMundo(n) {
   const m = C.mundos[n - 1];
   if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
   const ato = C.atos[m.ato - 1];
-  const nn = String(m.numero).padStart(2, '0');
-  // o Chameleon pousa no galho preso na borda do cartão do mundo, olhando para as missões
+  const nn = nn2(m.numero);
   const vivoMundo = camaleaoVivo({ classe: 'no-mundo', estado: 'explorar', espelho: true });
-  limpar(raiz).append(h('div', { class: 'volume' },
-    h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
+  // a próxima missão a jogar é o botão principal (no celular, fixo embaixo); as outras ficam discretas
+  const proxId = m.missoes.find(id => situacao(C, id) === 'emAndamento') || m.missoes.find(id => !['concluida', 'travada'].includes(situacao(C, id)));
+  limpar(raiz).append(h('div', { class: 'volume volume-mundo' },
+    h('a', { class: 'voltar', href: '#/' }, h('span', { 'aria-hidden': 'true' }, '‹ '), t('voltarEstante')),
     h('div', { class: 'mundo-aberto' },
-      h('section', { class: 'mundo-cab papel fita-2' },
+      h('section', { class: 'mundo-cab' },
+        h('span', { class: 'mundo-num', 'aria-hidden': 'true' }, nn),
         h('img', { class: 'mundo-icone', src: `img/mundo-${nn}.svg`, alt: '', width: 64, height: 64 }),
         h('div', { class: 'mundo-tit' },
-          h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)} · ${t('mundo', { n: nn })}`),
-          h('h1', { tabindex: '-1' }, nomeMundo(m.numero), h('small', {}, `${m.nome} · ${tx(m.tema)}`)),
+          h('p', { class: 'kicker' }, `${t('ato', { n: ROMANO[m.ato - 1] })} · ${tx(ato.nome)}`),
+          h('h1', { tabindex: '-1' }, h('span', { class: 'visualmente-oculto' }, `${t('mundo', { n: nn })}: `), nomeMundo(m.numero), h('small', {}, tx(m.tema))),
           (() => { const ld = rico(m.missao, 'p', { class: 'lead' }); ld.prepend(h('b', {}, L('Missão prática: ', 'Hands-on mission: '))); return ld; })()),
         vivoMundo.el),
       h('section', { class: 'mundo-missoes', 'aria-labelledby': 'sum-t' },
@@ -201,54 +255,60 @@ function telaMundo(n) {
         h('ol', { class: 'sumario' }, m.missoes.map((id, i) => {
           const mi = C.missoes[id], sit = situacao(C, id);
           const d = dominio(C, id);
-          return h('li', { class: `cap tira ${sit}` },
-            h('span', { class: 'cap-n', 'aria-hidden': 'true' }, String(i + 1)),
+          const eProx = id === proxId;
+          const rot = t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar');
+          return h('li', { class: `cap tira ${sit}${eProx ? ' proxima' : ''}` },
+            h('span', { class: 'cap-n', 'aria-hidden': 'true' }, sit === 'concluida' ? '✓' : String(i + 1)),
             h('div', { class: 'cap-tx' },
               h('p', { class: 'cap-tit' }, tx(mi.titulo), mi.desafio ? h('span', { class: 'tag' }, t('desafioAto')) : null),
               h('p', { class: 'cap-sit' }, t(sit === 'travada' ? 'nova' : sit),
                 d ? h('span', { class: 'cap-dom' }, ' · ', h('span', { 'aria-hidden': 'true' }, '★'.repeat(d) + '☆'.repeat(3 - d)), h('span', { class: 'visualmente-oculto' }, L(`marca da missão ${d} de 3`, `mission mark ${d} of 3`))) : null)),
-            sit === 'travada' ? h('span', { class: 'cap-trava' }, L('Depois da anterior', 'After the previous one'))
-              : h('a', { class: `btn ${sit === 'concluida' ? 'couro' : 'ouro'} mini`, href: `#/missao/${id}`, 'aria-label': `${t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')}: ${tx(mi.titulo)}` },
-                t(sit === 'concluida' ? 'jogarDeNovo' : sit === 'emAndamento' ? 'retomar' : 'jogar')));
+            sit === 'travada' ? h('span', { class: 'cap-trava' }, icone('cadeado'), h('span', {}, L('Depois da anterior', 'After the previous one')))
+              : h('a', { class: `btn ${eProx ? 'ouro cta-mundo' : 'couro'} ${eProx ? '' : 'mini'}`, href: `#/missao/${id}`, 'aria-label': `${rot}: ${tx(mi.titulo)}` }, rot, eProx ? h('span', { class: 'cta-qual', 'aria-hidden': 'true' }, ` · ${L('missão', 'mission')} ${i + 1}`) : null));
         }))),
-      // a mesa embaixo do quadro: a Bia (pesquisa) sobre a pilha de post-its e o bilhete do que você leva do mundo
       h('div', { class: 'mundo-pe' },
-        h('div', { class: 'mundo-mesa', 'aria-hidden': 'true' }, h('img', { class: 'mesa-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }), h('img', { class: 'mesa-bia', src: 'img/arte/bia.webp', alt: '', width: 360, height: 211 }), h('img', { class: 'mesa-lapis', src: 'img/arte/lapis.webp', alt: '', width: 250, height: 50 })),
-        h('section', { class: 'mundo-sabe papel' }, h('h2', {}, t('vaiSaber')), rico(m.sabe),
-          h('p', { class: 'small' }, h('a', { href: `#/diagnostico/${m.numero}` }, L('Já sei um pouco deste mundo: fazer o teste de 3 perguntas', 'I know a bit about this world: take the 3-question quiz')))))),
+        h('div', { class: 'mundo-mesa', 'aria-hidden': 'true' }, h('img', { class: 'mesa-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }), h('img', { class: 'mesa-bia', src: 'img/arte/bia.webp', alt: '', width: 392, height: 210 })),
+        h('section', { class: 'mundo-sabe' }, h('h2', {}, t('vaiSaber')), rico(m.sabe),
+          h('p', { class: 'small' }, h('a', { href: `#/diagnostico/${m.numero}` }, L('Já sei um pouco: teste de 3 perguntas', 'I know a bit: 3-question quiz')))))),
     rodape()));
+  if (proxId) document.body.classList.add('com-barra-cta');
   raiz.querySelector('h1').focus();
 }
 
-// ---------- caderno de conceitos: as palavras e a regra de cada missão concluída, por mundo ----------
+// ---------- caderno de casos: a mesa da Bia, com o caderno aberto; cada mundo é uma página com aba ----------
 function telaDiario() {
   const feitas = C.ordem.filter(id => E.estado().missoes[id]?.concluida);
-  limpar(raiz).append(h('div', { class: 'volume' },
-    h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
-    h('article', { class: 'diario' }, h('h1', { tabindex: '-1' }, t('diario')),
-      h('p', { class: 'sub' }, L('Cada missão concluída deixa aqui a sua regra e as palavras do caso.', 'Each mission you complete leaves its rule and its words here.')),
-      feitas.length ? h('div', { class: 'placas' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: 'placa papel quadriculado' },
-        h('h2', {}, h('span', { class: 'placa-n' }, String(m.numero).padStart(2, '0')), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
-        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span'),
-          h('dl', { class: 'placa-termos' }, (C.missoes[id].termos || []).map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
-        : h('div', { class: 'vazio papel' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 88, height: 88 }),
+  limpar(raiz).append(h('div', { class: 'volume volume-caderno' },
+    h('a', { class: 'voltar', href: '#/' }, h('span', { 'aria-hidden': 'true' }, '‹ '), t('voltarEstante')),
+    h('article', { class: 'diario' },
+      h('header', { class: 'lugar-cab' },
+        h('div', {}, h('p', { class: 'kicker' }, L('A mesa da Bia', 'Bia\'s desk')), h('h1', { tabindex: '-1' }, t('diario')),
+          h('p', { class: 'sub' }, L(`${feitas.length} regras anotadas. Cada missão deixa aqui a sua regra e as palavras do caso.`, `${feitas.length} rules written down. Each mission leaves its rule and its words here.`))),
+        h('img', { class: 'lugar-bicho', src: 'img/arte/bia-le.webp', alt: '', width: 392, height: 210 })),
+      feitas.length ? h('div', { class: 'caderno-aberto' }, C.mundos.filter(m => m.missoes.some(id => feitas.includes(id))).map(m => h('section', { class: `placa pagina-caderno ato-${m.ato}` },
+        h('h2', {}, h('span', { class: 'placa-n' }, nn2(m.numero)), ' ', nomeMundo(m.numero), h('small', {}, tx(m.tema))),
+        h('ul', {}, m.missoes.filter(id => feitas.includes(id)).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra, 'span', { class: 'regra-tx' }),
+          (C.missoes[id].termos || []).length ? h('details', { class: 'placa-termos' }, h('summary', {}, L(`${C.missoes[id].termos.length} palavras`, `${C.missoes[id].termos.length} words`)),
+            h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null))))))
+        : h('div', { class: 'vazio' }, h('img', { src: 'img/bichos/retrato-chameleon.webp', alt: '', width: 88, height: 88 }),
           h('p', {}, L('O caderno ainda está vazio. Cada missão concluída deixa aqui a sua regra.', 'The notebook is still empty. Each mission you complete leaves its rule here.')))),
     rodape()));
   raiz.querySelector('h1').focus();
 }
 
-// ---------- selos: carimbos no papel; ficam fortes quando você ganha ----------
+// ---------- selos: o mural de carimbos do Seu Joaquim; o ganho fica forte e inclinado, o que falta é só o contorno ----------
 function telaConquistas() {
   const lista = calcularConquistas(C, E.estado());
   const n = lista.filter(c => c.ganha).length;
-  limpar(raiz).append(h('div', { class: 'volume' },
-    h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
+  limpar(raiz).append(h('div', { class: 'volume volume-selos' },
+    h('a', { class: 'voltar', href: '#/' }, h('span', { 'aria-hidden': 'true' }, '‹ '), t('voltarEstante')),
     h('article', { class: 'selos-pag' },
-      h('div', { class: 'selos-cab' },
-        h('div', {}, h('h1', { tabindex: '-1' }, t('conquistas')),
-          h('p', { class: 'sub' }, L('Selos por competências que o jogo consegue ver você usar. Não liberam nada: XP marca atividade, não aprendizagem.', 'Badges for skills the game can see you use. They unlock nothing: XP marks activity, not learning.'))),
-        h('p', { class: 'selos-conta' }, h('b', {}, `${n}/${lista.length}`), h('span', {}, L('selos ganhos', 'badges earned')))),
-      h('ul', { class: 'selos' }, lista.map(c => h('li', { class: `papel${c.ganha ? ' ganho' : ''}` }, selo(c, c.ganha),
+      h('header', { class: 'lugar-cab' },
+        h('div', {}, h('p', { class: 'kicker' }, L('O mural do Seu Joaquim', 'Seu Joaquim\'s wall')), h('h1', { tabindex: '-1' }, t('conquistas')),
+          h('p', { class: 'sub' }, L('Selos de competências que o jogo vê você usar. Não liberam nada.', 'Badges for skills the game sees you use. They unlock nothing.'))),
+        h('p', { class: 'selos-conta' }, h('b', {}, `${n}/${lista.length}`), h('span', {}, L('selos ganhos', 'badges earned'))),
+        h('img', { class: 'lugar-bicho', src: n ? 'img/arte/joaquim-aprova.webp' : 'img/arte/joaquim-pensa.webp', alt: '', width: 300, height: 346 })),
+      h('ul', { class: 'selos' }, lista.map((c, i) => h('li', { class: `${c.ganha ? 'ganho' : ''} sl-${i % 4}` }, selo(c, c.ganha),
         h('p', { class: 'selo-nome' }, L(c.nome.pt, c.nome.en)), h('p', { class: 'small' }, L(c.desc.pt, c.desc.en)),
         h('p', { class: 'selo-prog' }, c.ganha ? L('Ganho', 'Earned') : `${c.a}/${c.b}`))))),
     rodape()));
@@ -261,6 +321,8 @@ function rota() {
   document.querySelectorAll('dialog[open]').forEach(d => { if (!d.classList.contains('ajustes')) return; });
   const [, tela, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
   fecharFoco();
+  document.body.classList.remove('com-barra-cta');
+  obsBarbante?.disconnect();
   montarTopo();
   document.title = t('titulo');
   if (tela === 'missao') telaMissao(C, raiz, arg);

@@ -5,7 +5,7 @@ import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { camaleaoVivo } from './mascote.js';
+import { montarCena } from './cena.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
@@ -36,12 +36,13 @@ export function telaRevisao(C, raiz) {
   const treino = !dev.length;
   const fila = (treino ? itensDisponiveis(C).sort(() => Math.random() - 0.5) : dev).slice(0, POR_SESSAO);
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review') });
-  const vivo = camaleaoVivo({ classe: 'no-palco' });
-  const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
-  const dizer = txt => limpar(balao).append(h('p', {}, txt));
+  // a revisão é na mesa da Bia: o caderno de casos aberto, o Chameleon puxa as perguntas
+  const cena = montarCena(F, { estado: 'testar', bia: 'le', joaquim: 'neutro' });
+  const dizer = (txt, quem = 'chameleon') => cena.falar(quem, txt);
+  const abrirRet = el => { limpar(F.retorno).append(el); F.piso.classList.add('com-retorno'); };
+  const fecharRet = () => { limpar(F.retorno); F.piso.classList.remove('com-retorno'); };
   if (!fila.length) {
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Ainda não há perguntas de revisão', 'No review questions yet')),
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('revisao'))), h('h1', { tabindex: '-1' }, L('Ainda não há perguntas de revisão', 'No review questions yet')),
       h('p', { class: 'sub' }, L('As perguntas de revisão aparecem no dia seguinte ao fim de cada missão.', 'Review questions show up the day after you finish each mission.')));
     dizer(L('Conclua uma missão e volte amanhã.', 'Finish a mission and come back tomorrow.'));
     limpar(F.botoes).append(h('a', { class: 'btn ouro', href: '#/' }, t('paraEstante')));
@@ -50,33 +51,38 @@ export function telaRevisao(C, raiz) {
   }
   let i = 0, acertos = 0;
   function mostrar() {
-    F.progresso(i / fila.length);
+    F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
+    fecharRet();
+    cena.poses({ cam: null, bia: 'le', joaquim: 'neutro' });
     const it = fila[i];
     const x = montarExercicio(it.ex);
-    const ret = h('div', { class: 'retorno', hidden: true });
+    const ret = h('div', { class: 'retorno' });
     let tentou = false;
     limpar(F.corpo).append(
-      h('p', { class: 'kicker' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''} · ${i + 1}/${fila.length}`, ' · ', tx(C.missoes[it.mid].titulo)),
-      rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el, ret);
-    dizer(L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.'));
+      h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', tx(C.missoes[it.mid].titulo)))),
+      rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el);
+    dizer(i === 0 ? L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.') : L('Próxima ficha do caderno.', 'Next card from the notebook.'));
+    x.el.addEventListener('change', () => { if (!x.el.querySelector('[disabled]')) fecharRet(); });
     const b = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();
-      ret.hidden = false;
-      if (r.vazio) { ret.className = 'retorno aviso'; limpar(ret).append(h('p', { class: 'retorno-tit' }, r.vazio)); return; }
+      if (r.vazio) { ret.className = 'retorno aviso'; limpar(ret).append(h('p', { class: 'retorno-tit' }, r.vazio)); abrirRet(ret); return; }
       if (!treino && !tentou) E.responderRevisao(it.id, !!r.ok);
       ev('treino', { licao: it.mid, exercicio: it.id.slice(0, 20), acertou: !!r.ok });
       if (r.ok) {
         if (!tentou) acertos++;
         x.travar();
         ret.className = 'retorno ok'; ret.setAttribute('role', 'status');
-        limpar(ret).append(h('p', { class: 'retorno-tit' }, t('certo')), rico(it.ex.explica));
-        vivo.reagir('feliz'); som.certo();
+        limpar(ret).append(h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-ok', 'aria-hidden': 'true' }, '✓'), t('certo')), h('div', { class: 'retorno-tx' }, rico(it.ex.explica)));
+        abrirRet(ret);
+        cena.poses({ cam: 'acerto', bia: 'feliz' }); cena.festa(12); som.certo();
         limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => { i++; i < fila.length ? mostrar() : fim(); } }, t('seguir')));
         F.botoes.querySelector('button').focus();
       } else {
         ret.className = 'retorno nao'; ret.setAttribute('role', 'alert');
-        limpar(ret).append(h('p', { class: 'retorno-tit' }, t('ainda')), r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null);
-        vivo.reagir('pensa'); som.erro();
+        limpar(ret).append(h('p', { class: 'retorno-tit' }, h('span', { class: 'carimbo-nao', 'aria-hidden': 'true' }, '?'), t('ainda')), h('div', { class: 'retorno-tx' }, r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null));
+        abrirRet(ret);
+        cena.poses({ cam: 'erro', bia: 'ops' }); som.erro();
+        if (!tentou) dizer(L('Essa volta amanhã. Tente outra vez agora.', 'This one comes back tomorrow. Try again now.'), 'bia');
       }
       tentou = true;
       anunciar(ret.textContent);
@@ -85,13 +91,15 @@ export function telaRevisao(C, raiz) {
     F.corpo.querySelector('h1').focus();
   }
   function fim() {
-    F.progresso(1);
+    F.progresso(1, { atual: fila.length, total: fila.length, fim: true });
+    fecharRet();
     if (!treino) E.concluirRevisao(); else E.registrarAtividade();
     som.fim();
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Revisão feita', 'Review done')),
-      h('p', { class: 'fim-xp' }, L(`${acertos} de ${fila.length} de primeira`, `${acertos} of ${fila.length} on the first try`)),
-      h('p', { class: 'small' }, L('As que você errou voltam amanhã; as certas, daqui a mais tempo.', 'The ones you missed come back tomorrow; the right ones, later on.')));
-    vivo.reagir('feliz');
+    limpar(F.corpo).append(h('div', { class: 'fim' }, h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Revisão feita', 'Review done')),
+      h('div', { class: 'fim-mesa' }, h('div', { class: 'fim-recibo' }, h('p', { class: 'fim-recibo-tit' }, L('Caixas do caderno', 'Notebook boxes')),
+        h('p', { class: 'fim-xp' }, L(`${acertos} de ${fila.length} de primeira`, `${acertos} of ${fila.length} on the first try`)),
+        h('p', { class: 'fim-nivel' }, L('As que você errou voltam amanhã; as certas, daqui a mais tempo.', 'The ones you missed come back tomorrow; the right ones, later on.'))))));
+    cena.poses({ cam: 'festa', bia: 'feliz', joaquim: 'aprova' }); cena.festa(20);
     dizer(L('Revisar é como medir de novo uma coorte: mostra o que ficou.', 'Reviewing is like re-measuring a cohort: it shows what stuck.'));
     limpar(F.botoes).append(h('a', { class: 'btn ouro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();

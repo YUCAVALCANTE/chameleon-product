@@ -6,51 +6,54 @@ import { h, rico, anunciar, limpar } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio } from './exercicios.js';
-import { camaleaoVivo } from './mascote.js';
+import { montarCena } from './cena.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
 
 export function telaDiagnostico(C, raiz, n) {
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o teste', 'Close the quiz') });
-  const vivo = camaleaoVivo({ classe: 'no-palco' });
-  const balao = h('div', { class: 'balao', role: 'status' });
-  F.lado.append(h('div', { class: 'lado-base' }, balao, vivo.el));
-  const dizer = txt => limpar(balao).append(h('p', {}, txt));
+  const cena = montarCena(F, { estado: 'testar', bia: 'neutra', joaquim: 'pensa' });
+  const dizer = (txt, quem = 'chameleon') => cena.falar(quem, txt);
   const mundo = n ? C.mundos[n - 1] : null;
   if (!mundo) {
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, t('jaSei')), h('h1', { tabindex: '-1' }, L('Em que mundo você já se sente em casa?', 'Which world do you already feel at home in?')),
-      h('p', { class: 'sub' }, L('Três perguntas do mundo, sem dica. Acertando as três, as missões dele ficam abertas e o mundo seguinte também. O certificado continua pedindo cada missão.', 'Three questions from the world, no hints. Get all three right and its missions open, and so does the next world. The certificate still asks for every mission.')),
-      h('ul', { class: 'lista-atos' }, C.mundos.map(m => h('li', {}, h('a', { class: 'btn couro largo', href: `#/diagnostico/${m.numero}` }, `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`)))));
+    // a gaveta de fichas: cada mundo é um cartãozinho com o ícone; tocar abre as três perguntas dele
+    F.progresso(0);
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, t('jaSei'))), h('h1', { tabindex: '-1' }, L('Em que mundo você já se sente em casa?', 'Which world do you already feel at home in?')),
+      h('p', { class: 'sub' }, L('Três perguntas, sem dica. Acertou as três? As missões do mundo e o mundo seguinte abrem.', 'Three questions, no hints. All three right? The world\'s missions and the next world open.')),
+      h('ul', { class: 'gaveta-mundos' }, C.mundos.map(m => { const nn = String(m.numero).padStart(2, '0'); return h('li', {}, h('a', { class: `mini-mundo mm-${m.numero % 4}`, href: `#/diagnostico/${m.numero}` },
+        h('img', { src: `img/mundo-${nn}.svg`, alt: '', width: 40, height: 40 }), h('span', { class: 'mm-n' }, nn), h('span', { class: 'mm-nome' }, nomeMundo(m.numero)))); })));
     dizer(L('Ninguém precisa recomeçar do zero. Escolha um mundo.', 'Nobody needs to start from scratch. Pick a world.'));
+    limpar(F.botoes).append(h('a', { class: 'btn couro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();
     return;
   }
   const fila = mundo.missoes.map(id => ({ id, ex: C.missoes[id].revisao[0] }));
   let i = 0, certas = 0;
   function mostrar() {
-    F.progresso(i / fila.length);
-    vivo.estado('testar');
+    F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     const it = fila[i], x = montarExercicio(it.ex);
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })} · ${nomeMundo(mundo.numero)} · ${i + 1}/${fila.length}`), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el);
-    dizer(L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.'));
-    limpar(F.botoes).append(h('button', { type: 'button', class: 'btn ouro', onclick: () => {
+    limpar(F.corpo).append(h('div', { class: 'cab-folha' }, h('p', { class: 'kicker kicker-missao' }, h('span', { class: 'kk' }, `${t('jaSei')} · ${t('mundo', { n: String(mundo.numero).padStart(2, '0') })}`), h('span', { class: 'kk-tit' }, '\u00a0·\u00a0', nomeMundo(mundo.numero)))), rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), x.el);
+    dizer(i === 0 ? L('Responda o que você acha. Aqui não há dica.', 'Answer what you think. No hints here.') : i === 1 ? L('Sem pressa. A próxima é de outra missão.', 'No rush. The next one is from another mission.') : L('Última do mundo.', 'Last one for this world.'));
+    const bSeg = h('button', { type: 'button', class: 'btn ouro', onclick: () => {
       const r = x.conferir();
       if (r.vazio) { anunciar(r.vazio); dizer(r.vazio); return; }
       if (r.ok) certas++;
       i++; i < fila.length ? mostrar() : fim();
-    } }, t('seguir')));
+    } }, t('seguir'));
+    if (['escolha', 'multipla'].includes(it.ex.tipo)) { bSeg.disabled = true; x.el.addEventListener('change', () => { bSeg.disabled = !x.el.querySelector('input:checked'); }); }
+    limpar(F.botoes).append(bSeg);
     F.corpo.querySelector('h1').focus();
   }
   function fim() {
-    F.progresso(1);
+    F.progresso(1, { atual: fila.length, total: fila.length, fim: true });
     const passou = certas === fila.length;
     ev('resposta', { licao: `diag-${mundo.numero}`, acertou: passou, detalhe: `${certas}/${fila.length}` });
     if (passou) mundo.missoes.forEach(id => { if (!E.estado().missoes[id]?.concluida) E.marcarPulada(id); });
     E.registrarAtividade(); E.salvar();
-    passou ? (som.fim(), vivo.reagir('feliz')) : vivo.reagir('pensa');
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('jaSei')} · ${nomeMundo(mundo.numero)}`), h('h1', { tabindex: '-1' }, L(`${certas} de ${fila.length} certas`, `${certas} of ${fila.length} right`)),
-      h('p', { class: 'sub' }, passou ? L('As missões deste mundo estão abertas, e o próximo mundo também. Vá direto ao que parecer novo.', 'This world\'s missions are open, and so is the next world. Go straight to whatever looks new.')
-        : L('Melhor fazer as missões deste mundo na ordem; a primeira é curta.', 'Better to play this world\'s missions in order; the first one is short.')));
+    if (passou) { som.fim(); cena.poses({ cam: 'festa', bia: 'feliz', joaquim: 'aprova' }); cena.festa(24); } else cena.poses({ cam: 'erro', bia: 'neutra', joaquim: 'pensa' });
+    limpar(F.corpo).append(h('div', { class: 'fim' }, h('p', { class: 'kicker' }, `${t('jaSei')} · ${nomeMundo(mundo.numero)}`), h('h1', { tabindex: '-1' }, L(`${certas} de ${fila.length} certas`, `${certas} of ${fila.length} right`)),
+      h('p', { class: 'fim-prox' }, passou ? L('As missões deste mundo estão abertas, e o próximo mundo também. Vá direto ao que parecer novo.', 'This world\'s missions are open, and so is the next world. Go straight to whatever looks new.')
+        : L('Melhor fazer as missões deste mundo na ordem; a primeira é curta.', 'Better to play this world\'s missions in order; the first one is short.'))));
     dizer(passou ? L('Pode pular o que já sabe.', 'Skip what you already know.') : L('Sem problema. Vamos juntos.', 'No problem. We\'ll go together.'));
     limpar(F.botoes).append(h('a', { class: 'btn ouro', href: '#/' }, t('paraEstante')));
     F.corpo.querySelector('h1').focus();

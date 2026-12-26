@@ -1,6 +1,7 @@
 // Chameleon.product: o camaleão vivo, em papel recortado (a arte da coleção, arte/jogo/).
 // A POSE muda com o estado: explorar, testar e decidir seguem a etapa da missão (e a pele: verde, turquesa, roxo);
-// a reação à resposta muda só a postura (pensa no erro, feliz no acerto), nunca a cor da etapa.
+// a reação muda só a postura, nunca a cor da etapa: dica (aponta), erro (encolhido, olho girando),
+// acerto (pula com a cauda enrolada) e festa (fim de mundo e certificado, de pé com a pata erguida).
 // Ele respira e pisca; com "reduzir movimento" (do sistema ou dos ajustes) ou com o botão de pausa, fica parado.
 // Na capa, o camaleão é um recorte da própria cena (cena: 'pc' ou 'cel'), por cima do desenho, sem costura.
 import { h } from './ui.js';
@@ -62,7 +63,7 @@ export function camaleaoVivo({ classe = '', estado = 'explorar', espelho = false
     el.style.setProperty('--olho-x', `${a.olho[0]}%`); el.style.setProperty('--olho-y', `${a.olho[1]}%`);
     el.style.setProperty('--boca-x', `${a.boca[0]}%`); el.style.setProperty('--boca-y', `${a.boca[1]}%`);
     el.style.setProperty('--palpebra', COR_CABECA[PELE[etapa]]);
-    el.classList.toggle('olho-fechado', reacao === 'feliz');
+    el.classList.toggle('olho-fechado', reacao === 'acerto' || reacao === 'festa' || reacao === 'erro');
     el.classList.remove(...ETAPAS); el.classList.add(etapa);
     el.dataset.pose = reacao || etapa;
     el.dispatchEvent(new CustomEvent('pose'));
@@ -78,13 +79,15 @@ export function camaleaoVivo({ classe = '', estado = 'explorar', espelho = false
       const minha = ++vez;
       el.classList.remove('pula', 'fala', 'balanca');
       clearTimeout(tempo);
-      if (tipo === 'feliz' || tipo === 'festa') reacao = 'feliz';
-      else if (tipo === 'pensa' || tipo === 'murcha') reacao = 'pensa';
+      if (tipo === 'festa') reacao = 'festa';
+      else if (tipo === 'feliz' || tipo === 'acerto') reacao = 'acerto';
+      else if (tipo === 'pensa' || tipo === 'murcha' || tipo === 'erro') reacao = 'erro';
+      else if (tipo === 'dica') reacao = 'dica';
       else if (!tipo) reacao = null;
       mostrar();
       if (!tipo || minha !== vez) return;
       void el.offsetWidth; // reinicia a animação curta
-      el.classList.add(tipo === 'fala' ? 'fala' : tipo === 'pensa' || tipo === 'murcha' ? 'balanca' : 'pula');
+      el.classList.add(tipo === 'fala' || tipo === 'dica' ? 'fala' : reacao === 'erro' ? 'balanca' : 'pula');
       if (tipo === 'festa') el.classList.add('festa');
       tempo = setTimeout(() => el.classList.remove('pula', 'fala', 'balanca'), 1600);
     },

@@ -90,7 +90,9 @@ for (const [rot, disp] of telas) {
         await p.locator('.piso-botoes .btn').last().click();
         for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, 'Seguir').click(); }
         await auditar(p, n(`pergunta (${a.tipo})`));
-        await botao(p, 'Verificar').click(); await auditar(p, n(`aviso (${a.tipo})`));
+        // nas perguntas de escolher, "Verificar" fica apagado até a escolha; nos quadros, verificar vazio mostra o aviso
+        if (await botao(p, 'Verificar').isEnabled()) await botao(p, 'Verificar').click();
+        await auditar(p, n(`aviso (${a.tipo})`));
         if (a.tipo.startsWith('quadro')) {
           // um quadro com uma casa errada: o retorno de erro aponta a casa
           await responder(p, mi.etapas[a.k], false); await botao(p, 'Verificar').click(); await p.locator('.retorno').waitFor(); await auditar(p, n(`erro (${a.tipo})`));

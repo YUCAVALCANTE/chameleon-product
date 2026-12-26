@@ -37,6 +37,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
   const x = h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar ao quadro', 'Close and go back to the board') }, h('span', { 'aria-hidden': 'true' }, '✕'));
   cf.addEventListener('click', confirmar(L('Sair para a Code Fauna', 'Go to Code Fauna')));
   x.addEventListener('click', confirmar(L('Sair para o quadro', 'Go to the board')));
+  // o retorno (acerto, erro, aviso) sobe da mesa como um bilhete, logo acima dos botões: inteiro e à vista
+  // pode rolar quando o retorno é longo: então é uma região focável pelo teclado
+  const retorno = h('div', { class: 'piso-retorno', tabindex: '0', role: 'region', 'aria-label': L('Retorno da resposta', 'Answer feedback') });
+  piso.prepend(retorno);
   limpar(raiz).append(h('div', { class: 'foco' },
     h('header', { class: 'foco-topo' },
       cf,
@@ -44,15 +48,20 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
       caixa,
       botaoPausa('no-topo'),
       x),
-    // o quadro de hipóteses preso na parede de papelão do estúdio; atrás dele, peças do mundo (funil, roadmap, North Star)
-    h('div', { class: `palco${mundo ? ` mundo-${mundo % 3}` : ''}` },
-      h('div', { class: 'parede-fundo', 'aria-hidden': 'true' }, h('img', { class: 'pf-a', src: 'img/arte/funil.webp', alt: '', width: 300, height: 404 }),
-        h('img', { class: 'pf-b', src: 'img/arte/roadmap.webp', alt: '', width: 190, height: 352 }), h('img', { class: 'pf-c', src: 'img/arte/northstar.webp', alt: '', width: 270, height: 144 })),
-      h('div', { class: 'caderno' }, h('span', { class: 'fita-canto e', 'aria-hidden': 'true' }), h('span', { class: 'fita-canto d', 'aria-hidden': 'true' }), corpo, lado),
-      h('div', { class: 'mesa-pe', 'aria-hidden': 'true' }, h('img', { class: 'mp-lapis', src: 'img/arte/lapis.webp', alt: '', width: 250, height: 50 }), h('img', { class: 'mp-postits', src: 'img/arte/postits.webp', alt: '', width: 160, height: 150 }))),
+    // a parede do estúdio: a folha da etapa à esquerda; à direita (no celular, no alto) o lugar com os três bichos
+    h('div', { class: `palco${mundo ? ` mundo-${mundo % 3}` : ''}` }, corpo, lado),
     h('div', { class: 'piso' }, piso), dialogo));
+  // a altura da mesa (com o bilhete de retorno) vira folga embaixo da folha: nada fica escondido atrás dela
+  const medir = () => {
+    document.documentElement.style.setProperty('--piso-h', `${Math.ceil(piso.getBoundingClientRect().height)}px`);
+    // a altura da madeira (só a faixa dos botões, sem o bilhete de retorno)
+    const b = botoes.getBoundingClientRect(), p = piso.getBoundingClientRect();
+    piso.style.setProperty('--mesa-h', `${Math.ceil(p.bottom - b.top + (parseFloat(getComputedStyle(botoes).paddingTop) > 20 ? 0 : 14))}px`);
+  };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(piso); ro.observe(botoes); }
+  medir();
   return {
-    corpo, lado, botoes, piso,
+    corpo, lado, botoes, piso, retorno,
     // a missão liga a confirmação de saída depois da abertura (na tela de abertura e no fim, sair é livre)
     pedirConfirmacao(sim) { document.body.classList.toggle('pede-confirmacao', !!sim); },
     progresso(frac, passos) {
@@ -64,6 +73,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);
         const palavra = fim ? L('Concluída', 'Complete') : L('Passo', 'Step');
+        caixa.classList.toggle('no-zero', atual === 0);
         rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? '\u00a0·\u00a0' : '\u00a0'}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
         caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
         trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));

@@ -39,7 +39,8 @@ ok(await p.locator('.retorno.aviso').count() === 1, 'verificar sem escolher avis
 await responder(p, m1.etapas[0], false);
 await botao(p, 'Verificar').click();
 ok(await p.locator('.retorno.nao').count() === 1, 'resposta errada mostra o retorno de erro');
-ok(await p.locator('.cam-vivo.no-palco.testar[data-pose="pensa"]').count() === 1, 'no erro, o camaleão fica pensativo e continua na pele da etapa (testar, turquesa)');
+ok(await p.locator('.cam-vivo.no-palco.testar[data-pose="erro"]').count() === 1, 'no erro, o camaleão faz a pose de erro e continua na pele da etapa (testar, turquesa)');
+ok(await p.locator('.certeza').isHidden(), 'depois de verificar, o seletor de certeza sai');
 ok((await p.locator('.balao').textContent()).length > 10, 'o Chameleon dá a primeira dica sozinho depois do erro');
 await p.locator('.piso-botoes .btn').first().click();
 await p.locator('.piso-botoes .btn').first().click();
@@ -54,10 +55,26 @@ ok(await p.locator('dialog.sair-dialogo[open]').count() === 0 && /#\/missao\/m01
 const tipos = new Set(), ferramentas = new Set();
 for (const id of C.ordem) {
   await jogarMissao(p, BASE, id, { aoExercicio: ex => { tipos.add(ex.tipo); if (ex.ferramenta) ferramentas.add(ex.ferramenta); } });
-  ok(await p.locator('.fim h1').textContent() === 'Missão concluída', `${id} concluída`);
+  const mu = C.mundos.find(m => m.missoes.includes(id));
+  const esperado = mu.missoes.at(-1) === id ? `Mundo ${String(mu.numero).padStart(2, '0')} concluído` : 'Missão concluída';
+  ok(await p.locator('.fim h1').textContent() === esperado, `${id} concluída (${esperado})`);
 }
 ok(['escolha', 'multipla', 'classificar', 'ordenar', 'quadro', 'numero'].every(t => tipos.has(t)), `todos os tipos jogados (${[...tipos].join(', ')})`);
 ok(['funil', 'coorte', 'tam', 'experimento', 'srm', 'economia', 'conta', 'rice', 'arvore', 'roadmap', 'encaixe', 'kano', 'hipotese', 'entrevista'].every(f => ferramentas.has(f)), `todos os quadros jogados (${[...ferramentas].join(', ')})`);
+// numa pergunta de escolher: "Verificar" apagado até a escolha; no erro, o principal vira "Tentar de novo"
+{
+  const mi = C.missoes.m05c;
+  await p.goto(`${BASE}#/missao/m05c`);
+  await botao(p, 'Começar a missão').click();
+  await responder(p, mi.etapas[0]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor();
+  await botao(p, 'Seguir').click(); await p.locator('.foco-corpo h1').waitFor();
+  ok(await botao(p, 'Verificar').isDisabled(), 'sem escolher, "Verificar" fica apagado');
+  await responder(p, mi.etapas[1], false); await botao(p, 'Verificar').click();
+  ok(await p.locator('.retorno.nao').count() === 1 && await botao(p, 'Tentar de novo').count() === 1, 'no erro, o botão principal vira "Tentar de novo"');
+  ok(await p.locator('.ficha[data-res="nao"] .selo-res').isVisible() && !(await p.locator('.ficha[data-res="nao"] .esc-tag').isVisible()), '"Ainda não" substitui "Escolhida" no bilhete');
+  await botao(p, 'Tentar de novo').click();
+  ok(await p.locator('.retorno').count() === 0 && await botao(p, 'Verificar').isDisabled() && await p.locator('.certeza').isVisible(), '"Tentar de novo" limpa a escolha e o retorno');
+}
 // num quadro, errar de propósito primeiro (uma casa errada) e ver o retorno, antes de acertar
 await p.goto(`${BASE}#/missao/m05a`);
 await botao(p, 'Começar a missão').click();
