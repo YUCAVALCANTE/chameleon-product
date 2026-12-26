@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>MVP: escopo, protótipo e critérios de sucesso · aula de gestão de produto · Chameleon.product</title>
+<meta name="description" content="Mundo 07 do Chameleon.product: Cortar escopo até o menor teste que responde à pergunta. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<link rel="canonical" href="https://yucavalcante.com/chameleon-product/aulas/mvp/">
+<meta name="theme-color" content="#c49a62">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MVP: escopo, protótipo e critérios de sucesso · aula de gestão de produto · Chameleon.product">
+<meta property="og:description" content="Mundo 07 do Chameleon.product: Cortar escopo até o menor teste que responde à pergunta. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<meta property="og:url" content="https://yucavalcante.com/chameleon-product/aulas/mvp/">
+<meta property="og:image" content="https://yucavalcante.com/chameleon-product/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=16">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Escopo, protótipo e critérios de sucesso",
+  "description": "Mundo 07 do Chameleon.product: Cortar escopo até o menor teste que responde à pergunta. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.",
+  "url": "https://yucavalcante.com/chameleon-product/aulas/mvp/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "MVP",
+   "Concierge",
+   "Mágico de Oz",
+   "Critério de sucesso",
+   "Mover a régua",
+   "Compromisso",
+   "Escopo",
+   "Hipótese arriscada",
+   "Guardrail de operação"
+  ],
+  "image": "https://yucavalcante.com/chameleon-product/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Chameleon.product · Curso de gestão de produto grátis",
+   "url": "https://yucavalcante.com/chameleon-product/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Chameleon.product",
+    "item": "https://yucavalcante.com/chameleon-product/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Escopo, protótipo e critérios de sucesso",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/mvp/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<div class="filete" aria-hidden="true"></div>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Chameleon<b>.product</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><div class="lang" role="group" aria-label="Idioma"><span class="lang-atual" aria-current="true" title="Português">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus"><span class="l-c">EN</span><span class="l-l">English</span></a></div><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Chameleon.product</a> › <a href="../">Aulas</a> › Mundo 07</nav>
+  <header class="aula-topo">
+    <img class="aula-icone" src="../../img/mundo-07.svg" alt="" width="96" height="96">
+    <p class="kicker-claro">Aula aberta · Mundo 07 · MVP</p>
+    <h1>Escopo, protótipo e critérios de sucesso</h1>
+    <p class="sub">Ao final, você sabe cortar escopo até o menor teste que responde à pergunta.</p>
+    <p><a class="btn ouro" href="../../#/mundo/7">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 07.1</p>
+      <h2 id="c0">MVP não é versão capada</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-chameleon.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Chameleon, líder de produto</span> A <strong>Marmita da Vila</strong> (fictícia) quer vender marmitas saudáveis por assinatura semanal. O plano deles: “um MVP com app, cardápio, pagamento recorrente e rastreio da entrega, em quatro meses”. Isso não é um MVP; é um produto inteiro mais magro. A pergunta certa é: <strong>qual a forma mais barata de aprender se alguém paga por isso?</strong></p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p><strong>MVP</strong> (produto mínimo viável) é o menor experimento que ensina o que você mais precisa aprender. Ele mira o <strong>risco</strong> mais perigoso. Cagan lista quatro: <strong>valor</strong> (alguém quer?), <strong>usabilidade</strong> (consegue usar?), <strong>viabilidade técnica</strong> (dá para construir?) e <strong>viabilidade de negócio</strong> (funciona para a empresa: custo, lei, marca?). Formas comuns de MVP: <strong>fumaça</strong> (uma página com a oferta e um botão de compra, para medir intenção), <strong>concierge</strong> (você entrega o serviço à mão para poucos clientes, sabendo que é manual), <strong>Mágico de Oz</strong> (o cliente acha que é automático, mas há uma pessoa por trás) e <strong>protótipo</strong> navegável (testa uso, não demanda).</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>MVP</dt><dd>O menor experimento que responde à pergunta mais arriscada.</dd></div>
+          <div><dt>Concierge</dt><dd>Entregar o serviço à mão para poucos clientes, de forma assumida.</dd></div>
+          <div><dt>Mágico de Oz</dt><dd>Parece automático para o cliente, mas é feito por uma pessoa nos bastidores.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> MVP = o menor experimento para o <strong>risco mais perigoso</strong> (valor, usabilidade, técnica ou negócio); escolha a forma pelo que precisa aprender.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Marty Cagan, Inspired (2017): os quatro riscos; Eric Ries, The Lean Startup (2011): MVP; Alberto Savoia, The Right It (2019): pretotipagem.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">An MVP isn&#x27;t a cut-down version. MVP = the smallest experiment for the <strong>most dangerous risk</strong> (value, usability, feasibility or business); choose the form by what you need to learn.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 07.2</p>
+      <h2 id="c1">O critério antes do teste</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-bia.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Bia, PM júnior</span> A Bia publicou a página de fumaça da Marmita da Vila e voltou com os números: <strong>1.800 visitas, 54 cliques em “quero assinar”</strong>. “Deu certo, gente clicou!” O Chameleon perguntou: “e qual era o número que vocês combinaram antes de publicar?” Silêncio. Depois, a Bia achou no caderno: <strong>4%</strong>.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Um teste só ensina se o <strong>critério de sucesso</strong> foi escrito <strong>antes</strong> de ver os dados: métrica, limite e prazo. Depois do resultado, é tentador mudar a régua (“3% também é bom!”), e aí qualquer número vira sucesso. O limite deve vir de uma conta: com que taxa de conversão o negócio fica de pé? Se o teste não bate o critério, as opções honestas são <strong>reformular</strong> a oferta e testar de novo, ou <strong>abandonar</strong> a ideia; não é declarar vitória. E um clique num botão é intenção barata: sempre que possível, peça um compromisso maior (pré-pagamento, depósito, e-mail confirmado).</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Critério de sucesso</dt><dd>Métrica, limite e prazo escritos antes do teste.</dd></div>
+          <div><dt>Mover a régua</dt><dd>Mudar o critério depois de ver o resultado para chamar de sucesso.</dd></div>
+          <div><dt>Compromisso</dt><dd>O quanto o cliente arrisca no teste: clique, e-mail, depósito, pagamento.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Escreva <strong>métrica, limite e prazo antes</strong> do teste, com o limite vindo da conta do negócio; não mova a régua depois.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Alberto Savoia, The Right It (2019); Jeff Gothelf e Josh Seiden, Lean UX (2013); Rob Fitzpatrick, The Mom Test (2013): compromisso.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The criterion before the test. Write <strong>metric, threshold and deadline before</strong> the test, with the threshold from the business calculation; don&#x27;t move the goalposts afterwards.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 07.3</p>
+      <h2 id="c2">Caso: cortar o escopo sem cortar o aprendizado</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-joaquim.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Seu Joaquim, fundador e mentor</span> Fim do ato II, e o <strong>Leva e Traz Pet</strong> (fictício) quer lançar um transporte agendado de pets até o veterinário, a R$ 45 a corrida. A lista de funcionalidades tem 11 itens e a equipe tem <strong>duas semanas</strong>. O Seu Joaquim desafiou: “escolha o que entra para descobrir se tutores pagam e se a operação aguenta. O resto espera. E me diga como vão saber que deu certo.”</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Cortar escopo bem é manter tudo o que <strong>testa a hipótese arriscada</strong> e tirar o que só deixa o produto mais bonito ou mais escalável. O teste fica de pé com processos manuais (agendar por WhatsApp, cobrar por Pix) se o que se quer aprender é <strong>valor</strong> e <strong>operação</strong>. Defina o <strong>critério principal</strong> e pelo menos um <strong>guardrail</strong> de operação: um resultado que passa no principal e falha no guardrail diz que há demanda, mas que escalar agora quebraria a experiência.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Escopo</dt><dd>O conjunto do que entra numa entrega ou teste.</dd></div>
+          <div><dt>Hipótese arriscada</dt><dd>A premissa que, se falsa, derruba o produto.</dd></div>
+          <div><dt>Guardrail de operação</dt><dd>Limite que protege a experiência: cancelamentos, atrasos, reclamações.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Corte o escopo até sobrar só o que <strong>testa a hipótese arriscada</strong>; decida com o <strong>critério principal e o guardrail</strong>, juntos.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Ryan Singer, Shape Up (Basecamp, 2019): apetite e corte de escopo; Eric Ries, The Lean Startup (2011); Ron Kohavi et al., Trustworthy Online Controlled Experiments (2020): guardrails.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Case: cutting scope without cutting learning. Cut scope until only what <strong>tests the risky hypothesis</strong> remains; decide with the <strong>primary criterion and the guardrail</strong>, together.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../priorizar/">‹ Mundo 06</a> <a href="../experimentos/">Mundo 08 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Chameleon.product faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O Estúdio Furta-Cor, os produtos, as empresas e os números dos casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/chameleon-product/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/chameleon-product.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/chameleon-product">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

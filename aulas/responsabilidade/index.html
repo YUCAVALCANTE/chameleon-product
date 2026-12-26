@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Responsabilidade: ética, stakeholders e decisões · aula de gestão de produto · Chameleon.product</title>
+<meta name="description" content="Mundo 12 do Chameleon.product: Defender uma estratégia para stakeholders sem dark patterns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<link rel="canonical" href="https://yucavalcante.com/chameleon-product/aulas/responsabilidade/">
+<meta name="theme-color" content="#c49a62">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Responsabilidade: ética, stakeholders e decisões · aula de gestão de produto · Chameleon.product">
+<meta property="og:description" content="Mundo 12 do Chameleon.product: Defender uma estratégia para stakeholders sem dark patterns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<meta property="og:url" content="https://yucavalcante.com/chameleon-product/aulas/responsabilidade/">
+<meta property="og:image" content="https://yucavalcante.com/chameleon-product/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=16">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Ética, stakeholders e decisões",
+  "description": "Mundo 12 do Chameleon.product: Defender uma estratégia para stakeholders sem dark patterns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.",
+  "url": "https://yucavalcante.com/chameleon-product/aulas/responsabilidade/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Padrão obscuro",
+   "Consentimento (LGPD)",
+   "Constrangimento (confirmshaming)",
+   "Minimização",
+   "Dado sensível",
+   "Privacidade desde a concepção",
+   "Memorando de decisão",
+   "Pré-mortem",
+   "Critério de reversão"
+  ],
+  "image": "https://yucavalcante.com/chameleon-product/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Chameleon.product · Curso de gestão de produto grátis",
+   "url": "https://yucavalcante.com/chameleon-product/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Chameleon.product",
+    "item": "https://yucavalcante.com/chameleon-product/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Ética, stakeholders e decisões",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/responsabilidade/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<div class="filete" aria-hidden="true"></div>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Chameleon<b>.product</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><div class="lang" role="group" aria-label="Idioma"><span class="lang-atual" aria-current="true" title="Português">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus"><span class="l-c">EN</span><span class="l-l">English</span></a></div><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Chameleon.product</a> › <a href="../">Aulas</a> › Mundo 12</nav>
+  <header class="aula-topo">
+    <img class="aula-icone" src="../../img/mundo-12.svg" alt="" width="96" height="96">
+    <p class="kicker-claro">Aula aberta · Mundo 12 · Responsabilidade</p>
+    <h1>Ética, stakeholders e decisões</h1>
+    <p class="sub">Ao final, você sabe defender uma estratégia para stakeholders sem dark patterns.</p>
+    <p><a class="btn ouro" href="../../#/mundo/12">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 12.1</p>
+      <h2 id="c0">Padrões obscuros e a LGPD</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-chameleon.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Chameleon, líder de produto</span> A <strong>Treino Já</strong> quer reduzir cancelamentos. Alguém sugeriu esconder o botão de cancelar em cinco telas, deixar a caixa de “aceito receber ofertas” já marcada e mostrar “só hoje: 70% de desconto” para todo mundo, todo dia. Os números podem até subir. <strong>Mas como vamos saber que deu certo, se o “certo” engana as pessoas?</strong></p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p><strong>Padrões obscuros</strong> (*dark patterns*) são desenhos de interface que levam a pessoa a fazer o que ela não faria se entendesse: <strong>cancelamento escondido</strong> (fácil entrar, difícil sair), <strong>caixa pré-marcada</strong>, <strong>urgência falsa</strong> (“só hoje”, todo dia), <strong>constrangimento</strong> (“não, prefiro continuar fora de forma”), <strong>custo escondido</strong> que aparece só no fim. Eles inflam métricas de curto prazo e cobram em confiança, reclamações e risco legal. A <strong>LGPD</strong> (Lei 13.709/2018) exige que o consentimento seja <strong>livre, informado, inequívoco e para uma finalidade específica</strong>: caixa pré-marcada não serve. O Código de Defesa do Consumidor também protege contra práticas enganosas. Para quem gere produto, o teste é simples: você mostraria esse fluxo, explicado, para a pessoa que o usa?</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Padrão obscuro</dt><dd>Desenho que leva a pessoa a agir contra o que faria se entendesse.</dd></div>
+          <div><dt>Consentimento (LGPD)</dt><dd>Livre, informado, inequívoco e para uma finalidade específica.</dd></div>
+          <div><dt>Constrangimento (confirmshaming)</dt><dd>Texto que faz a pessoa se sentir mal por recusar.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Se a métrica só sobe enganando, <strong>não é resultado</strong>. Consentimento pela LGPD é <strong>ação clara para uma finalidade específica</strong>.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Harry Brignull, Deceptive Patterns (2023); Lei 13.709/2018 (LGPD), art. 5º, XII, e art. 8º; Código de Defesa do Consumidor (Lei 8.078/1990), art. 37.</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Dark patterns and the LGPD. If the metric only rises by deceiving, <strong>it isn&#x27;t an outcome</strong>. Consent under the LGPD is a <strong>clear action for a specific purpose</strong>.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 12.2</p>
+      <h2 id="c1">Privacidade e acessibilidade desde o começo</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-bia.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Bia, PM júnior</span> A Bia desenhou o cadastro da <strong>Marmita da Vila</strong> com 14 campos “porque um dia pode ser útil”: CPF, data de nascimento, religião, localização contínua do celular… O Chameleon perguntou campo por campo: “para que serve, <strong>hoje</strong>? E quem não enxerga a tela consegue preencher?”</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>A LGPD pede <strong>minimização</strong>: coletar só o necessário para a <strong>finalidade</strong> declarada, e cada uso precisa de uma <strong>base legal</strong> (art. 7º); o consentimento é só uma delas, ao lado da execução do contrato, da obrigação legal e do legítimo interesse. Dado que não se coleta não vaza, não precisa de proteção e não gera obrigação. Alguns dados são <strong>sensíveis</strong> (saúde, religião, origem racial, opinião política, biometria…) e pedem cuidado redobrado: em geral, consentimento específico e destacado. <strong>Privacidade desde a concepção</strong> (*privacy by design*) e <strong>acessibilidade</strong> (WCAG) são <strong>requisitos</strong> desde a primeira versão, não acabamento: corrigir depois sai mais caro e, enquanto não se corrige, alguém fica de fora. O detalhe de desenho acessível é assunto do Morpho.ux; aqui, a decisão de produto é tratá-los como critério de pronto.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Minimização</dt><dd>Coletar só o necessário para a finalidade declarada.</dd></div>
+          <div><dt>Dado sensível</dt><dd>Saúde, religião, origem racial, biometria e outros: cuidado redobrado.</dd></div>
+          <div><dt>Privacidade desde a concepção</dt><dd>Proteção de dados pensada desde a primeira versão, não remendada depois.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Colete <strong>só o necessário</strong> para a finalidade; dados sensíveis e extras, <strong>opcionais com consentimento</strong>. Acessibilidade e privacidade são <strong>requisito desde a versão 1</strong>.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Lei 13.709/2018 (LGPD), art. 6º, III (necessidade), art. 7º (bases legais), art. 10 (legítimo interesse) e art. 11 (dados sensíveis); Ann Cavoukian, Privacy by Design: The 7 Foundational Principles (2009); W3C, WCAG 2.2 (2023); IBGE, PNAD Contínua: Pessoas com Deficiência (2022).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Privacy and accessibility from the start. Collect <strong>only what&#x27;s needed</strong> for the purpose; sensitive and extra data <strong>optional with consent</strong>. Accessibility and privacy are <strong>requirements from version 1</strong>.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 12.3</p>
+      <h2 id="c2">Caso: o memorando da decisão</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-joaquim.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Seu Joaquim, fundador e mentor</span> Último desafio do curso. O piloto do <strong>Banco Ipê</strong> com universitários terminou: o limite que cresce com a bolsa foi testado com 1.200 alunos por três meses. O conselho quer uma recomendação em uma página. O Seu Joaquim entregou o envelope: “escreva o memorando. Diga o que fazer, por quê, o que pode dar errado e <strong>como vamos saber que deu certo</strong>. E antes, imagine que fracassou”.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Um <strong>memorando de decisão</strong> junta tudo o que o curso treinou: a <strong>recomendação</strong> (uma decisão clara, não um cardápio), a <strong>evidência</strong> que a sustenta (com números e a incerteza dita), as <strong>alternativas</strong> consideradas e por que perderam, o <strong>maior risco</strong> e o <strong>guardrail</strong> que vai vigiá-lo, e o <strong>critério de reversão</strong> (o que faria a equipe voltar atrás). Antes de escrevê-lo, o <strong>pré-mortem</strong> (Gary Klein) ajuda: a equipe imagina que, seis meses depois, a decisão fracassou, e cada pessoa escreve sozinha por quê. Isso legitima as dúvidas que ninguém diria numa reunião animada e transforma medo em plano.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Memorando de decisão</dt><dd>Uma página com recomendação, evidência, alternativas, risco e critério de reversão.</dd></div>
+          <div><dt>Pré-mortem</dt><dd>Imaginar que a decisão fracassou e listar por quê, antes de decidir.</dd></div>
+          <div><dt>Critério de reversão</dt><dd>O sinal, definido antes, que faria a equipe voltar atrás.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Memorando = <strong>decisão</strong> + <strong>evidência</strong> + <strong>risco e guardrail</strong> + <strong>critério de reversão</strong>; o <strong>pré-mortem</strong> vem antes e alimenta o plano.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Gary Klein, Performing a Project Premortem, Harvard Business Review (2007); Annie Duke, Thinking in Bets (2018); Amazon, o memorando narrativo de seis páginas (carta aos acionistas de 2017).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Case: the decision memo. Memo = <strong>decision</strong> + <strong>evidence</strong> + <strong>risk and guardrail</strong> + <strong>reversal criterion</strong>; the <strong>pre-mortem</strong> comes first and feeds the plan.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../economia/">‹ Mundo 11</a> <a href="../../#/projeto">Projeto final ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Chameleon.product faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O Estúdio Furta-Cor, os produtos, as empresas e os números dos casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/chameleon-product/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/chameleon-product.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/chameleon-product">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>

@@ -6,13 +6,10 @@
  "slogan": "Discover. Build. Adapt.",
  "num": 26,
  "linha": "Code Fauna Studio",
- "versao_css": 3,
+ "versao_css": "4",
  "esquema": "light",
  "cores": {
   "fundo": "#f7f1e8"
- },
- "fontes": {
-  "google": "family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500"
  },
  "seo": {
   "titulo": {
@@ -40,8 +37,8 @@
    "en": "Digital product management"
   },
   "lead": {
-   "pt": "No Estúdio Prisma, cada produto chega com orçamento curto e pedidos que brigam entre si. Com o camaleão Chameleon, você investiga antes de escolher o que construir, mede o que importa e muda de cor, quer dizer, de plano, quando a evidência pede.",
-   "en": "At Prisma Studio, every product arrives with a tight budget and requests that clash. With Chameleon the chameleon, you investigate before choosing what to build, measure what matters and change colour, that is, change plans, when the evidence calls for it."
+   "pt": "No Estúdio Furta-Cor, cada produto chega com orçamento curto e pedidos que brigam entre si. Com o camaleão Chameleon, você investiga antes de escolher o que construir, mede o que importa e muda de cor, quer dizer, de plano, quando a evidência pede.",
+   "en": "At Studio Furta-Cor, every product arrives with a tight budget and requests that clash. With Chameleon the chameleon, you investigate before choosing what to build, measure what matters and change colour, that is, change plans, when the evidence calls for it."
   }
  },
  "widget": {
@@ -551,8 +548,8 @@
    "en": "From brief to decision memo"
   },
   "texto": {
-   "pt": "Entregar o brief de um produto, uma pesquisa simulada, a priorização, um plano de experimento, o roadmap e um memo de decisão.",
-   "en": "Deliver a product brief, simulated research, prioritisation, an experiment plan, a roadmap and a decision memo."
+   "pt": "Entregar o brief de um produto, uma pesquisa simulada, a priorização, um plano de experimento, a economia da unidade, uma escolha de ética e privacidade, o roadmap e um memo de decisão.",
+   "en": "Deliver a product brief, simulated research, prioritisation, an experiment plan, unit economics, an ethics and privacy choice, a roadmap and a decision memo."
   }
  },
  "rubrica": [

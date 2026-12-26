@@ -1,16 +1,23 @@
 {
   "name": "Chameleon.product · Code Fauna",
-  "short_name": "Chameleon.product",
+  "short_name": "Chameleon",
+  "description": "Curso de gestão de produto grátis, jogando.",
+  "lang": "pt-BR",
   "start_url": "/chameleon-product/",
   "scope": "/chameleon-product/",
   "display": "standalone",
-  "background_color": "#f7f1e8",
-  "theme_color": "#f7f1e8",
+  "background_color": "#c49a62",
+  "theme_color": "#c49a62",
   "icons": [
     {
       "src": "img/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

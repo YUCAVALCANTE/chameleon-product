@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Experimentos: testes a/b, vieses e tamanho do efeito · aula de gestão de produto · Chameleon.product</title>
+<meta name="description" content="Mundo 08 do Chameleon.product: Ler um teste A/B com incerteza e sem cair em vieses comuns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<link rel="canonical" href="https://yucavalcante.com/chameleon-product/aulas/experimentos/">
+<meta name="theme-color" content="#c49a62">
+<link rel="icon" href="../../img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Experimentos: testes a/b, vieses e tamanho do efeito · aula de gestão de produto · Chameleon.product">
+<meta property="og:description" content="Mundo 08 do Chameleon.product: Ler um teste A/B com incerteza e sem cair em vieses comuns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.">
+<meta property="og:url" content="https://yucavalcante.com/chameleon-product/aulas/experimentos/">
+<meta property="og:image" content="https://yucavalcante.com/chameleon-product/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../css/jogo.css?v=16">
+<link rel="stylesheet" href="../../css/aula.css?v=3">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Testes A/B, vieses e tamanho do efeito",
+  "description": "Mundo 08 do Chameleon.product: Ler um teste A/B com incerteza e sem cair em vieses comuns. Três missões do Estúdio Furta-Cor, com o caso, a ideia, as palavras do caso, a regra e as fontes de cada uma.",
+  "url": "https://yucavalcante.com/chameleon-product/aulas/experimentos/",
+  "inLanguage": "pt-BR",
+  "isAccessibleForFree": true,
+  "learningResourceType": [
+   "Lesson",
+   "Game"
+  ],
+  "educationalLevel": "Iniciante",
+  "teaches": [
+   "Teste A/B",
+   "Erro padrão",
+   "Intervalo de confiança",
+   "Efeito mínimo detectável (MDE)",
+   "Espiar (peeking)",
+   "Efeito novidade",
+   "SRM",
+   "Qui-quadrado",
+   "Significância prática"
+  ],
+  "image": "https://yucavalcante.com/chameleon-product/img/og.jpg",
+  "isPartOf": {
+   "@type": "Course",
+   "name": "Chameleon.product · Curso de gestão de produto grátis",
+   "url": "https://yucavalcante.com/chameleon-product/",
+   "provider": {
+    "@type": "Organization",
+    "name": "Code Fauna",
+    "url": "https://yucavalcante.com/code-fauna/"
+   }
+  },
+  "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+   {
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Code Fauna",
+    "item": "https://yucavalcante.com/code-fauna/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 2,
+    "name": "Chameleon.product",
+    "item": "https://yucavalcante.com/chameleon-product/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 3,
+    "name": "Aulas",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/"
+   },
+   {
+    "@type": "ListItem",
+    "position": 4,
+    "name": "Testes A/B, vieses e tamanho do efeito",
+    "item": "https://yucavalcante.com/chameleon-product/aulas/experimentos/"
+   }
+  ]
+ }
+]
+</script>
+<script src="/code-fauna/js/medicao.js" defer></script>
+</head>
+<body class="aula">
+<a class="pular" href="#aula">Pular para o conteúdo</a>
+<div class="filete" aria-hidden="true"></div>
+<header class="topo">
+  <div class="topo-in">
+    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna"><span aria-hidden="true">‹</span><span class="vt" aria-hidden="true">Code Fauna</span></a>
+    <a class="marca" href="../../">Chameleon<b>.product</b></a>
+    <nav class="topo-acoes" aria-label="Atalhos"><div class="lang" role="group" aria-label="Idioma"><span class="lang-atual" aria-current="true" title="Português">PT</span><a lang="en" href="../../ementa/?lang=en" aria-label="EN, English: course syllabus"><span class="l-c">EN</span><span class="l-l">English</span></a></div><a class="btn ouro mini" href="../../">Jogar</a></nav>
+  </div>
+</header>
+<main id="aula" class="aula-in">
+  <nav class="trilha" aria-label="Você está em"><a href="../../">Chameleon.product</a> › <a href="../">Aulas</a> › Mundo 08</nav>
+  <header class="aula-topo">
+    <img class="aula-icone" src="../../img/mundo-08.svg" alt="" width="96" height="96">
+    <p class="kicker-claro">Aula aberta · Mundo 08 · Experimentos</p>
+    <h1>Testes A/B, vieses e tamanho do efeito</h1>
+    <p class="sub">Ao final, você sabe ler um teste A/B com incerteza e sem cair em vieses comuns.</p>
+    <p><a class="btn ouro" href="../../#/mundo/8">Praticar este mundo jogando</a></p>
+  </header>
+    <section class="pagina capitulo" aria-labelledby="c0">
+      <p class="kicker">Missão 08.1</p>
+      <h2 id="c0">O intervalo que inclui o zero</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-chameleon.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Chameleon, líder de produto</span> A <strong>Nota Certa</strong> testou um botão novo de “emitir nota” por duas semanas, 10.000 pessoas em cada versão. A versão A converteu <strong>1.000</strong>; a B, <strong>1.080</strong>. A Bia já escreveu no canal: “B ganhou, +8%!”. Antes de lançar, vamos fazer a conta que separa <strong>diferença</strong> de <strong>evidência</strong>.</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>Num <strong>teste A/B</strong>, pessoas são sorteadas para versões diferentes e a única diferença sistemática entre os grupos é a mudança. Mesmo assim, duas amostras nunca dão a mesma taxa: há <strong>variação aleatória</strong>. O <strong>erro padrão</strong> da diferença entre duas proporções é √(p₁(1−p₁)/n₁ + p₂(1−p₂)/n₂). O <strong>intervalo de confiança de 95%</strong> é a diferença ± 1,96 × erro padrão. Se o intervalo <strong>inclui o zero</strong>, os dados são compatíveis com “nenhum efeito”: o teste foi <strong>inconclusivo</strong>. Isso não prova que B é igual a A (ausência de evidência não é evidência de ausência); diz que, com esta amostra, não dá para separar o efeito do acaso. A teoria completa de inferência está no Finch.stat; aqui, o foco é decidir bem com ela.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Teste A/B</dt><dd>Sorteio de pessoas entre versões para medir o efeito de uma mudança.</dd></div>
+          <div><dt>Erro padrão</dt><dd>O quanto a diferença medida varia de amostra para amostra, só por acaso.</dd></div>
+          <div><dt>Intervalo de confiança</dt><dd>A faixa de efeitos compatíveis com os dados; se inclui zero, é inconclusivo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Leia o <strong>intervalo</strong>, não só a diferença: se ele <strong>inclui o zero</strong>, o teste é inconclusivo, e isso não é o mesmo que “sem efeito”.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Ron Kohavi, Diane Tang e Ya Xu, Trustworthy Online Controlled Experiments (2020); Georgi Georgiev, Statistical Methods in Online A/B Testing (2019).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">The interval that includes zero. Read the <strong>interval</strong>, not just the difference: if it <strong>includes zero</strong>, the test is inconclusive, and that isn&#x27;t the same as “no effect”.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c1">
+      <p class="kicker">Missão 08.2</p>
+      <h2 id="c1">Quantas pessoas e por quanto tempo</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-bia.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Bia, PM júnior</span> A Bia aprendeu a lição e agora quer planejar o próximo teste da <strong>Aula Aberta</strong> direito: uma página de matrícula nova. A conversão hoje é de <strong>5%</strong>, e a equipe só se importa com ganhos de pelo menos <strong>0,5 ponto percentual</strong>. O site recebe <strong>4.000 visitas por dia</strong>. Pergunta do Chameleon: “quantas pessoas, por quantos dias, e quando a gente pode olhar?”</p>
+      </div>
+      
+      <h3>A ideia</h3>
+      <p>O tamanho da amostra sai de três escolhas: a <strong>taxa atual</strong> (p), o <strong>menor efeito que importa</strong> (δ, o *MDE*) e o rigor (95% de confiança e 80% de <strong>poder</strong>, a chance de o teste detectar o efeito se ele existir; é o padrão do mercado). Uma regra prática (de Lehr) dá, por grupo: <strong>n ≈ 16 × p × (1 − p) ÷ δ²</strong>. Efeitos pequenos custam caro: metade do δ pede <strong>quatro vezes</strong> mais gente. A duração = amostra total ÷ tráfego diário, arredondada para <strong>semanas completas</strong> (o comportamento muda entre dias úteis e fim de semana). E não se <strong>espia</strong>: olhar todo dia e parar no primeiro “significativo” multiplica os falsos positivos. Também vale esperar o <strong>efeito novidade</strong> passar: no começo, gente clica no que é novo só porque é novo.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>Efeito mínimo detectável (MDE)</dt><dd>O menor efeito que importaria para o negócio; define a amostra.</dd></div>
+          <div><dt>Espiar (peeking)</dt><dd>Olhar o teste repetidas vezes e parar quando parece ganhar.</dd></div>
+          <div><dt>Efeito novidade</dt><dd>Mudança temporária de comportamento só porque algo é novo.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Amostra ≈ 16 × p × (1 − p) ÷ δ² por grupo; duração em <strong>semanas completas</strong>; <strong>sem espiar</strong> e esperando o efeito novidade passar.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Robert Lehr, Sixteen S-squared over D-squared (Statistics in Medicine, 1992); Evan Miller, How Not To Run an A/B Test (2010); Ron Kohavi et al., Trustworthy Online Controlled Experiments (2020).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">How many people and for how long. Sample ≈ 16 × p × (1 − p) ÷ δ² per group; duration in <strong>full weeks</strong>; <strong>no peeking</strong>, and wait for the novelty effect to pass.</p></details>
+    </section>
+    <section class="pagina capitulo" aria-labelledby="c2">
+      <p class="kicker">Missão 08.3</p>
+      <h2 id="c2">Caso: o teste que dividiu torto</h2>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-joaquim.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Seu Joaquim, fundador e mentor</span> O <strong>Feira Viva</strong> rodou um teste com uma página de produto nova, dividindo o tráfego <strong>50/50</strong>. O resultado veio animador: +3 p.p. de pedidos. O Seu Joaquim nem olhou a conversão. Olhou a primeira linha: <strong>50.912 pessoas na A e 49.088 na B</strong>. “Antes de comemorar, alguém me explica por que a moeda caiu torta?”</p>
+      </div>
+      <div class="caso-fala">
+        <img class="caso-retrato" src="../../img/bichos/retrato-chameleon.webp" alt="" width="88" height="88">
+        <p class="caso"><span class="caso-quem">Chameleon, líder de produto</span> A primeira linha de um teste é a divisão. Se ela está torta, o resto da tabela está contando outra história.</p>
+      </div>
+      <h3>A ideia</h3>
+      <p>Quando a divisão observada foge muito da planejada, há um <strong>desbalanceamento de amostra</strong> (*SRM*, *sample ratio mismatch*). Ele denuncia um defeito no teste: a versão B pode carregar mais devagar e perder o registro de quem desiste, um filtro de robôs pode tratar as versões de forma diferente, um redirecionamento pode falhar. Com SRM, <strong>o resultado não é confiável</strong>, por melhor que pareça: os grupos deixaram de ser comparáveis. O teste de <strong>qui-quadrado</strong> compara o observado com o esperado: soma de (observado − esperado)² ÷ esperado. Com duas versões, um valor acima de <strong>3,84</strong> tem menos de 5% de chance de ser acaso; os times maduros usam um limite ainda mais rígido para o SRM. Outro cuidado: um efeito pode ser <strong>estatisticamente</strong> claro e <strong>praticamente</strong> irrelevante.</p>
+      <h3>Palavras do caso</h3>
+        <dl class="termos">
+          <div><dt>SRM</dt><dd>Divisão observada muito diferente da planejada; invalida o teste até ser explicada.</dd></div>
+          <div><dt>Qui-quadrado</dt><dd>Soma de (observado − esperado)² ÷ esperado; mede o quanto a divisão foge do plano.</dd></div>
+          <div><dt>Significância prática</dt><dd>Se o tamanho do efeito importa para o negócio, além de não ser acaso.</dd></div>
+        </dl>
+      <p class="regra-aula"><span>Para o caderno:</span> Antes da conversão, confira a <strong>divisão</strong> (qui-quadrado &gt; 3,84 = SRM, resultado inválido). Depois, pergunte se o efeito <strong>paga a conta</strong>.</p>
+      <p class="fontes-aula"><span>Fontes:</span> Aleksander Fabijan et al., Diagnosing Sample Ratio Mismatch in Online Controlled Experiments (KDD, 2019); Ron Kohavi et al., Trustworthy Online Controlled Experiments (2020); Karl Pearson, teste qui-quadrado (1900).</p>
+      <details class="em-ingles"><summary>Resumo em inglês</summary><p lang="en">Case: the test that split unevenly. Before conversion, check the <strong>split</strong> (chi-square &gt; 3.84 = SRM, invalid result). Then ask whether the effect <strong>pays the bill</strong>.</p></details>
+    </section>
+  <nav class="vizinhos" aria-label="Outros mundos"><a href="../mvp/">‹ Mundo 07</a> <a href="../roadmap/">Mundo 09 ›</a></nav>
+</main>
+<footer class="rodape">
+  <p>Chameleon.product faz parte da <a href="/code-fauna/">Code Fauna</a>: jogos educacionais gratuitos e de código aberto. Conteúdo sob CC BY-NC-SA 4.0. O Estúdio Furta-Cor, os produtos, as empresas e os números dos casos são fictícios, feitos para ensinar.</p>
+  <p class="links"><a href="/code-fauna/">Todos os jogos da Code Fauna</a> <a href="/chameleon-product/ementa/">Ementa</a> <a href="https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/chameleon-product.md">Documento de design (GDD)</a> <a href="https://github.com/YUCAVALCANTE/chameleon-product">Código no GitHub</a> <a href="/code-fauna/privacidade/">Privacidade</a> <a href="/code-fauna/termos/">Termos de uso</a></p>
+</footer>
+</body>
+</html>
