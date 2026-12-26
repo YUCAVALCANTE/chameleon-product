@@ -1,13 +1,13 @@
 // Auditoria de acessibilidade do site da ementa: axe-core (WCAG 2.0/2.1/2.2 A e AA + boas práticas)
 // em português e inglês, no computador, no celular e em 320 px; também confere rolagem lateral,
-// alvos de toque de pelo menos 24 px e a ementa aberta. Uso: python3 -m http.server 8000 e
-// node testes/acessibilidade.mjs [http://localhost:8000/]
-import { chromium } from 'playwright';
+// alvos de toque de pelo menos 24 px e a ementa aberta. Uso: python3 -m http.server 8765 e
+// node testes/ementa.mjs http://localhost:8765/ementa/
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const BASE = process.argv[2] || 'http://localhost:8000/';
+const BASE = process.argv[2] || 'http://localhost:8765/ementa/';
 const b = await chromium.launch();
 let problemas = 0;
 for (const [nome, w, h] of [['computador', 1280, 900], ['celular', 390, 844], ['320 px', 320, 700]]) {
@@ -39,7 +39,7 @@ for (const [nome, w, h] of [['computador', 1280, 900], ['celular', 390, 844], ['
       const r = await p.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
       const extra = await p.evaluate(() => {
         const out = [];
-        if (document.documentElement.scrollWidth > window.innerWidth) out.push('rolagem lateral');
+        if (document.documentElement.scrollWidth > Math.min(innerWidth, screen.width)) out.push('rolagem lateral');
         document.querySelectorAll('a, button, summary').forEach((el) => {
           const q = el.getBoundingClientRect();
           if (q.width && q.height && (q.width < 24 || q.height < 24) && !el.closest('p, li, dd')) out.push('alvo pequeno: ' + (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30));

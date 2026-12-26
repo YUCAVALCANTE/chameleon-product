@@ -1,10 +1,11 @@
 // Auditoria de acessibilidade do jogo: axe-core (WCAG 2.0, 2.1 e 2.2, A e AA, mais boas práticas) em todas as telas,
+// (no celular a largura da janela cresce junto com o que vaza; por isso a conta usa a largura da tela, screen.width)
 // no computador (1280 × 900), no iPhone 13 e em 320 px, em português e inglês; também confere rolagem lateral,
 // alvos de toque de pelo menos 24 px, foco visível e o modo sem movimento. O jogo só entra com zero problemas.
 // Uso: node testes/acessibilidade.mjs http://localhost:8765/
 import fs from 'fs';
 import { createRequire } from 'module';
-import { C, responder, botao } from './ajudante.mjs';
+import { C, responder, botao, jogarMissao, fazerProjeto } from './ajudante.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -18,10 +19,17 @@ const SEMENTE = { v: 1, ajustes: { textoMaior: false, contraste: false, animacoe
 
 // uma missão por tipo de exercício, para auditar cada tela de pergunta
 const alvos = [];
-for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'bancada', 'numero']) {
+for (const tipo of ['escolha', 'multipla', 'classificar', 'ordenar', 'numero']) {
   for (const id of C.ordem) {
     const k = C.missoes[id].etapas.findIndex(e => e.tipo === tipo);
     if (k >= 0) { alvos.push({ tipo, id, k }); break; }
+  }
+}
+// e um quadro de cada ferramenta (funil, coorte, TAM, RICE, ICE, experimento, SRM, árvore, roadmap…)
+const vistas = new Set();
+for (const id of C.ordem) {
+  for (const [k, e] of C.missoes[id].etapas.entries()) {
+    if (e.tipo === 'quadro' && !vistas.has(e.ferramenta)) { vistas.add(e.ferramenta); alvos.push({ tipo: `quadro ${e.ferramenta}`, id, k }); }
   }
 }
 
@@ -32,7 +40,7 @@ async function auditar(p, nome) {
   const r = await p.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
   const extra = await p.evaluate(() => {
     const out = [];
-    if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`rolagem lateral (${document.documentElement.scrollWidth}px)`);
+    if (document.documentElement.scrollWidth > Math.min(innerWidth, screen.width) + 1) out.push(`rolagem lateral (${document.documentElement.scrollWidth}px)`);
     document.querySelectorAll('a, button, select, input:not(.visualmente-oculto), label.ficha, label.gaveta-op, label.regra, label.cz').forEach(el => {
       const q = el.getBoundingClientRect(), cs = getComputedStyle(el);
       if (!q.width || !q.height || cs.visibility === 'hidden' || el.closest('p, li.cap-tit, dd, .cert-verifique')) return;
@@ -58,7 +66,7 @@ for (const [rot, disp] of telas) {
     let vez = 0;
     const ir = async hash => { const m = hash.match(/missao\/(\w+)/); if (m) await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); if (e?.missoes?.[id]) { e.missoes[id].passo = 0; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); } }, m[1]).catch(() => {}); await p.goto(`${BASE}?a=${++vez}${hash}`); await p.locator('main h1, .foco-corpo h1').first().waitFor(); };
     await ir('#/'); await auditar(p, n('início'));
-    await p.locator('.topo-acoes .botao-icone').nth(1).click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
+    await p.locator('.topo-acoes .botao-icone[aria-label="Ajustes"], .topo-acoes .botao-icone[aria-label="Settings"]').click(); await p.locator('dialog.ajustes').waitFor(); await auditar(p, n('ajustes')); await p.keyboard.press('Escape');
     await ir('#/mundo/7'); await auditar(p, n('volume aberto'));
     await ir('#/diario'); await auditar(p, n('diário'));
     await ir('#/conquistas'); await auditar(p, n('selos'));
@@ -72,7 +80,7 @@ for (const [rot, disp] of telas) {
     await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('chameleon-product:v1')); e.missoes.m12b.concluida = true; localStorage.setItem('chameleon-product:v1', JSON.stringify(e)); });
     if (lang === 'pt') {
       // páginas estáticas: ementa, aulas e 404 (leitura sem JavaScript, SEO)
-      for (const [cam, nome] of [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/01/', 'aula do mundo 1'], ['aulas/10/', 'aula do mundo 10'], ['404.html', 'página 404']]) {
+      for (const [cam, nome] of [['ementa/', 'ementa'], ['aulas/', 'índice das aulas'], ['aulas/proposito/', 'aula do mundo 1'], ['aulas/experimentos/', 'aula do mundo 8'], ['aulas/responsabilidade/', 'aula do mundo 12'], ['404.html', 'página 404']]) {
         await p.goto(BASE + cam); await p.locator('h1').first().waitFor(); await auditar(p, n(nome));
       }
       await ir('#/missao/m01a'); await auditar(p, n('abertura da missão'));
@@ -80,23 +88,31 @@ for (const [rot, disp] of telas) {
         const mi = C.missoes[a.id];
         await ir(`#/missao/${a.id}`);
         await p.locator('.piso-botoes .btn').last().click();
-        for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); if (mi.etapas[k].tipo !== 'bancada') await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, 'Seguir').click(); }
+        for (let k = 0; k < a.k; k++) { await responder(p, mi.etapas[k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor({ timeout: 4000 }).catch(() => { throw new Error(`${a.id} etapa ${k + 1}`); }); await botao(p, 'Seguir').click(); }
         await auditar(p, n(`pergunta (${a.tipo})`));
-        if (a.tipo === 'bancada') {
-          // na bancada o "aviso" é o laudo de uma rodada que ainda não cumpre a meta (o exemplo inicial)
-          await p.locator('.banc-rodar').click(); await p.locator('.foco-corpo .banc-veredito').waitFor(); await auditar(p, n(`aviso (${a.tipo})`));
-          await botao(p, 'Pedir dica').click();
-          await responder(p, mi.etapas[a.k]); await p.locator('.retorno.ok').waitFor();
-        } else {
-          await botao(p, 'Verificar').click(); await auditar(p, n(`aviso (${a.tipo})`));
-          await botao(p, 'Pedir dica').click();
-          await responder(p, mi.etapas[a.k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor();
+        await botao(p, 'Verificar').click(); await auditar(p, n(`aviso (${a.tipo})`));
+        if (a.tipo.startsWith('quadro')) {
+          // um quadro com uma casa errada: o retorno de erro aponta a casa
+          await responder(p, mi.etapas[a.k], false); await botao(p, 'Verificar').click(); await p.locator('.retorno').waitFor(); await auditar(p, n(`erro (${a.tipo})`));
         }
+        await botao(p, 'Pedir dica').click();
+        await responder(p, mi.etapas[a.k]); await botao(p, 'Verificar').click(); await p.locator('.retorno.ok').waitFor();
         await auditar(p, n(`acerto (${a.tipo})`));
       }
       // erro, regra para o diário e fim
       await ir('#/missao/m01a'); await p.locator('.piso-botoes .btn').last().click();
       await responder(p, C.missoes.m01a.etapas[0], false); await botao(p, 'Verificar').click(); await auditar(p, n('erro'));
+      // fim de missão e fim de mundo (a última missão do mundo 1)
+      await jogarMissao(p, BASE, 'm01c'); await auditar(p, n('fim de missão e de mundo'));
+      // projeto final: um passo de quadro e o parecer
+      await p.goto(`${BASE}?pj=1#/projeto`); await botao(p, 'Começar a decisão').click();
+      for (const d of C.projeto.decisoes) {
+        await p.locator('.foco-corpo h1').waitFor();
+        if (d.quadro) { await auditar(p, n('projeto: quadro')); break; }
+        await p.locator(`.foco-corpo .fichas label[data-op="${d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0)}"]`).click();
+        await botao(p, 'Registrar a decisão').click();
+      }
+      await fazerProjeto(p, BASE); await auditar(p, n('projeto: parecer'));
     }
     await ctx.close();
   }

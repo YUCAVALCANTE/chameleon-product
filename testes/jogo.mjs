@@ -120,7 +120,7 @@ for (const id of C.mundos[0].missoes) {
 await q.goto(BASE);
 await q.locator('.entrada h1').waitFor();
 ok(await q.locator('.cartao-mundo[data-mundo="2"] a[href="#/mundo/2"]').count() === 1, 'diagnóstico liberou o mundo 2');
-ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'celular sem rolagem lateral');
+ok(await q.evaluate(() => document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width)), 'celular sem rolagem lateral');
 
 // inglês
 await q.goto(`${BASE}?lang=en`);

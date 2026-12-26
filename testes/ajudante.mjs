@@ -46,8 +46,12 @@ export async function preencherQuadro(raiz, ex, certo = true) {
     }
   }
   if (R.marcadas) {
-    for (const [k, m] of R.marcadas.entries()) if (m && (certo || k > 0)) await raiz.locator(`input[data-induz="${k}"]`).check();
-    if (!certo && !R.marcadas[0]) await raiz.locator('input[data-induz="0"]').check();
+    // cada caixa fica no estado pedido (marca ou desmarca), para o teste poder errar e depois acertar na mesma tela
+    // clica na etiqueta "Induz a resposta" (o alvo que a pessoa usa) só quando o estado precisa mudar
+    for (const [k, m] of R.marcadas.entries()) {
+      const chk = raiz.locator(`input[data-induz="${k}"]`);
+      if ((await chk.isChecked()) !== (certo || k > 0 ? m : !m)) await raiz.locator(`label.q-induz:has(input[data-induz="${k}"])`).click();
+    }
     for (const [k, v] of R.trocas.entries()) if (v != null && (certo || k > 0) && R.marcadas[k]) await raiz.locator(`select[data-troca="${k}"]`).selectOption(String(v));
   }
   return f;

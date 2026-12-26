@@ -56,8 +56,8 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
         const { atual, total, fim } = passos;
         caixa.classList.add('por-passos');
         caixa.classList.toggle('concluida', !!fim);
-        const palavra = fim ? L('Missão concluída', 'Mission complete') : L('Passo', 'Step');
-        rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
+        const palavra = fim ? L('Concluída', 'Complete') : L('Passo', 'Step');
+        rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? '\u00a0·\u00a0' : '\u00a0'}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
         caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
         trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
         return;
