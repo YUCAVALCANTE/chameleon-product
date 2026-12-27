@@ -17,8 +17,8 @@
    "en": "Free product management course · Chameleon.product"
   },
   "desc": {
-   "pt": "Curso grátis de gestão de produtos digitais, jogando: 12 mundos de discovery, entrevistas, estratégia, métricas, priorização, MVP, testes A/B, roadmap, entrega e unit economics. Em breve, em português e inglês.",
-   "en": "Free digital product management course, played as a game: 12 worlds of discovery, interviews, strategy, metrics, prioritisation, MVPs, A/B tests, roadmaps, delivery and unit economics. Coming soon, in Portuguese and English."
+   "pt": "Curso grátis de gestão de produtos digitais, jogando: 12 mundos de discovery, entrevistas, estratégia, métricas, priorização, MVP, testes A/B, roadmap, entrega e unit economics. Em português e inglês.",
+   "en": "Free digital product management course, played as a game: 12 worlds of discovery, interviews, strategy, metrics, prioritisation, MVPs, A/B tests, roadmaps, delivery and unit economics. In Portuguese and English."
   },
   "ensina": [
    "gestão de produto",
@@ -600,14 +600,22 @@
  ],
  "mvp": {
   "texto": {
-   "pt": "O primeiro recorte traz os quatro mundos de base, com diagnóstico inicial, um desafio de transferência, revisão espaçada e feedback em português e inglês.",
-   "en": "The first slice brings the four foundation worlds, with an initial diagnostic, a transfer challenge, spaced review and feedback in Portuguese and English."
+   "pt": "Os 12 mundos estão no ar, com 36 missões, casos com números, diagnóstico inicial, revisão espaçada, projeto final e feedback em português e inglês.",
+   "en": "All 12 worlds are live, with 36 missions, cases with numbers, an initial diagnostic, spaced review, a final project and feedback in Portuguese and English."
   },
   "mundos": [
    "Purpose",
    "Discovery",
+   "Market",
+   "Strategy",
    "Metrics",
-   "Prioritize"
+   "Prioritize",
+   "MVP",
+   "Experiments",
+   "Roadmap",
+   "Delivery",
+   "Economics",
+   "Stewardship"
   ]
  },
  "principios_titulo": {
