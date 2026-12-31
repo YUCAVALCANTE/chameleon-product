@@ -8,7 +8,7 @@ e = lambda s: html.escape(str(s), quote=False)
 URL = "https://yucavalcante.com/chameleon-product/"
 DESC = ("Curso de gestão de produto grátis, jogando: descoberta com clientes, entrevistas que não induzem, tamanho de mercado, estratégia, "
         "métricas e North Star, priorização com RICE, MVP, testes A/B com tamanho de amostra, roadmap, entrega, unit economics e ética de produto. "
-        "Casos com números de verdade, em português e inglês, sem conta.")
+        "Casos com números de verdade, em português e inglês. Primeira missão sem conta.")
 ld = {"@context": "https://schema.org", "@type": "Course", "name": "Chameleon.product · Curso de gestão de produto grátis",
       "description": "Gestão de produto digital do zero ao nível de quem já trabalha como PM, jogando: propósito e resultado, descoberta contínua, entrevistas e Jobs to be Done, mercado e posicionamento, estratégia e OKRs, métricas, North Star e coortes, priorização (RICE, Kano, custo do atraso), MVP, experimentos A/B (intervalo de confiança, tamanho de amostra, SRM), roadmap por resultado, entrega com feature flags e DORA, unit economics (CAC, LTV, payback) e ética de produto (LGPD, dark patterns, acessibilidade). Gratuito, em português e inglês.",
       "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": True, "url": URL, "image": URL + "img/og.jpg",

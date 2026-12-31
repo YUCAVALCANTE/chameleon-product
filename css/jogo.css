@@ -2828,3 +2828,7 @@ table.q-coorte caption { text-wrap: balance; }
   .foco-corpo > .fila-fichas li .ff-n { font-size: 1.6rem; line-height: 1; }
   .foco-corpo > .fila-fichas li .ff-nome { font-size: .98rem; }
 }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }
