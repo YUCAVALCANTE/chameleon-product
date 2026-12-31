@@ -48,7 +48,7 @@ const T = {
     quemChameleon: 'Chameleon, líder de produto', quemBia: 'Bia, PM júnior', quemJoaquim: 'Seu Joaquim, fundador e mentor',
     rodape: 'Chameleon.product faz parte da Code Fauna. Gratuito e de código aberto. Produtos, empresas e números dos casos são fictícios.', privacidade: 'Privacidade', termosUso: 'Termos de uso', ementa: 'Ementa', codigo: 'Código no GitHub',
     erroCarregar: 'Não deu para abrir o jogo. Tente atualizar a página.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
-    nivelNome1: 'Ideia no post-it', nivelNome2: 'Hipótese', nivelNome3: 'Protótipo de papel', nivelNome4: 'MVP no ar', nivelNome5: 'Produto que retém', nivelNome6: 'Produto que se paga', nivelNome7: 'Furta-Cor',
+    nivelNome1: 'Ideia no post-it', nivelNome2: 'Hipótese', nivelNome3: 'Protótipo de papel', nivelNome4: 'MVP no ar', nivelNome5: 'Produto que retém', nivelNome6: 'Produto que se paga', nivelNome7: 'Furta-Cor', nivelNome8: 'Dono do problema', nivelNome9: 'Estratégia furta-cor', nivelNome10: 'Lenda do estúdio',
   },
   en: {
     titulo: 'Free product management course, as a game · Chameleon.product',
@@ -77,7 +77,7 @@ const T = {
     quemChameleon: 'Chameleon, product lead', quemBia: 'Bia, junior PM', quemJoaquim: 'Seu Joaquim, founder and mentor',
     rodape: 'Chameleon.product is part of Code Fauna. Free and open source. The products, companies and numbers in the cases are fictional.', privacidade: 'Privacy', termosUso: 'Terms of use', ementa: 'Syllabus', codigo: 'Code on GitHub',
     erroCarregar: 'Could not open the game. Try reloading the page.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
-    nivelNome1: 'Idea on a post-it', nivelNome2: 'Hypothesis', nivelNome3: 'Paper prototype', nivelNome4: 'MVP live', nivelNome5: 'Product that retains', nivelNome6: 'Product that pays its way', nivelNome7: 'Furta-Cor',
+    nivelNome1: 'Idea on a post-it', nivelNome2: 'Hypothesis', nivelNome3: 'Paper prototype', nivelNome4: 'MVP live', nivelNome5: 'Product that retains', nivelNome6: 'Product that pays its way', nivelNome7: 'Furta-Cor', nivelNome8: 'Owner of the problem', nivelNome9: 'Iridescent strategy', nivelNome10: 'Studio legend',
   },
 };
 

@@ -1,5 +1,6 @@
 // Chameleon.product: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos na barra de papelão, embaixo.
+import { oiDaTela } from './espera.js';
 import { L } from './i18n.js';
 import { h, limpar } from './ui.js';
 import { botaoPausa } from './mascote.js';
@@ -100,6 +101,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, mundo = null } = 
   addEventListener('resize', conferirRolar);
   new MutationObserver(() => requestAnimationFrame(conferirRolar)).observe(corpo, { childList: true, subtree: true });
   requestAnimationFrame(conferirRolar);
+  // com a pessoa parada, o bicho à vista dá um oi (o gesto é a classe `acena`, que não mexe na expressão dele)
+  const tela = raiz.querySelector('.foco');
+  oiDaTela(tela, () => [...tela.querySelectorAll('.no-palco'), ...tela.querySelectorAll('.retrato, .fala img, .guia-ret, .otter-cabeca')], () => {});
   return {
     corpo, lado, botoes, piso, retorno,
     // a missão liga a confirmação de saída depois da abertura (na tela de abertura e no fim, sair é livre)
