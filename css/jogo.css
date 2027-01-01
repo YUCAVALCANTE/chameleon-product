@@ -2843,3 +2843,11 @@ table.q-coorte caption { text-wrap: balance; }
 
 /* o Chameleon vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
 .cam-vivo { cursor: pointer; }
+
+/* conquista nova: o carimbo aparece da cor da mesa, quase invisível, e vai ganhando corpo; uma vez só */
+.novas li > :first-child { animation: carimbo-surge 1.3s ease-out 0.35s both; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes carimbo-surge { 0% { opacity: 0; transform: scale(1.5) rotate(-22deg); } 30% { opacity: .2; transform: scale(.94) rotate(4deg); } 50% { opacity: .2; } 70% { opacity: .6; transform: none; } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
