@@ -7,7 +7,7 @@ import { montarCena, linha } from './cena.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
-import { som } from './sons.js';
+import { som, vozDoBicho } from './sons.js';
 import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
 import { icone } from './icones.js';
@@ -360,6 +360,7 @@ export function telaMissao(C, raiz, id) {
     ev('licao_fim', { licao: id });
     F.progresso(1, { atual: total, total, fim: true });
     som.fim();
+    setTimeout(() => { if (F.corpo.isConnected && F.corpo.querySelector('.fim-recibo')) vozDoBicho(); }, 2100); // depois da música, o bicho comemora
     const d = dominio(C, id);
     const novas = novasDesde(C, E.estado(), ganhasAntes);
     const idx = C.ordem.indexOf(id);
