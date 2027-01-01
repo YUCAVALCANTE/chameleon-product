@@ -5,6 +5,8 @@ import { h, s as svgEl, rico, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { camaleaoVivo, botaoPausa } from './mascote.js';
 import { icone } from './icones.js';
+import { ligarSons, vozLigada, vozDoBicho } from './sons.js';
+import { andarNoMapa } from './caminho.js';
 import { telaMissao } from './missao.js';
 import { telaRevisao, itensDevidos } from './revisao.js';
 import { telaDiagnostico } from './diagnostico.js';
@@ -20,9 +22,18 @@ const raiz = document.getElementById('app');
 const topo = document.getElementById('topo');
 let C = null;
 
+// clicar no bicho, em qualquer tela: ele dá um pulinho e fala
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.cam-vivo');
+  if (!b) return;
+  if (!document.documentElement.classList.contains('sem-movimento')) b.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out', composite: 'add' });
+  vozDoBicho();
+});
+
 // ---------- ajustes visuais ----------
 function aplicarAjustes() {
   const a = E.estado().ajustes;
+  ligarSons(a.sons !== false, a.somBicho ?? a.sons !== false); // quem já jogava sem som continua sem som
   document.documentElement.classList.toggle('texto-maior', !!a.textoMaior);
   document.documentElement.classList.toggle('contraste', !!a.contraste);
   const reduz = a.animacoes === false || (a.animacoes == null && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -35,8 +46,8 @@ function abrirAjustes() {
   const fechar = () => { dlg.close(); dlg.remove(); voltar?.focus?.(); };
   const alternar = (chave, rot, desc) => {
     const id = `aj-${chave}`;
-    const c = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { E.ajustar(chave, c.checked); aplicarAjustes(); } });
-    c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : a[chave] !== false && !!a[chave];
+    const c = h('input', { type: 'checkbox', id, role: 'switch', onchange: () => { if (chave === 'sons') E.ajustar('somBicho', vozLigada()); E.ajustar(chave, c.checked); aplicarAjustes(); if (chave === 'somBicho') vozDoBicho(); } });
+    c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : chave === 'somBicho' ? vozLigada() : a[chave] !== false && !!a[chave];
     // rodada 8: a chave mostra as duas palavras (não · sim) e a posição escolhida fica carimbada em tinta
     return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot),
       h('span', { class: 'aj-chave' }, c, h('span', { class: 'aj-nao', 'aria-hidden': 'true' }, L('não', 'no')), h('span', { class: 'aj-sim', 'aria-hidden': 'true' }, L('sim', 'yes'))),
@@ -55,7 +66,7 @@ function abrirAjustes() {
     h('img', { class: 'aj-joaquim', src: 'img/arte/joaquim-aponta.webp', alt: '', width: 300, height: 346 }),
     h('div', { class: 'aj-linha' }, h('span', { id: 'aj-idioma' }, t('idioma')),
       h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'aj-idioma' }, ['pt', 'en'].map(l => h('button', { type: 'button', 'aria-pressed': String(getLang() === l), onclick: () => { trocarIdioma(l); fechar(); } }, l === 'pt' ? 'Português' : 'English')))),
-    alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', t('sons')),
+    alternar('textoMaior', t('textoMaior')), alternar('contraste', t('contraste')), alternar('animacoes', t('animacoes')), alternar('sons', L('Sons do jogo', 'Game sounds')), alternar('somBicho', L('Som do bicho', 'Animal sounds')),
     alternar('metricas', t('metricas'), t('metricasTx')), h('div', { class: 'aj-apagar' }, h('img', { class: 'aj-bia', src: 'img/arte/bia-ops.webp', alt: '', width: 392, height: 210 }), apagar));
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
   document.body.append(dlg);
@@ -144,6 +155,8 @@ function telaInicio() {
   limpar(raiz).append(h('div', { class: 'casa' }, entrada, mapa(), h('div', { class: 'casa-baixo' }, placar, gavetas), rodape()));
   document.body.classList.add('com-barra-cta');
   ligarBarbante();
+  const vez = proximaMissao(C);
+  andarNoMapa(raiz.querySelector('.cam-vivo.no-mapa'), [...raiz.querySelectorAll('[data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(vez ? C.missoes[vez].mundo : ''));
 }
 
 // ---------- o quadro do estúdio: um painel de cortiça com os 12 cartões ligados por um barbante, na ordem ----------
