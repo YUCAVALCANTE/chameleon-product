@@ -87,7 +87,7 @@ export function telaCertificado(C, raiz) {
       limpar(status).append(h('p', { class: 'ok' }, ok));
       anunciar(`${ok} ${cert.codigo}`);
     } catch (e) {
-      limpar(status).append(h('p', { class: 'erro' }, (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
+      limpar(status).append(h('p', { class: 'erro' }, e.texto || (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
         e.motivo === 'precisa_entrar' ? h('button', { class: 'btn couro mini', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in')) : null);
     } finally { emitir.disabled = false; }
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
@@ -97,7 +97,7 @@ export function telaCertificado(C, raiz) {
     ? h('div', {},
         h('p', {}, L(`O banco confere na sua conta as ${total} missões${C.projeto ? ' e o projeto final' : ''} e gera um código único, com QR code.`, `The database checks your account for all ${total} missions${C.projeto ? ' and the final project' : ''} and generates a unique code, with a QR code.`)),
         h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Nome no certificado', 'Name on the certificate')), campo,
-          h('small', {}, L('Emitir de novo corrige o nome e mantém o código.', 'Issuing again fixes the name and keeps the code.'))),
+          h('small', {}, L('Emitir de novo corrige o nome até 2 vezes, nos 7 dias depois da emissão, e mantém o código.', 'Issuing again fixes the name up to 2 times, within 7 days of issue, and keeps the code.'))),
         h('div', { class: 'dialogo-botoes' }, emitir), status)
     : h('div', {},
         h('p', {}, MOTIVOS.precisa_entrar()),
